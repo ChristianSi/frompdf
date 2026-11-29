@@ -12,6 +12,7 @@ import pypdfium2.raw as pdfium_c
 from pdftext.extraction import dictionary_output
 from pdftext.schema import Char as PdfTextChar
 from pdftext.schema import Line as PdfTextLine
+from pdftext.schema import Span as PdfTextSpan
 from PIL import Image, ImageDraw, ImageFont
 
 from frompdf.ocr_text import (
@@ -20,21 +21,33 @@ from frompdf.ocr_text import (
     Placement,
     Scan,
     assign_sizes,
+    defer_closing_capital_heights,
     dense_band,
+    drop_bold,
+    ends_with_dash,
     estimate_size,
     find_scan_rules,
+    find_spurious_spaces,
     group_sizes,
     has_implausible_size,
+    has_raised_mark,
     ink_runs,
+    ink_words,
     is_misplaced,
     is_upright,
     letter_kind,
     line_end_hyphen,
     mark_soft_hyphen,
+    match_words,
     measure_line,
+    regular_font_name,
     remeasure,
+    remove_chars,
     repair_ocr_text_layers,
+    shows_raised_mark,
     split_joined_lines,
+    text_units,
+    typical_char,
     typical_placements,
     visible_line_chars,
 )
@@ -357,6 +370,143 @@ class AssignSizeTests(unittest.TestCase):
         self.assertEqual(unmeasured.size, 9.7)
 
 
+class ClosingCapitalTests(unittest.TestCase):
+    def test_a_closing_line_of_digits_takes_the_size_of_its_block(self) -> None:
+        entry = [ocr_line(100.0 + 12 * index, 97.0 + 12 * index) for index in range(3)]
+        year = ocr_line(136.0, 133.0, em=12.9, kind='cap')
+        table = [
+            ocr_line(200.0, 197.0, block_index=1),
+            ocr_line(212.0, 209.0, em=12.9, kind='cap', block_index=1),
+            ocr_line(224.0, 221.0, em=12.9, kind='cap', block_index=1),
+        ]
+        smaller = ocr_line(300.0, 297.0, block_index=2)
+        note = ocr_line(312.0, 309.0, em=12.9, ocr_size=7.0, kind='cap', block_index=2)
+
+        defer_closing_capital_heights([*entry, year, *table, smaller, note])
+        assign_sizes([*entry, year])
+
+        self.assertIsNone(year.ink.height)
+        self.assertEqual(year.size, 11.5)
+        # Lines of capitals below other capitals, or in another OCR size, keep
+        # their heights.
+        self.assertIsNotNone(table[2].ink.height)
+        self.assertIsNotNone(note.ink.height)
+
+
+def chars_line(*words: tuple[str, float], size: float = 10.0) -> PdfTextLine:
+    """Return a line of a text layer with words starting at x, 0.5 em per character."""
+    chars: list[dict[str, object]] = []
+    text = ''
+    for index, (word, x) in enumerate(words):
+        if index:
+            previous = chars[-1]['bbox']
+            assert isinstance(previous, list)
+            chars.append({'char': ' ', 'bbox': [previous[2], 40.0, x, 50.0]})
+            text += ' '
+        for char in word:
+            chars.append({'char': char, 'bbox': [x, 40.0, x + 0.5 * size, 50.0]})
+            x += 0.5 * size
+        text += word
+    return cast(PdfTextLine, {'spans': [{'text': text, 'chars': chars}]})
+
+
+def ink_line(x1: float, x2: float, em: float = 10.0) -> InkLine:
+    """Return the measurement of a lowercase line with its baseline at 50 points."""
+    return InkLine(x1, x2, 50.0, em, em * 0.5, 'x', None)
+
+
+class SpuriousSpaceTests(unittest.TestCase):
+    def test_marks_join_the_nearer_word_of_the_ink(self) -> None:
+        scan = blank()
+        first_end = write_word(scan, 20.0, 50.0, 'xxx')
+        # A note number above the x-height, closer to the first word.
+        ink(scan, first_end, 43.0, first_end + 2.0, 46.0)
+        second = first_end + 6.0
+        second_end = write_word(scan, second, 50.0, 'xx')
+
+        words = ink_words(Scan(scan, SCALE), ink_line(20.0, second_end - 1.0))
+
+        self.assertEqual(len(words), 2)
+        self.assertAlmostEqual(words[0][1], first_end + 2.0, delta=0.3)
+        self.assertAlmostEqual(words[1][0], second, delta=0.3)
+
+    def test_matches_spaced_letters_with_a_single_word_of_the_ink(self) -> None:
+        text = [(20.0, 24.0), (25.5, 29.5), (31.0, 35.0), (40.0, 60.0)]
+        ink_bounds = [(20.0, 34.0), (40.0, 60.0)]
+
+        self.assertEqual(match_words(text, ink_bounds, 10.0), [(0, 3, 0, 1), (3, 4, 1, 2)])
+        self.assertEqual(
+            match_words([(20.0, 34.0), (40.0, 60.0)], ink_bounds, 10.0),
+            [(0, 1, 0, 1), (1, 2, 1, 2)],
+        )
+        # Text twice as wide as the ink describes something else.
+        self.assertIsNone(match_words([(20.0, 48.0), (60.0, 100.0)], ink_bounds, 10.0))
+
+    def test_marks_of_the_text_join_the_nearer_word(self) -> None:
+        words = [
+            [{'char': 'f', 'bbox': [0.0, 0.0, 4.0, 1.0]}],
+            [{'char': ';', 'bbox': [5.0, 0.0, 6.0, 1.0]}],
+            [{'char': '.', 'bbox': [9.0, 0.0, 10.0, 1.0]}],
+            [{'char': 'd', 'bbox': [10.5, 0.0, 14.0, 1.0]}],
+        ]
+
+        self.assertEqual(text_units(cast(list[list[PdfTextChar]], words)), [(0, 1), (1, 2), (2, 4)])
+
+    def test_finds_spaces_within_words_of_the_ink(self) -> None:
+        scan = blank()
+        end = write_word(scan, 20.0, 50.0, 'xxx')
+        write_word(scan, end + 3.0, 50.0, 'xxxx')
+        line = chars_line(('x', 20.0), ('x', 25.0), ('x', 30.0), ('xxxx', end + 3.0))
+
+        spurious = find_spurious_spaces(Scan(scan, SCALE), line, ink_line(20.0, end + 22.0))
+
+        spaces = [char for char in line['spans'][0]['chars'] if char['char'] == ' ']
+        self.assertEqual([id(char) for char in spurious], [id(char) for char in spaces[:2]])
+
+    def test_keeps_a_space_that_the_ink_shows_as_an_apostrophe(self) -> None:
+        scan = blank()
+        end = write_word(scan, 20.0, 50.0, 'x')
+        # The apostrophe of `d'un`, set apart from the letters above them.
+        ink(scan, end - 0.5, 42.0, end + 0.5, 44.0)
+        end = write_word(scan, end, 50.0, 'xx')
+        write_word(scan, end + 3.0, 50.0, 'xxxx')
+        line = chars_line(('d', 20.0), ('un', 25.0), ('autre', end + 3.0))
+        quoted = chars_line(('d', 20.0), ('’un', 25.0), ('autre', end + 3.0))
+
+        measured = ink_line(20.0, end + 22.0)
+        self.assertTrue(has_raised_mark(Scan(scan, SCALE), measured, 23.0, 27.0))
+        self.assertEqual(find_spurious_spaces(Scan(scan, SCALE), line, measured), [])
+        # Where the text has the apostrophe, the space before it is spurious.
+        self.assertEqual(len(find_spurious_spaces(Scan(scan, SCALE), quoted, measured)), 1)
+
+    def test_arms_of_letters_are_no_marks(self) -> None:
+        scan = blank()
+        end = write_word(scan, 20.0, 50.0, 'x')
+        # The arm of an `r`, joined to its stem, reaches over the next letter.
+        ink(scan, end - 1.0, 45.0, end + 1.5, 46.0)
+        write_word(scan, end, 50.0, 'x')
+
+        self.assertFalse(has_raised_mark(Scan(scan, SCALE), ink_line(20.0, 30.0), 22.0, 28.0))
+
+    def test_tells_characters_showing_marks_above_their_letters(self) -> None:
+        for text in ['é', 'â', '’', "'", 'i', '«']:
+            self.assertTrue(shows_raised_mark(text), text)
+        for text in ['n', 'x', ',', '-']:
+            self.assertFalse(shows_raised_mark(text), text)
+
+    def test_removes_characters_from_spans_and_their_text(self) -> None:
+        line = chars_line(('u', 20.0), ('n', 26.0), ('s', 32.0))
+        lone_space = {'text': ' ', 'chars': [{'char': ' ', 'bbox': [40.0, 40.0, 42.0, 50.0]}]}
+        line['spans'].append(cast(PdfTextSpan, lone_space))
+        spaces = [char for span in line['spans'] for char in span['chars'] if char['char'] == ' ']
+
+        remove_chars(line, spaces)
+
+        self.assertEqual(line_text(line), 'uns')
+        self.assertEqual(char_text(line), 'uns')
+        self.assertEqual(len(line['spans']), 1)
+
+
 def text_line(*words: str) -> PdfTextLine:
     """Return a line of a text layer with a span per word, followed by a space."""
     spans = [
@@ -387,6 +537,46 @@ class UprightTests(unittest.TestCase):
         self.assertFalse(is_upright(char(math.radians(10.0))))
         self.assertFalse(is_upright(char(math.pi / 2)))
         self.assertFalse(is_upright(char(math.pi)))
+
+
+class TextLayerFontTests(unittest.TestCase):
+    def test_names_the_regular_faces_of_bold_fonts(self) -> None:
+        self.assertEqual(regular_font_name('TimesNewRomanPS-BoldMT'), 'TimesNewRomanPSMT')
+        self.assertEqual(
+            regular_font_name('TimesNewRomanPS-BoldItalicMT'), 'TimesNewRomanPS-ItalicMT'
+        )
+        self.assertEqual(regular_font_name('Arial,Bold'), 'Arial')
+        self.assertEqual(regular_font_name('Times-Bold'), 'Times')
+        self.assertEqual(regular_font_name('TimesNewRomanPSMT'), 'TimesNewRomanPSMT')
+
+    def test_sets_spans_and_characters_in_regular_faces(self) -> None:
+        bold = {'name': 'TimesNewRomanPS-BoldMT', 'weight': 700, 'size': 7.5}
+        line = cast(
+            PdfTextLine,
+            {'spans': [{'text': 'a', 'font': bold, 'chars': [{'char': 'a', 'font': bold}]}]},
+        )
+
+        drop_bold(line)
+
+        span = line['spans'][0]
+        for font in (span['font'], span['chars'][0]['font']):
+            self.assertEqual(font.get('name'), 'TimesNewRomanPSMT')
+            self.assertEqual(font.get('weight'), 400)
+            self.assertEqual(font.get('size'), 7.5)
+
+    def test_takes_the_most_common_size_of_a_line(self) -> None:
+        chars = [
+            cast(PdfTextChar, {'char': char, 'font': {'size': size}})
+            for char, size in [('-', 4.0), ('Y', 10.0), ('a', 10.0), ('1', 7.0)]
+        ]
+
+        self.assertEqual(typical_char(chars)['char'], 'Y')
+
+    def test_dashes_of_any_script_end_lines(self) -> None:
+        for text in ['ex-', 'ex\u00ad', 'infli\u05be ', 'with\u2014']:
+            self.assertTrue(ends_with_dash(text), text)
+        for text in ['ex', 'ex.', '']:
+            self.assertFalse(ends_with_dash(text), text)
 
 
 def write_text_layer(
@@ -494,14 +684,15 @@ def add_invisible_text(
     y: float,
     skew: float = 0.0,
     invisible: bool = True,
+    font_name: bytes = b'Helvetica',
 ) -> None:
     """Add a line of invisible text, as OCR text layers are, at a baseline position.
 
     skew turns the line counterclockwise on the page by that many degrees, which
     pdftext reports as a clockwise rotation. Unless invisible, the text is
-    printed, as in other PDFs.
+    printed, as in other PDFs. font_name is that of a standard font.
     """
-    font = pdfium_c.FPDFText_LoadStandardFont(pdf.raw, b'Helvetica')
+    font = pdfium_c.FPDFText_LoadStandardFont(pdf.raw, font_name)
     text_object = pdfium_c.FPDFPageObj_CreateTextObj(pdf.raw, font, size)
     encoded = ctypes.create_string_buffer(text.encode('utf-16-le') + b'\0\0')
     pdfium_c.FPDFText_SetText(
@@ -519,13 +710,17 @@ def write_scanned_pdf(
     first_text: str = 'the nude human figure ex',
     extra_text: str | None = None,
     skew: float = 0.0,
+    font_name: bytes = b'Helvetica',
+    covered: bool = False,
 ) -> None:
     """Write a page whose image shows two lines, under an inaccurate invisible text layer.
 
     The text layer omits the hyphen ending the first line and sets the
     second one, which has no descenders, in a smaller size. extra_text is
     set near the bottom of the page, where the image shows no print. The
-    text layer is skewed by skew degrees, as for a slightly skewed scan.
+    text layer is skewed by skew degrees, as for a slightly skewed scan, and
+    set in the standard font of font_name. Where covered, it is printed
+    before the image, which covers it, instead of invisibly over it.
     """
     resolution = 4
     image = Image.new('L', (300 * resolution, 200 * resolution), 255)
@@ -538,11 +733,17 @@ def write_scanned_pdf(
     pdf_image = pdfium.PdfImage.new(pdf)
     pdf_image.set_bitmap(pdfium.PdfBitmap.from_pil(image))
     pdf_image.set_matrix(pdfium.PdfMatrix().scale(300, 200))
-    page.insert_obj(pdf_image)
-    add_invisible_text(pdf, page, first_text, 12.0, 21.0, 147.0, skew)
-    add_invisible_text(pdf, page, 'pressed more than status', 9.0, 21.0, 131.0, skew)
+    if not covered:
+        page.insert_obj(pdf_image)
+    invisible = not covered
+    add_invisible_text(pdf, page, first_text, 12.0, 21.0, 147.0, skew, invisible, font_name)
+    add_invisible_text(
+        pdf, page, 'pressed more than status', 9.0, 21.0, 131.0, skew, invisible, font_name
+    )
     if extra_text is not None:
-        add_invisible_text(pdf, page, extra_text, 9.0, 21.0, 20.0)
+        add_invisible_text(pdf, page, extra_text, 9.0, 21.0, 20.0, invisible=invisible)
+    if covered:
+        page.insert_obj(pdf_image)
     pdfium_c.FPDFPage_GenerateContent(page.raw)
     pdf.save(path)
     pdf.close()
@@ -643,6 +844,46 @@ class RepairTests(unittest.TestCase):
             repair_ocr_text_layers(path, pages)
 
         self.assertEqual(repr(pages), before)
+
+    def test_repairs_a_text_layer_covered_by_its_scan(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'scan.pdf'
+            write_scanned_pdf(path, covered=True)
+            pages = dictionary_output(str(path), keep_chars=True)
+            layout = repair_ocr_text_layers(path, pages)
+
+        lines = [line for block in pages[0]['blocks'] for line in block['lines']]
+        texts = [''.join(span['text'] for span in line['spans']).strip() for line in lines]
+        self.assertEqual(layout.pages, {1})
+        self.assertEqual(texts, ['the nude human figure ex-', 'pressed more than status'])
+
+    def test_sets_the_text_layer_in_regular_faces(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'scan.pdf'
+            write_scanned_pdf(path, font_name=b'Helvetica-Bold')
+            pages = dictionary_output(str(path), keep_chars=True)
+            repair_ocr_text_layers(path, pages)
+
+        names = {
+            span['font'].get('name')
+            for block in pages[0]['blocks']
+            for line in block['lines']
+            for span in line['spans']
+            if span['text'].strip()
+        }
+        self.assertEqual(names, {'Helvetica'})
+
+    def test_drops_spaces_within_words_of_the_scan(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'scan.pdf'
+            write_scanned_pdf(path, 'the n u de human figure ex')
+            pages = dictionary_output(str(path), keep_chars=True)
+            repair_ocr_text_layers(path, pages)
+
+        first = pages[0]['blocks'][0]['lines'][0]
+        self.assertEqual(
+            ''.join(span['text'] for span in first['spans']).strip(), 'the nude human figure ex-'
+        )
 
     def test_drops_the_text_layer_of_a_blank_page(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

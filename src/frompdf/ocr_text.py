@@ -1,12 +1,14 @@
 """Take the geometry of OCR text layers from the scans they cover.
 
 Scanned documents carry the text recognized by OCR as an invisible text layer
-over the images of their pages. Its geometry is only the OCR engine's
-estimate. The font size of a line may be the height of its box, so that
-lines without descenders come out a quarter smaller than lines with them,
-and the words may be laid out with the metrics of a substitute font, so that
-line ends lie up to several ems off the ink of justified columns. Hyphens
-ending lines are often dropped from the text, too.
+over the images of their pages, or as text that the images are painted over.
+Its geometry is only the OCR engine's estimate. The font size of a line may
+be the height of its box, so that lines without descenders come out a
+quarter smaller than lines with them, and the words may be laid out with the
+metrics of a substitute font, so that line ends lie up to several ems off
+the ink of justified columns. Hyphens ending lines are often dropped from the
+text, too. Its fonts are the OCR engine's guesses, which often take small or
+heavily inked type for bold, so the text layer is set in regular faces.
 
 The scan shows all of this as it is. Each line of the text layer is measured
 against the dark pixels of its rendered page: its left and right ends, its
@@ -39,6 +41,12 @@ Printed text is split the same way, where a tall glyph lets the boxes of two
 lines overlap, as nature-spin's `✉` starting the line below its last
 affiliation.
 
+OCR engines also insert spaces within words, as between the letters of small
+capitals. The words of each line are matched with the words of its ink, by
+their widths, and spaces between words that the ink shows as one word are
+dropped, unless the ink shows a mark there, as an apostrophe that the OCR
+engine read as a space.
+
 Some OCR engines mark the hyphens that they take to break words at line ends
 with a not sign `¬`, which becomes a soft hyphen. The text layer of a blank
 page, where the OCR engine read print showing through from the back of the
@@ -50,12 +58,14 @@ as those separating footnotes from the text, are found in its scan, too.
 
 import ctypes
 import math
-from collections import defaultdict
-from collections.abc import Sequence
+import re
+from collections import Counter, defaultdict
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
+from unicodedata import category, combining, normalize
 
 import numpy as np
 import pypdfium2 as pdfium
@@ -168,7 +178,8 @@ SIZE_TOLERANCE = 1.4
 # which is often a degree or two. Lines skewed by up to this many radians run
 # across the page, and are measured as upright lines.
 MAX_SKEW = math.radians(3.0)
-# Characters ending a line that already break it like a hyphen.
+# Characters ending a line that already break it like a hyphen, besides other
+# dash punctuation, as the Hebrew maqaf `־` that OCR engines may read hyphens as.
 LINE_END_DASHES = frozenset('-\u00ad\u2010\u2011\u2012\u2013\u2014')
 # The not sign by which OCR engines such as ABBYY FineReader mark a hyphen
 # breaking a word at a line end, which a soft hyphen stands for.
@@ -194,6 +205,59 @@ MIN_SCAN_RULE_COVERAGE = 0.9
 MAX_SCAN_RULE_THICKNESS = 2.0
 SCAN_RULE_MARGIN = 1.5
 MAX_SCAN_RULE_MARGIN_INK = 0.1
+
+# OCR engines insert spaces within words, as between the letters of small
+# capitals. The words of a line's text are matched in order with the words of
+# its ink, which are set apart by gaps at least the first many ems wide in the
+# band of its letters. Pieces of ink without ink in the band of words, from
+# the second to the third height above the baseline, in ems, within the
+# x-height, are marks above the letters, as apostrophes and note numbers, or
+# punctuation on the baseline. They belong to the nearer word beside them, and
+# so do words of the text made of such marks alone. A word of the ink may take
+# several words of the text, and a word of the text several words of the ink.
+# The matching minimizes the differences of widths, in ems, with the fourth
+# cost for each space within a word of the ink and the fifth for each gap of
+# the ink within a word of the text. At most the sixth many words are matched
+# together, whose widths differ by at most the seventh many ems. Lines whose
+# matching costs more than the eighth many ems per match on average are left
+# alone, and so are lines whose words are wider or narrower than those of their
+# ink by more than the ninth ratio, where the scan shows something else. Only
+# the spaces between words of the text matched with a single word of the ink
+# are spurious, and only between words with letters or digits.
+MIN_INK_WORD_GAP_EM = 0.15
+INK_WORD_BAND_BOTTOM_EM = 0.15
+INK_WORD_BAND_TOP_EM = 0.4
+SPACE_MERGE_COST = 0.15
+GAP_SPLIT_COST = 0.4
+MAX_MATCHED_WORDS = 12
+MAX_WORD_WIDTH_DIFFERENCE_EM = 2.0
+MAX_WORD_MATCH_COST = 0.75
+MAX_TEXT_INK_WIDTH_RATIO = 1.5
+# A space is kept where the OCR engine read a mark above the letters, as an
+# apostrophe, as a space: a mark of ink within the first many ems of it, apart
+# from the letters, ending between the top of the band of words and the second
+# height above the baseline, in ems, and not reaching the third above it or
+# the fourth beside the space, unless a character next to the space shows such
+# a mark. The descenders of the line above end above the second height.
+MARK_REACH_EM = 0.25
+MARK_BOTTOM_MAX_EM = 0.75
+MARK_SEARCH_ABOVE_EM = 1.2
+MARK_SEARCH_BESIDE_EM = 0.3
+# Characters set above or below the band of words, which words of the text
+# made of them alone share with the word beside them, as in the ink.
+INK_WORD_MARK_CHARS = frozenset('.,\'"`´^°*…‘’“”¹²³')
+# Characters showing a mark above their letters, besides accented ones.
+RAISED_MARK_CHARS = frozenset('ij\'"`´^~¨°*%')
+
+# An opaque image covering at least this share of a page, painted over text,
+# is a scan hiding a text layer below it.
+MIN_SCAN_PAGE_SHARE = 0.9
+# OCR engines often take small or heavily inked type for bold, setting it in a
+# bold font, as whole footnotes or single accented words. Text layers are set
+# in the regular faces of their fonts instead, of this weight.
+OCR_BOLD_BEFORE_STYLE_PATTERN = re.compile(r'bold(?=italic|oblique)', flags=re.IGNORECASE)
+OCR_BOLD_PATTERN = re.compile(r'[-,]?bold', flags=re.IGNORECASE)
+REGULAR_FONT_WEIGHT = 400
 
 Box = tuple[float, float, float, float]
 
@@ -267,7 +331,8 @@ class OcrLine:
     size in the text layer, box its box there, and right_bound where the
     ink of the next line on the same visual line may start. estimated tells
     that the size of the ink is estimated from the OCR size, as the scan
-    does not tell it plausibly.
+    does not tell it plausibly. spurious_spaces are the space characters of
+    its text where the scan shows no space.
     """
 
     page_index: int
@@ -284,6 +349,7 @@ class OcrLine:
     size: float | None = None
     hyphen: float | None = None
     estimated: bool = False
+    spurious_spaces: list[PdfTextChar] = field(default_factory=list)
 
 
 @dataclass
@@ -519,6 +585,12 @@ def letter_band(
     return scan.y(scan.row(top) + band[0]), scan.y(scan.row(top) + band[1])
 
 
+def ends_with_dash(text: str) -> bool:
+    """Return whether text ends in a dash or hyphen, as of any script, which breaks a line."""
+    last = text.rstrip()[-1:]
+    return last in LINE_END_DASHES or (bool(last) and category(last) == 'Pd')
+
+
 def measure_line(
     scan: Scan,
     text: str,
@@ -606,7 +678,7 @@ def measure_line(
     em = dense_height / em_share
 
     tail = None
-    if text.rstrip()[-1:] not in LINE_END_DASHES:
+    if not ends_with_dash(text):
         tail = scan.crop(
             max(ink_x1, ink_x2 - TAIL_WIDTH * ocr_size),
             baseline - TAIL_ABOVE * ocr_size,
@@ -623,6 +695,324 @@ def measure_line(
         kind,
         tail,
     )
+
+
+def text_words(line: PdfTextLine) -> tuple[list[list[PdfTextChar]], list[list[PdfTextChar]]]:
+    """Return the words of a line of the text layer, and the spaces between each two.
+
+    Words are runs of visible characters, and the spaces between two words
+    the whitespace characters between them.
+    """
+    words: list[list[PdfTextChar]] = []
+    spaces: list[list[PdfTextChar]] = []
+    pending: list[PdfTextChar] = []
+    for span in line.get('spans', []):
+        for char in span.get('chars', []):
+            if not char.get('char', '').strip():
+                if words:
+                    pending.append(char)
+                continue
+            if not words or pending:
+                if words:
+                    spaces.append(pending)
+                words.append([])
+                pending = []
+            words[-1].append(char)
+    return words, spaces
+
+
+def ink_words(scan: Scan, ink: InkLine) -> list[tuple[float, float]]:
+    """Return the left and right ends of the words of the ink of a line.
+
+    Words are set apart by gaps in the band of the letters, of at least the
+    least width of a gap between words. Pieces of ink without ink in the band
+    of words, within the x-height, are marks or punctuation, which belong to
+    the nearer word beside them, as the text has them within its words.
+    """
+    em = ink.em
+    columns = inked_columns(
+        scan.region(
+            ink.x1,
+            ink.baseline - INK_BAND_ASCENT_EM * em,
+            ink.x2,
+            ink.baseline + INK_BAND_DESCENT_EM * em,
+        )
+    )
+    word_columns = inked_columns(
+        scan.region(
+            ink.x1,
+            ink.baseline - INK_WORD_BAND_TOP_EM * em,
+            ink.x2,
+            ink.baseline - INK_WORD_BAND_BOTTOM_EM * em,
+        )
+    )
+    min_gap = max(math.ceil(MIN_INK_WORD_GAP_EM * em * scan.scale), 1)
+    pieces = ink_runs(columns, min_gap - 1)
+    is_word = [bool(word_columns[first : last + 1].any()) for first, last in pieces]
+    if not any(is_word):
+        return []
+    bounds: list[list[int]] = []
+    index = 0
+    while index < len(pieces):
+        if is_word[index]:
+            bounds.append(list(pieces[index]))
+            index += 1
+            continue
+        # Consecutive marks belong together, to the nearer word beside them.
+        end = index
+        while end < len(pieces) and not is_word[end]:
+            end += 1
+        first, last = pieces[index][0], pieces[end - 1][1]
+        if end < len(pieces) and (not bounds or pieces[end][0] - last < first - bounds[-1][1]):
+            pieces[end] = (first, pieces[end][1])
+        else:
+            bounds[-1][1] = last
+        index = end
+    origin = scan.column(ink.x1)
+    return [(scan.x(origin + first), scan.x(origin + last + 1)) for first, last in bounds]
+
+
+def match_words(
+    text_bounds: Sequence[tuple[float, float]],
+    ink_bounds: Sequence[tuple[float, float]],
+    em: float,
+) -> list[tuple[int, int, int, int]] | None:
+    """Match the words of a line's text in order with those of its ink, by their widths.
+
+    Words are given by their left and right ends; the text is scaled to the
+    width of the ink. Each match takes the words of the text from its first
+    index to before its second, and those of the ink from its third to before
+    its fourth. Return None where the words do not match closely enough.
+    """
+    text_width = sum(x2 - x1 for x1, x2 in text_bounds)
+    ink_width = sum(x2 - x1 for x1, x2 in ink_bounds)
+    if not text_bounds or not ink_bounds or text_width <= 0 or em <= 0:
+        return None
+    factor = ink_width / text_width
+    if abs(math.log(factor)) > math.log(MAX_TEXT_INK_WIDTH_RATIO):
+        return None
+    count, ink_count = len(text_bounds), len(ink_bounds)
+    costs = [[math.inf] * (ink_count + 1) for _ in range(count + 1)]
+    previous: dict[tuple[int, int], tuple[int, int]] = {}
+    costs[0][0] = 0.0
+    for first in range(count):
+        for ink_first in range(ink_count):
+            cost = costs[first][ink_first]
+            if cost == math.inf:
+                continue
+            ink_end = min(ink_first + MAX_MATCHED_WORDS, ink_count)
+            widest = ink_bounds[ink_end - 1][1] - ink_bounds[ink_first][0]
+            for last in range(first + 1, min(first + MAX_MATCHED_WORDS, count) + 1):
+                width = (text_bounds[last - 1][1] - text_bounds[first][0]) * factor
+                # Taking more words of the text only widens it further.
+                if width - widest > MAX_WORD_WIDTH_DIFFERENCE_EM * em:
+                    break
+                for ink_last in range(ink_first + 1, ink_end + 1):
+                    difference = (ink_bounds[ink_last - 1][1] - ink_bounds[ink_first][0]) - width
+                    if difference > MAX_WORD_WIDTH_DIFFERENCE_EM * em:
+                        break
+                    if difference < -MAX_WORD_WIDTH_DIFFERENCE_EM * em:
+                        continue
+                    total = (
+                        cost
+                        + abs(difference) / em
+                        + SPACE_MERGE_COST * (last - first - 1)
+                        + GAP_SPLIT_COST * (ink_last - ink_first - 1)
+                    )
+                    if total < costs[last][ink_last]:
+                        costs[last][ink_last] = total
+                        previous[last, ink_last] = (first, ink_first)
+    if costs[count][ink_count] == math.inf:
+        return None
+    matches: list[tuple[int, int, int, int]] = []
+    last, ink_last = count, ink_count
+    while (last, ink_last) != (0, 0):
+        first, ink_first = previous[last, ink_last]
+        matches.append((first, last, ink_first, ink_last))
+        last, ink_last = first, ink_first
+    matches.reverse()
+    if costs[count][ink_count] > MAX_WORD_MATCH_COST * len(matches):
+        return None
+    return matches
+
+
+def ink_components(region: NDArray[np.bool_]) -> Iterator[tuple[int, int, int, int]]:
+    """Yield the boxes of the connected pieces of ink of a region.
+
+    Each box is given by its top and bottom rows and its first and last
+    columns. Pixels touching at their corners are connected.
+    """
+    seen = np.zeros_like(region)
+    rows, columns = region.shape
+    for start_row, start_column in zip(*np.nonzero(region), strict=True):
+        if seen[start_row, start_column]:
+            continue
+        seen[start_row, start_column] = True
+        stack = [(int(start_row), int(start_column))]
+        top, bottom, left, right = rows, -1, columns, -1
+        while stack:
+            row, column = stack.pop()
+            top, bottom = min(top, row), max(bottom, row)
+            left, right = min(left, column), max(right, column)
+            for next_row in range(max(row - 1, 0), min(row + 2, rows)):
+                for next_column in range(max(column - 1, 0), min(column + 2, columns)):
+                    if region[next_row, next_column] and not seen[next_row, next_column]:
+                        seen[next_row, next_column] = True
+                        stack.append((next_row, next_column))
+        yield top, bottom, left, right
+
+
+def has_raised_mark(scan: Scan, ink: InkLine, x1: float, x2: float) -> bool:
+    """Return whether a mark of ink lies above the letters of a line between x1 and x2.
+
+    The mark is a piece of ink apart from the letters, as an apostrophe.
+    """
+    em = ink.em
+    top = ink.baseline - MARK_SEARCH_ABOVE_EM * em
+    left = x1 - MARK_SEARCH_BESIDE_EM * em
+    region = scan.region(left, top, x2 + MARK_SEARCH_BESIDE_EM * em, ink.baseline)
+    rows, columns = region.shape
+    # Rows of pixels count from the top, so the lowest bottom has the highest row.
+    lowest_bottom = scan.row(ink.baseline - INK_WORD_BAND_TOP_EM * em) - scan.row(top)
+    highest_bottom = scan.row(ink.baseline - MARK_BOTTOM_MAX_EM * em) - scan.row(top)
+    first = scan.column(x1) - scan.column(left)
+    last = scan.column(x2) - scan.column(left)
+    return any(
+        mark_top > 0
+        and highest_bottom <= bottom < lowest_bottom
+        and mark_left > 0
+        and mark_right < columns - 1
+        and mark_left < last
+        and mark_right >= first
+        for mark_top, bottom, mark_left, mark_right in ink_components(region)
+    )
+
+
+def shows_raised_mark(text: str) -> bool:
+    """Return whether characters show a mark above their letters, as accents and apostrophes."""
+    return any(
+        char in RAISED_MARK_CHARS
+        or category(char) in {'Pi', 'Pf'}
+        or any(combining(part) for part in normalize('NFD', char))
+        for char in text
+    )
+
+
+def word_bounds(word: Sequence[PdfTextChar]) -> tuple[float, float]:
+    """Return the left and right ends of a word of the text."""
+    return min(char['bbox'][0] for char in word), max(char['bbox'][2] for char in word)
+
+
+def text_units(words: Sequence[Sequence[PdfTextChar]]) -> list[tuple[int, int]]:
+    """Return the words of a line's text as matched with the ink, as ranges of word indices.
+
+    Words of marks or punctuation alone, which show no ink in the band of
+    words, belong to the nearer word beside them, as in the ink, together
+    with the marks next to them.
+    """
+    is_mark = [
+        all(char in INK_WORD_MARK_CHARS for item in word for char in item.get('char', ''))
+        for word in words
+    ]
+    if all(is_mark):
+        return [(0, len(words))]
+    units: list[list[int]] = []
+    index = 0
+    while index < len(words):
+        if not is_mark[index]:
+            units.append([index, index + 1])
+            index += 1
+            continue
+        end = index
+        while end < len(words) and is_mark[end]:
+            end += 1
+        left_gap = word_bounds(words[index])[0] - word_bounds(words[index - 1])[1] if units else 0.0
+        right_gap = (
+            word_bounds(words[end])[0] - word_bounds(words[end - 1])[1] if end < len(words) else 0.0
+        )
+        if units and (end == len(words) or left_gap <= right_gap):
+            units[-1][1] = end
+        else:
+            units.append([index, end + 1])
+            end += 1
+        index = end
+    return [(first, last) for first, last in units]
+
+
+def find_spurious_spaces(scan: Scan, line: PdfTextLine, ink: InkLine) -> list[PdfTextChar]:
+    """Return the space characters of a line's text where its ink shows no space.
+
+    A space is spurious between words with letters or digits that are matched
+    with a single word of the ink, unless the ink shows a mark above the
+    letters there that the OCR engine read as a space.
+    """
+    words, spaces = text_words(line)
+    if len(words) < 2:
+        return []
+    units = text_units(words)
+    text_bounds = [
+        (word_bounds(words[first])[0], word_bounds(words[last - 1])[1]) for first, last in units
+    ]
+    ink_bounds = ink_words(scan, ink)
+    matches = match_words(text_bounds, ink_bounds, ink.em)
+    if matches is None:
+        return []
+    reach = MARK_REACH_EM * ink.em
+    spurious: list[PdfTextChar] = []
+    for first, last, ink_first, ink_last in matches:
+        text_x1, text_x2 = text_bounds[first][0], text_bounds[last - 1][1]
+        if last - first < 2 or ink_last - ink_first > 1 or text_x2 <= text_x1:
+            continue
+        ink_x1, ink_x2 = ink_bounds[ink_first]
+        factor = (ink_x2 - ink_x1) / (text_x2 - text_x1)
+        for unit in range(first, last - 1):
+            before_unit, after_unit = units[unit], units[unit + 1]
+            if not any(has_alphanumeric(words[index]) for index in range(*before_unit)) or not any(
+                has_alphanumeric(words[index]) for index in range(*after_unit)
+            ):
+                continue
+            # The space between two units follows the last word of the first.
+            index = before_unit[1] - 1
+            before, after = words[index], words[index + 1]
+            x = ink_x1 + ((before[-1]['bbox'][2] + after[0]['bbox'][0]) / 2 - text_x1) * factor
+            if not shows_raised_mark(before[-1]['char'] + after[0]['char']) and has_raised_mark(
+                scan, ink, x - reach, x + reach
+            ):
+                continue
+            spurious.extend(spaces[index])
+    return spurious
+
+
+def has_alphanumeric(word: Sequence[PdfTextChar]) -> bool:
+    """Return whether a word of the text holds a letter or digit."""
+    return any(char.isalnum() for item in word for char in item.get('char', ''))
+
+
+def remove_chars(line: PdfTextLine, chars: Sequence[PdfTextChar]) -> None:
+    """Remove characters from the spans of a line and from their text, in place.
+
+    Characters whose place in the text of their span is unknown are kept.
+    Spans left without characters are dropped.
+    """
+    removed = {id(char) for char in chars}
+    emptied: set[int] = set()
+    for span in line.get('spans', []):
+        span_chars = span.get('chars', [])
+        if not any(id(char) in removed for char in span_chars):
+            continue
+        ranges = span_char_text_ranges(span)
+        text = span.get('text', '')
+        dropped: set[int] = set()
+        for char in reversed(span_chars):
+            text_range = ranges.get(id(char))
+            if id(char) in removed and text_range is not None:
+                text = text[: text_range[0]] + text[text_range[1] :]
+                dropped.add(id(char))
+        span['text'] = text
+        span['chars'] = [char for char in span_chars if id(char) not in dropped]
+        if not span['chars']:
+            emptied.add(id(span))
+    line['spans'] = [span for span in line.get('spans', []) if id(span) not in emptied]
 
 
 def group_sizes(sizes: Sequence[tuple[float, int]]) -> list[float]:
@@ -681,12 +1071,65 @@ def visible_line_chars(line: PdfTextLine) -> list[PdfTextChar]:
     ]
 
 
-def is_invisible(text_page: pdfium.PdfTextPage, char: PdfTextChar) -> bool:
-    """Return whether a character is drawn invisibly, as the text layers of scans are."""
+def object_address(page_object: Any) -> int | None:
+    """Return the address of a page object, which tells page objects apart."""
+    return ctypes.cast(page_object, ctypes.c_void_p).value
+
+
+def painted_text_objects(page_object: Any) -> Iterator[Any]:
+    """Yield the text objects that a page object paints, within form XObjects too."""
+    object_type = pdfium_c.FPDFPageObj_GetType(page_object)
+    if object_type == pdfium_c.FPDF_PAGEOBJ_TEXT:
+        yield page_object
+    elif object_type == pdfium_c.FPDF_PAGEOBJ_FORM:
+        for index in range(max(pdfium_c.FPDFFormObj_CountObjects(page_object), 0)):
+            yield from painted_text_objects(pdfium_c.FPDFFormObj_GetObject(page_object, index))
+
+
+def is_scan_image(page_object: Any, page_area: float) -> bool:
+    """Return whether a page object is an opaque image covering most of its page."""
+    if pdfium_c.FPDFPageObj_GetType(page_object) != pdfium_c.FPDF_PAGEOBJ_IMAGE:
+        return False
+    if pdfium_c.FPDFPageObj_HasTransparency(page_object):
+        return False
+    left, bottom, right, top = (ctypes.c_float() for _ in range(4))
+    if not pdfium_c.FPDFPageObj_GetBounds(page_object, left, bottom, right, top):
+        return False
+    area = (right.value - left.value) * (top.value - bottom.value)
+    return area >= MIN_SCAN_PAGE_SHARE * page_area
+
+
+def covered_text_objects(pdf_page: pdfium.PdfPage) -> set[int]:
+    """Return the addresses of the text objects of a page that a scan is painted over.
+
+    A scan is an opaque image covering most of the page. Text painted before
+    it, as some OCR engines set their text layers, is hidden below it.
+    """
+    width, height = pdf_page.get_size()
+    painted: list[int] = []
+    covered: set[int] = set()
+    for index in range(max(pdfium_c.FPDFPage_CountObjects(pdf_page.raw), 0)):
+        page_object = pdfium_c.FPDFPage_GetObject(pdf_page.raw, index)
+        if is_scan_image(page_object, width * height):
+            covered.update(painted)
+            continue
+        for text_object in painted_text_objects(page_object):
+            if (address := object_address(text_object)) is not None:
+                painted.append(address)
+    return covered
+
+
+def is_hidden(text_page: pdfium.PdfTextPage, char: PdfTextChar, covered: set[int]) -> bool:
+    """Return whether a character is hidden, as the text layers of scans are.
+
+    It is drawn invisibly, or its text object is one of covered, which a scan
+    is painted over.
+    """
     text_object = pdfium_c.FPDFText_GetTextObject(text_page.raw, char['char_idx'])
     return bool(text_object) and (
         pdfium_c.FPDFTextObj_GetTextRenderMode(text_object)
         == pdfium_c.FPDF_TEXTRENDERMODE_INVISIBLE
+        or object_address(text_object) in covered
     )
 
 
@@ -755,6 +1198,33 @@ def mark_soft_hyphen(line: PdfTextLine, chars: Sequence[PdfTextChar]) -> None:
             index = text.rfind(OCR_BREAK_MARK)
             if index >= 0:
                 span['text'] = text[:index] + SOFT_HYPHEN + text[index + 1 :]
+
+
+def regular_font_name(name: str) -> str:
+    """Return the name of the regular face of an OCR font, as `TimesNewRomanPSMT`.
+
+    Bold faces are named with `Bold`, as `TimesNewRomanPS-BoldMT`, or
+    `TimesNewRomanPS-BoldItalicMT`, whose regular face is
+    `TimesNewRomanPS-ItalicMT`.
+    """
+    name = OCR_BOLD_BEFORE_STYLE_PATTERN.sub('', name)
+    return OCR_BOLD_PATTERN.sub('', name)
+
+
+def drop_bold(line: PdfTextLine) -> None:
+    """Set a line of a text layer in the regular faces of its fonts, in place."""
+    for span in line.get('spans', []):
+        for item in [span, *span.get('chars', [])]:
+            font = item.get('font')
+            if not font:
+                continue
+            font = {**font}
+            if isinstance(name := font.get('name'), str):
+                font['name'] = regular_font_name(name)
+            weight = font.get('weight')
+            if isinstance(weight, int | float) and weight > REGULAR_FONT_WEIGHT:
+                font['weight'] = REGULAR_FONT_WEIGHT
+            item['font'] = font
 
 
 def drop_lines(page: Page, lines: Sequence[PdfTextLine]) -> None:
@@ -871,6 +1341,17 @@ def split_joined_lines(text_page: pdfium.PdfTextPage, page: Page) -> None:
         block['lines'] = lines
 
 
+def typical_char(chars: Sequence[PdfTextChar]) -> PdfTextChar:
+    """Return the first of the characters of a line set in their most common size.
+
+    The text layer may set single characters in other sizes, as a dash
+    starting a line in a much smaller one.
+    """
+    sizes = Counter(float(char.get('font', {}).get('size') or 0.0) for char in chars)
+    size = max(sizes, key=lambda size: (sizes[size], size))
+    return next(char for char in chars if float(char.get('font', {}).get('size') or 0.0) == size)
+
+
 def measure_page(
     pdf_page: pdfium.PdfPage,
     text_page: pdfium.PdfTextPage,
@@ -878,42 +1359,46 @@ def measure_page(
     page_index: int,
     layout: OcrLayout,
 ) -> list[OcrLine]:
-    """Return the lines of a page's invisible text layer that lie over ink, measured.
+    """Return the lines of a page's hidden text layer that lie over ink, measured.
 
-    Not signs breaking words at line ends become soft hyphens. Where no line
-    of the text layer lies over ink, the page is blank and its text layer is
-    dropped. Otherwise the page and the rules printed on it are added to
-    layout.
+    Not signs breaking words at line ends become soft hyphens, and the text
+    layer is set in regular faces. Where no line of the text layer lies over
+    ink, the page is blank and its text layer is dropped. Otherwise the page
+    and the rules printed on it are added to layout. Measured lines know the
+    spaces of their text that the scan does not show.
     """
     entries = [
         (block_index, line, visible_line_chars(line))
         for block_index, block in enumerate(page.get('blocks', []))
         for line in block.get('lines', [])
     ]
-    invisible = [
+    covered = covered_text_objects(pdf_page)
+    hidden = [
         entry
         for entry in entries
-        if entry[2] and all(is_invisible(text_page, char) for char in entry[2])
+        if entry[2] and all(is_hidden(text_page, char, covered) for char in entry[2])
     ]
-    if not invisible:
+    if not hidden:
         return []
-    for _, line, chars in invisible:
+    for _, line, chars in hidden:
         mark_soft_hyphen(line, chars)
+        drop_bold(line)
     scan = render_scan(pdf_page, page)
-    if not any(scan.region(*line_box(line)).any() for _, line, _ in invisible):
-        drop_lines(page, [line for _, line, _ in invisible])
+    if not any(scan.region(*line_box(line)).any() for _, line, _ in hidden):
+        drop_lines(page, [line for _, line, _ in hidden])
         return []
     layout.pages.add(page_index + 1)
     if rules := find_scan_rules(scan):
         layout.rules[page_index + 1] = rules
-    candidates = [entry for entry in invisible if all(is_upright(char) for char in entry[2])]
+    candidates = [entry for entry in hidden if all(is_upright(char) for char in entry[2])]
     page_width = scan.x(scan.ink.shape[1])
     boxes = [line_box(line) for _, line, _ in entries]
     measured: list[OcrLine] = []
     for block_index, line, chars in candidates:
         box = line_box(line)
-        size = float(chars[0].get('font', {}).get('size') or 0.0)
-        origin_y = char_origin_y(text_page, chars[0], page)
+        first = typical_char(chars)
+        size = float(first.get('font', {}).get('size') or 0.0)
+        origin_y = char_origin_y(text_page, first, page)
         if size <= 0 or origin_y is None:
             continue
         right_bound = min(
@@ -943,6 +1428,7 @@ def measure_page(
                 origin_y,
                 size,
                 right_bound,
+                spurious_spaces=find_spurious_spaces(scan, line, ink),
             )
         )
     return measured
@@ -1007,11 +1493,14 @@ def remeasure(scan: Scan, line: OcrLine, placement: Placement) -> None:
     )
     if ink is None or ink.baseline - expected > BASELINE_TOLERANCE * line.ocr_size:
         scale = placement.scale if placement.scale is not None else 1.0
-        ink = InkLine(
+        line.ink = InkLine(
             line.box[0], line.box[2], expected, scale * line.ocr_size, None, line.ink.kind, None
         )
         line.estimated = placement.scale is not None
+        line.spurious_spaces = []
+        return
     line.ink = ink
+    line.spurious_spaces = find_spurious_spaces(scan, line.line, ink)
 
 
 def estimate_size(line: OcrLine, placement: Placement) -> None:
@@ -1019,6 +1508,32 @@ def estimate_size(line: OcrLine, placement: Placement) -> None:
     assert placement.scale is not None
     line.ink = replace(line.ink, em=placement.scale * line.ocr_size, height=None)
     line.estimated = True
+
+
+def defer_closing_capital_heights(lines: Sequence[OcrLine]) -> None:
+    """Leave the height of capitals and digits closing a block of lowercase lines alone, in place.
+
+    The height of capitals and digits tells the size of a line only by their
+    usual proportion to the x-height, which faces vary in, by up to an eighth.
+    Where such a line closes its `pdftext` block below a lowercase line that
+    the text layer sets in about the same size, as `1963.` closing a
+    bibliography entry, it takes the size of its block instead.
+    """
+    blocks: defaultdict[tuple[int, int], list[OcrLine]] = defaultdict(list)
+    for line in lines:
+        blocks[line.page_index, line.block_index].append(line)
+    for block in blocks.values():
+        if len(block) < 2:
+            continue
+        above, last = block[-2], block[-1]
+        if (
+            last.ink.kind == 'cap'
+            and last.ink.height is not None
+            and above.ink.kind == 'x'
+            and above.ink.height is not None
+            and abs(math.log(above.ocr_size / last.ocr_size)) <= math.log(SIZE_GROUP_RATIO)
+        ):
+            last.ink = replace(last.ink, height=None)
 
 
 def assign_sizes(lines: Sequence[OcrLine]) -> None:
@@ -1062,6 +1577,19 @@ def assign_sizes(lines: Sequence[OcrLine]) -> None:
         )
         nearest = [*same_block, *same_column]
         line.size = nearest[0].size if nearest else nearest_group(line.ink.em, groups)
+
+
+def has_trusted_size(line: OcrLine) -> bool:
+    """Return whether the measured size of a line is close to the size it is given.
+
+    Measurements in other sizes, or estimated ones, are not trusted to show
+    the spaces of the line.
+    """
+    return (
+        not line.estimated
+        and line.size is not None
+        and abs(math.log(line.ink.em / line.size)) <= math.log(SIZE_GROUP_RATIO)
+    )
 
 
 def rewrite_line(line: OcrLine) -> None:
@@ -1178,6 +1706,7 @@ def repair_ocr_text_layers(input_path: Path, page_list: Sequence[Page]) -> OcrLa
     for line in lines:
         if has_implausible_size(line, placements):
             estimate_size(line, placements[line.ink.kind])
+    defer_closing_capital_heights(lines)
     assign_sizes(lines)
     for line in lines:
         tail = line.ink.tail
@@ -1185,5 +1714,7 @@ def repair_ocr_text_layers(input_path: Path, page_list: Sequence[Page]) -> OcrLa
             line.hyphen = line_end_hyphen(
                 tail, tail.left, line.ink.x2, line.ink.baseline, line.size or line.ink.em
             )
+        if has_trusted_size(line):
+            remove_chars(line.line, line.spurious_spaces)
         rewrite_line(line)
     return layout

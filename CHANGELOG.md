@@ -304,6 +304,31 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- OCR text layers printed below the scans of their pages, which cover them,
+  are now read with the geometry of the scans like invisible ones. Only
+  text drawn invisibly counted as a text layer, so such documents kept the
+  estimated geometry of the OCR engine.
+- OCR text layers no longer show bold text. OCR engines guess the faces of
+  their fonts and often take small or heavily inked type for bold, as whole
+  footnotes, small capitals, or single accented words. Text layers are now
+  set in the regular faces of their fonts.
+- Spaces that OCR engines insert within words, as between the letters of
+  small capitals (`B o u c h e r`) or before an apostrophe (`d ’os`), are
+  dropped where the scan shows a single word. The words of each line are
+  matched with those of its ink by their widths; marks and punctuation
+  outside the middle of the x-height, as note numbers and commas, belong to
+  the word beside them. Spaces are kept where the scan shows an apostrophe
+  that the OCR engine read as a space, as in `d un`, next to words without
+  letters or digits, and on lines whose measured size is not trusted.
+- The OCR size of a line of a text layer is the most common size of its
+  characters, rather than the size of its first one, which some OCR engines
+  set much smaller where it is a dash starting a list item. The line was
+  then taken for one in a tiny size. A line of capitals or digits closing a
+  block of lowercase lines in about the same OCR size, as a year ending a
+  bibliography entry, takes the size of its block, as faces differ in the
+  height of capitals and digits. And a line ending in a dash of another
+  script, as the Hebrew maqaf `־` that OCR engines may read hyphens as, no
+  longer gets a second hyphen from the scan.
 - Words hyphenated at a line end after an elided word, as French `l’ex-`
   before `emple` in graf-domestic-cooks-work, are now joined like other
   words. The elided word joined by its apostrophe hid the document's evidence

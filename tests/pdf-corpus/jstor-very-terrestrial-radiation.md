@@ -577,7 +577,7 @@ deep, nor is it even 1/100 of that depth, as the
 investigations of Hutchins and Pearson abundantly
 prove, and the depth of 3,000 meters
 4 Astrophysical Journal, Vol. XXXIV., p. 376,
-December, 1911.
+December, 1911.\
 5 See Atmospheric Radiation," Bulletin G, U.
 S. Weather Bureau, where the efficient radiating
 layer for carbon dioxide is given as 90 cm., and
@@ -707,7 +707,7 @@ Lowell in his " Temperature of Mars." 8
 Lowell's equation for nocturnal cooling may
 be put in the form
 
-T-Af,- 4/g(l\_-\_ae)
+T-Af,- 4/g(l\_-\_ae)\
 T - AT, y(L T - AT2 - ae) - ,y(1 - be)'
 
 where T is the average day temperature on the

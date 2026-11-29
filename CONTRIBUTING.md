@@ -223,9 +223,11 @@ The implementation is split into focused modules under `src/frompdf`:
   paragraphs, at the margin, using marker alignment, consecutive numbering,
   and deliberate breaks before weakly marked lists.
 - `models.py` defines line, page-number, and Markdown block records.
-- `ocr_text.py` measures the lines of invisible OCR text layers against the
-  scans below them and replaces their line boxes, font sizes, and missing
-  line-end hyphens by what the scan shows.
+- `ocr_text.py` measures the lines of OCR text layers, invisible or covered
+  by their scans, against the scans and replaces their line boxes, font
+  sizes, and missing line-end hyphens by what the scan shows. It drops the
+  spaces within words that the scan shows as one, and sets the text layers
+  in regular faces.
 - `output.py` writes diagnostic line and page-number CSV files and serializes
   Markdown output.
 - `page_context.py` collects the columns, hanging-indent regions, and line
@@ -302,21 +304,35 @@ The current pipeline is roughly:
    code units that pdfium reports at their character indices, where both
    halves share one glyph box. Mathematical italic letters of math italic
    fonts become plain letters, as these fonts are rendered in italics.
-2. Take the geometry of invisible text over ink, as OCR places it over
-   scanned pages, from the page rendered at 300 pixels per inch, as the OCR
-   geometry is only estimated. Each line's ink starts near its text and
-   continues across gaps of up to one and a half OCR sizes, ending before
-   the next line on the same visual line. Its baseline is where the ink drops
+2. Take the geometry of hidden text over ink, as OCR places it over or
+   below scanned pages, from the page rendered at 300 pixels per inch, as
+   the OCR geometry is only estimated. Text is hidden if drawn invisibly, or
+   painted before an opaque image covering most of its page. The text layer
+   is set in the regular faces of its fonts, as the OCR engine only guesses
+   bold. A line's OCR size is the most common size of its characters. Each
+   line's ink starts near its text and continues across gaps of up to one
+   and a half OCR sizes, ending before the next line on the same visual
+   line. Its baseline is where the ink drops
    the most for its share, its top where it rises from the sparse level of
    ascenders, or, in capitals and digits, where it starts, measured in
    segments of a few ems and taken as their medians. Lines mostly in
    lowercase show their x-height, taken as half an em, lines of capitals
    and digits their cap height, taken as 0.7 em; the sizes of the document
-   are grouped within 10% around the most common ones. Other lines take the
-   size of the nearest such line of their `pdftext` block or column. A bar
-   ending the ink below the x-height, as wide as a hyphen, becomes a hyphen
-   unless the text already ends in a dash. Line boxes span the ink, with
-   the characters spread along them.
+   are grouped within 10% around the most common ones. A line of capitals
+   or digits closing its `pdftext` block below a lowercase line of about the
+   same OCR size, as a year ending a bibliography entry, and other lines
+   take the size of the nearest such line of their `pdftext` block or
+   column. A bar ending the ink below the x-height, as wide as a hyphen,
+   becomes a hyphen unless the text already ends in a dash of any script.
+   The words of each line are matched in order with the words of its ink,
+   set apart by gaps of at least 0.15 em, by their widths. Marks and
+   punctuation outside the middle of the x-height, in the ink and as words
+   of the text, belong to the nearer word. Spaces between words with letters
+   or digits matched with a single word of the ink are dropped, unless the
+   ink shows a separate mark above the letters there, as an apostrophe that
+   the OCR engine read as a space, and the characters beside the space do not
+   show one. Lines whose measured size is not trusted keep their spaces.
+   Line boxes span the ink, with the characters spread along them.
    Decode the glyphs of the math fonts of Advent 3B2, whose Unicode
    mappings follow wrong glyph names, as the characters they show; glyphs
    without a mapping are identified by the glyph names that their font codes
