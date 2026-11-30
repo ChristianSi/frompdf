@@ -11,6 +11,7 @@ from frompdf.continuations import (
     build_page_fragments,
     build_page_layouts,
     continues_across_boundary,
+    continues_hanging_indent_item,
     continues_previous_alignment,
     document_indents_paragraphs,
     join_fragments,
@@ -428,7 +429,9 @@ def merge_continued_groups(
     Both parts and the joined group must agree on whether they form a block
     quote, so a quote never absorbs ordinary paragraph text or vice versa. As an
     exception, a continuation is not a quote merely because all of its lines
-    keep the indentation of the preceding lines, as in a hanging-indent list.
+    keep the indentation of the preceding lines, as in a hanging-indent list,
+    or of the continuation lines of a hanging-indent item whose first line
+    ends the previous page.
     List items continue exactly where their recognized lines do.
     """
     indented_paragraphs = document_indents_paragraphs(group_list, page_layouts)
@@ -465,6 +468,7 @@ def merge_continued_groups(
             ) and (
                 current_is_quote == previous_is_quote
                 or continues_previous_alignment(merged[-1], group, page_layouts)
+                or continues_hanging_indent_item(merged[-1], group, page_layouts)
             ):
                 merged[-1] = joined
                 continue

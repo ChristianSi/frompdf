@@ -304,6 +304,26 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- A line that `pdftext` split after a superscript at its start, as the
+  number of an affiliation, now ends in a line break where the next word
+  would have fit, as after the first affiliation in
+  ceur-semtab-2024-results. The rest of the line was measured from where it
+  starts after the superscript, where no other line starts, rather than
+  from where the whole line starts.
+- Text set line by line, as a list of affiliations, now stays one block
+  where `pdftext` splits it at evenly spaced lines. The `pdftext` blocks on
+  both sides of the edge must continue with lines in the same typography at
+  the same left edge, each leaving room for the first word of the next, at
+  the same spacing as the edge.
+- Items with hanging indents, as references, are now told apart on a page
+  with too few of them to show the hanging indent, where the indent
+  continues on the adjacent page, as with the two references ending a page
+  of ceur-semtab-2024-results.
+- An item with a hanging indent whose first line ends a page, as a
+  reference, now continues on the next page where both pages show the
+  hanging indent. Its lines on the next page start at the indent, which made
+  them look like a block quote. Labels of items may be right-aligned, so
+  the first lines of items may start at different edges on the two pages.
 - OCR text layers printed below the scans of their pages, which cover them,
   are now read with the geometry of the scans like invisible ones. Only
   text drawn invisibly counted as a text layer, so such documents kept the

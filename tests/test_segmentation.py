@@ -216,6 +216,73 @@ class ParagraphSegmentationTests(unittest.TestCase):
         self.assertEqual(len(hanging_indents), 1)
         self.assertGreaterEqual(hanging_indents[0].y_min, 130.0)
 
+    def line_by_line_blocks(self, second_text: str, second_top: float) -> list[Line]:
+        """Build two pdftext blocks of short lines set line by line above body text."""
+        first = [
+            line(f'Institute of Examples {n}, Country', n, block_no=1, x2=150.0) for n in (1, 2, 3)
+        ]
+        second = [
+            line(second_text, 4, block_no=2, y1=second_top, x2=150.0),
+            *(line(f'Institute of Examples {n}, Country', n, block_no=2, x2=150.0) for n in (5, 6)),
+        ]
+        for offset, line_obj in enumerate(second):
+            line_obj.y1 = second_top + offset * 12
+            line_obj.y2 = line_obj.y1 + 10.0
+        body = [
+            line(f'Ordinary body text filling line {n}', n, block_no=3, y1=n * 12.0 + 30)
+            for n in range(7, 13)
+        ]
+        return first + second + body
+
+    def test_joins_evenly_spaced_blocks_set_line_by_line(self) -> None:
+        groups = group_texts(self.line_by_line_blocks('Institute of Examples 4, Country', 48.0))
+
+        self.assertEqual([len(group) for group in groups], [6, 6])
+
+    def test_keeps_blocks_set_line_by_line_apart_at_wider_spacing(self) -> None:
+        groups = group_texts(self.line_by_line_blocks('Institute of Examples 4, Country', 50.0))
+
+        self.assertEqual([len(group) for group in groups], [3, 3, 6])
+
+    def test_keeps_item_set_line_by_line_apart(self) -> None:
+        groups = group_texts(self.line_by_line_blocks('[4] Institute of Examples, Country', 48.0))
+
+        self.assertEqual([len(group) for group in groups], [3, 3, 6])
+
+    def references(self, page_no: int, first_ref: int, count: int, top: float) -> list[Line]:
+        """Build references with labels at x=25 and continuations at x=40, 12 units apart."""
+        lines: list[Line] = []
+        for ref in range(first_ref, first_ref + count):
+            lines.append(line(f'[{ref}] A reference that starts at the label', 0, x1=25.0))
+            lines.append(line('and continues at the hanging indent', 0, x1=40.0))
+            lines.append(line('of its following lines.', 0, x1=40.0, x2=150.0))
+        for index, line_obj in enumerate(lines):
+            line_obj.page_no = page_no
+            line_obj.block_no = 2
+            line_obj.y1 = top + index * 12
+            line_obj.y2 = line_obj.y1 + 10.0
+        return lines
+
+    def test_continues_hanging_indent_region_of_next_page(self) -> None:
+        page_1 = [
+            line(f'Ordinary body text filling line {n}', n) for n in range(1, 8)
+        ] + self.references(1, 1, 2, 100.0)
+        page_2 = self.references(2, 3, 4, 12.0)
+
+        groups = group_texts(page_1 + page_2)
+
+        self.assertEqual([len(group) for group in groups], [7, 3, 3, 3, 3, 3, 3])
+
+    def test_does_not_learn_hanging_indent_from_page_without_one(self) -> None:
+        page_1 = [
+            line(f'Ordinary body text filling line {n}', n) for n in range(1, 8)
+        ] + self.references(1, 1, 2, 100.0)
+        page_2 = [line(f'Ordinary body text filling line {n}', n, page_no=2) for n in range(1, 13)]
+
+        groups = group_texts(page_1 + page_2)
+
+        self.assertEqual([len(group) for group in groups], [7, 6, 12])
+
     def test_splits_on_unusually_large_vertical_advance(self) -> None:
         lines = [
             line('ordinary first line', 1),

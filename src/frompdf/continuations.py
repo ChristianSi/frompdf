@@ -24,10 +24,13 @@ from frompdf.page_context import (
     PageContext,
     build_page_context,
     column_for_line,
+    covers_line,
     dominant_page_font_size,
+    extend_hanging_indents_across_pages,
     line_is_full,
     line_is_short,
     near,
+    near_left_edge,
 )
 from frompdf.scripts import AnnotatedText, join_annotated_texts
 from frompdf.unhyphenation import unhyphenate_annotated_lines
@@ -75,8 +78,12 @@ def build_page_layouts(line_list: list[Line]) -> dict[int, PageLayout]:
     lines_by_page: dict[int, list[Line]] = defaultdict(list)
     for line_obj in line_list:
         lines_by_page[line_obj.page_no].append(line_obj)
+    contexts = extend_hanging_indents_across_pages(
+        lines_by_page,
+        {page_no: build_page_context(lines) for page_no, lines in lines_by_page.items()},
+    )
     return {
-        page_no: PageLayout(build_page_context(lines), tuple(lines))
+        page_no: PageLayout(contexts[page_no], tuple(lines))
         for page_no, lines in lines_by_page.items()
     }
 
@@ -198,10 +205,54 @@ def continues_previous_alignment(
     )
 
 
+def continues_hanging_indent_item(
+    previous: list[Line], current: list[Line], layouts: dict[int, PageLayout]
+) -> bool:
+    """Return whether current continues an item started at the end of previous at its indent.
+
+    previous must end with the first line of an item in a hanging-indent region,
+    and current start at the continuation edge of a region on its own page
+    with the same continuation edge, in place or relative to their columns, as
+    with mirrored margins. Their first lines may start at different edges, as
+    with right-aligned labels like `[9]` and `[10]`. Such a continuation is
+    indented like the following lines of the item, not like a first line, as
+    for a reference whose first line ends a page.
+    """
+    last = physical_line_starts(previous)[-1]
+    first = current[0]
+    if last.page_no == first.page_no:
+        return False
+    last_context = layouts[last.page_no].context
+    first_context = layouts[first.page_no].context
+    last_column = column_for_line(last, last_context)
+    first_column = column_for_line(first, first_context)
+    if last_column is None or first_column is None:
+        return False
+    font_size = first.font_size or first_context.font_size
+    return any(
+        covers_line(last_indent, last)
+        and near_left_edge(last.x1, last_indent.start_left, font_size)
+        and covers_line(first_indent, first)
+        and near_left_edge(first.x1, first_indent.continuation_left, font_size)
+        and (
+            near_left_edge(first_indent.continuation_left, last_indent.continuation_left, font_size)
+            or near_left_edge(
+                first_indent.continuation_left - first_column.left,
+                last_indent.continuation_left - last_column.left,
+                font_size,
+            )
+        )
+        for last_indent in last_context.hanging_indents
+        for first_indent in first_context.hanging_indents
+    )
+
+
 def starts_without_indent(
     previous: list[Line], current: list[Line], layouts: dict[int, PageLayout]
 ) -> bool:
     """Return whether current's first line is aligned like a continuation line."""
+    if continues_hanging_indent_item(previous, current, layouts):
+        return True
     # Prefer a continuation line of the new group. Otherwise, use the old group's
     # last line unless it is that group's first (possibly indented) line.
     reference_line = next(iter(physical_line_starts(current)[1:]), None)

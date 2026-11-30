@@ -4,11 +4,10 @@
 Fabio D’Adda<sup>3</sup>, Vasilis Efthymiou<sup>5</sup>, Benno Kruit<sup>6</sup>, Elita Lobo<sup>7</sup>,
 Nandana Mihindukulasooriya<sup>1</sup> and Nhan H. Pham<sup>1</sup>**
 
-*<sup>1</sup>IBM Research, USA
+*<sup>1</sup>IBM Research, USA\
 <sup>2</sup>Friedrich Schiller University Jena, Germany\
-<sup>3</sup>University of Milan - Bicocca, Italy*
-
-*<sup>4</sup>University of Applied Sciences and Arts of Southern Switzerland, Switzerland\
+<sup>3</sup>University of Milan - Bicocca, Italy\
+<sup>4</sup>University of Applied Sciences and Arts of Southern Switzerland, Switzerland\
 <sup>5</sup>Harokopio University of Athens & FORTH-ICS, Greece\
 <sup>6</sup>Vrije Universiteit Amsterdam, The Netherlands\
 <sup>7</sup>University of Massachusetts Amherst, USA*
@@ -370,6 +369,7 @@ responsibility for the accuracy, integrity, and content of its text.
 [1] G. Fan, J. Wang, Y. Li, D. Zhang, R. J. Miller, Semantics-aware dataset discovery from data
 lakes with contextualized column-based representation learning, Proc. VLDB Endow. 16 (2023)
 1726–1739. URL: https://www.vldb.org/pvldb/vol16/p1726-fan.pdf.
+
 [2] G. Fan, J. Wang, Y. Li, R. J. Miller, Table discovery in data lakes: State-of-the-art and future
 directions, in: S. Das, I. Pandis, K. S. Candan, S. Amer-Yahia (Eds.), Companion of the 2023
 [[PAGE:7]]International Conference on Management of Data, SIGMOD/PODS 2023, Seattle, WA, USA, June
@@ -567,10 +567,9 @@ Web Challenge on Tabular Data to Knowledge Graph Matching, SemTab 2020, co-locat
 19th International Semantic Web Conference (ISWC), CEUR-WS.org, 2020.
 
 [43] D. Kim, H. Park, J. K. Lee, W. Kim, Generating conceptual subgraph from tabular data for
-
-> [[PAGE:10]]knowledge graph matching, in: Proceedings of the Semantic Web Challenge on Tabular Data to
-> Knowledge Graph Matching, SemTab 2020, co-located with the 19th International Semantic Web
-> Conference (ISWC), CEUR-WS.org, 2020.
+[[PAGE:10]]knowledge graph matching, in: Proceedings of the Semantic Web Challenge on Tabular Data to
+Knowledge Graph Matching, SemTab 2020, co-located with the 19th International Semantic Web
+Conference (ISWC), CEUR-WS.org, 2020.
 
 [44] N. Abdelmageed, S. Schindler, B. König-Ries, BiodivTab: Semantic Table Annotation Benchmark
 Construction, Analysis, and New Additions, in: Proceedings of the Semantic Web Challenge on

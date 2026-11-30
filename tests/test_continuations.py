@@ -259,6 +259,53 @@ class GroupMergeTests(unittest.TestCase):
         current += [line(BODY_TEXT, y, page_no=2, x1=40) for y in (24, 36, 48, 60, 72)]
         self.assertEqual(len(self.merge(previous, current)), 2)
 
+    def reference(self, label: str, page_no: int, top: float, count: int = 3) -> list[Line]:
+        """Build a reference with a label at x=20 and continuation lines at x=40."""
+        first = line(f'{label} A reference whose first line starts at the label of', top)
+        first.page_no = page_no
+        continuations = [
+            line('and continues at the hanging indent', top + n * 12, page_no=page_no, x1=40)
+            for n in range(1, count)
+        ]
+        return [first, *continuations]
+
+    def merge_references(self, next_page: list[list[Line]]) -> list[list[Line]]:
+        """Merge references on page 1, the last ending with its first line, with next_page."""
+        groups = [column(1)[:3]]
+        groups += [self.reference(f'[{n}]', 1, 12 + n * 36) for n in (1, 2, 3)]
+        groups.append(self.reference('[4]', 1, 156, count=1))
+        groups += next_page
+        lines = [line_obj for group in groups for line_obj in group]
+        return merge_continued_groups(
+            groups,
+            build_page_layouts(lines),
+            10.0,
+            build_body_columns_by_page(lines, 10.0),
+            {},
+            {},
+        )
+
+    def test_hanging_indent_item_continues_at_its_indent_on_next_page(self) -> None:
+        continuation = [
+            line('the item on the next page as expected', y, page_no=2, x1=40) for y in (12, 24)
+        ]
+        references = [self.reference(f'[{n}]', 2, n * 36 - 144) for n in (5, 6, 7)]
+
+        merged = self.merge_references([continuation, *references])
+
+        self.assertEqual(len(merged), 8)
+        self.assertEqual(merged[4][1:], continuation)
+
+    def test_hanging_indent_item_does_not_absorb_quote_on_page_without_items(self) -> None:
+        quote = [
+            line('quoted text set in from the margin', y, page_no=2, x1=40, x2=200)
+            for y in (12, 24, 36)
+        ]
+
+        merged = self.merge_references([quote, column(2, top=60)])
+
+        self.assertEqual(len(merged), 7)
+
 
 class PageAwareParagraphTests(unittest.TestCase):
     def test_marker_follows_word_repaired_across_pages(self) -> None:

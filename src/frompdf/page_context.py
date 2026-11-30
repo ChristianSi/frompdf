@@ -1,6 +1,6 @@
 from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import pairwise
 from statistics import median
 
@@ -410,6 +410,102 @@ def build_hanging_indents(
             hanging_indents.extend(selected_regions)
 
     return tuple(hanging_indents)
+
+
+def covers_line(hanging_indent: HangingIndentContext, line_obj: Line) -> bool:
+    """Return whether a line lies within the vertical extent of a hanging-indent region."""
+    return line_obj.y1 is not None and hanging_indent.y_min <= line_obj.y1 <= hanging_indent.y_max
+
+
+def continued_hanging_indent(
+    line_list: list[Line],
+    context: PageContext,
+    hanging_indent: HangingIndentContext,
+    at_bottom: bool,
+) -> HangingIndentContext | None:
+    """Return a hanging-indent region continuing on a page from an adjacent one.
+
+    hanging_indent is the region of the adjacent page that reaches the edge
+    toward this page; at_bottom tells whether it continues at the bottom of
+    this page, before it, or else at the top. The lines at this page's edge
+    must use the same edges, and both start and continue items at least once,
+    as with two references ending a page before a bibliography continuing on
+    the next. The edges are taken where they are on the adjacent page, or
+    else at the same distance from their column, as with mirrored margins.
+    Columns may start at the labels of items, so those of the two pages may
+    differ even where the edges match.
+    """
+    edge_line = line_list[-1] if at_bottom else line_list[0]
+    column = column_for_line(edge_line, context)
+    if column is None:
+        return None
+    column_lines = [
+        line_obj
+        for line_obj in line_list
+        if column_for_line(line_obj, context) == column
+        and not visibly_different_font_sizes(line_obj.font_size, context.font_size)
+    ]
+    for shift in dict.fromkeys((0.0, column.left - hanging_indent.column_left)):
+        start_left = hanging_indent.start_left + shift
+        continuation_left = hanging_indent.continuation_left + shift
+        regions = hanging_edge_regions(
+            column_lines, start_left, continuation_left, context.font_size
+        )
+        region = next(
+            (region for region in regions if (region[-1] if at_bottom else region[0]) is edge_line),
+            None,
+        )
+        if region is None:
+            continue
+        start_to_continuation, continuation_to_start, _ = hanging_transition_counts(
+            region, start_left, continuation_left, context.font_size
+        )
+        y_values = [line_obj.y1 for line_obj in region if line_obj.y1 is not None]
+        if start_to_continuation and continuation_to_start and y_values:
+            return HangingIndentContext(
+                column_left=column.left,
+                start_left=start_left,
+                continuation_left=continuation_left,
+                y_min=min(y_values),
+                y_max=max(y_values),
+            )
+    return None
+
+
+def extend_hanging_indents_across_pages(
+    lines_by_page: dict[int, list[Line]], contexts: dict[int, PageContext]
+) -> dict[int, PageContext]:
+    """Carry hanging-indent regions over to adjacent pages with too few lines to show them.
+
+    A region covering the first line of a page may continue at the bottom of
+    the page before it, and one covering the last line at the top of the
+    page after it, where the lines of the region's edges are too few to
+    establish it on their own page.
+    """
+    extended = dict(contexts)
+    for page_no, context in contexts.items():
+        line_list = lines_by_page[page_no]
+        for neighbor_no, at_bottom in ((page_no + 1, True), (page_no - 1, False)):
+            neighbor_lines = lines_by_page.get(neighbor_no)
+            if not neighbor_lines:
+                continue
+            if any(
+                covers_line(hanging_indent, line_list[-1] if at_bottom else line_list[0])
+                for hanging_indent in context.hanging_indents
+            ):
+                continue
+            neighbor_edge_line = neighbor_lines[0] if at_bottom else neighbor_lines[-1]
+            for hanging_indent in contexts[neighbor_no].hanging_indents:
+                if not covers_line(hanging_indent, neighbor_edge_line):
+                    continue
+                continued = continued_hanging_indent(line_list, context, hanging_indent, at_bottom)
+                if continued is not None:
+                    extended[page_no] = replace(
+                        extended[page_no],
+                        hanging_indents=(*extended[page_no].hanging_indents, continued),
+                    )
+                    break
+    return extended
 
 
 def normal_advance_ratios(line_list: list[Line]) -> list[float]:

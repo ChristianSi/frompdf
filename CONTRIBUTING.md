@@ -208,7 +208,8 @@ The implementation is split into focused modules under `src/frompdf`:
   to all line ends of blocks set line by line in short centered lines. A
   line's measure is the usual right edge of the page's lines sharing its left
   edge, in no visibly larger type, leaving out lines reaching into the next
-  column unless the line does so itself. It also finds passages set off from
+  column unless the line does so itself; a line split into pieces is measured
+  from where its first piece starts. It also finds passages set off from
   the text line by line, such as quoted verse, whose line ends break even
   before a sentence continuing in lower case.
 - `line_features.py` compares the font sizes, faces, and styles of lines and
@@ -232,7 +233,8 @@ The implementation is split into focused modules under `src/frompdf`:
   Markdown output.
 - `page_context.py` collects the columns, hanging-indent regions, and line
   rhythm of a page and judges indentation, line fullness, and line spacing
-  against them.
+  against them. Hanging-indent regions reaching a page edge continue on the
+  adjacent page where its lines at that edge use the same edges.
 - `page_edges.py` detects and removes headers and footers, including notices
   running vertically along a side margin, extracts visible page labels, and
   safely completes unambiguous label sequences.
@@ -498,7 +500,15 @@ The current pipeline is roughly:
     in parentheses is none. Below a shorter line without a sentence end, a
     `pdftext` block edge is overridden by a next line starting in lower case,
     not with an item label, at the same left edge, in the same typography and
-    at regular spacing.
+    at regular spacing. Text set line by line also continues across a
+    `pdftext` block edge, as in a list of affiliations, where the blocks on
+    both sides continue with lines at the same left edge and in the same
+    typography, each leaving room for the first word of the next, and the
+    edge is spaced like these lines. A line starting with an item label does
+    not continue such text. Hanging-indent regions too short to establish
+    on their page, as two references ending it, are learned from the adjacent
+    page where the region continues, if the lines both start and continue an
+    item at its edges.
     Each list item becomes a block of its own, and so does each passage set
     off line by line: evenly spaced lines in smaller type, inset at a shared
     left edge, most of which leave room for the next line's first word,
@@ -517,8 +527,11 @@ The current pipeline is roughly:
     typography, a full last line, a non-indented first line, and consistent
     block-quote classification are required. An open sentence, a lower-case
     continuation, or a missing indent in a document whose paragraphs start
-    indented must additionally support the join. List items join exactly
-    where their recognized lines continue.
+    indented must additionally support the join. An item whose first line
+    ends a hanging-indent region continues at the region's continuation edge
+    on the next page, if a region there shares that edge, which is not an
+    indent and does not make the continuation a block quote. List items join
+    exactly where their recognized lines continue.
 13. Build paragraph, block-quote, or list-item records, replacing list
     markers with Markdown ones. Blocks inset from their column are block
     quotes if they have at least two lines, or one line in the size of a

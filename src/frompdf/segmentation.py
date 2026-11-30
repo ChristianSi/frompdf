@@ -37,6 +37,8 @@ from frompdf.page_context import (
     build_page_context,
     column_for_line,
     dominant_page_font_size,
+    extend_hanging_indents_across_pages,
+    first_word_width,
     has_blank_line_advance,
     has_large_advance,
     has_normal_advance,
@@ -268,6 +270,67 @@ def aligned_inset_continuation(
         and edge_advance is not None
         and following_advance is not None
         and 0 < edge_advance <= following_advance + UNIFORM_ADVANCE_TOLERANCE_EM
+    )
+
+
+def breaks_line_by_line(
+    left: Line, right: Line, page_lines: Sequence[Line], context: PageContext
+) -> bool:
+    """Return whether right follows left on a new line by design, at the same left edge.
+
+    Both lines share their typography, and left leaves room for the first
+    word of right within its measure, so the break is not due to wrapping.
+    """
+    if left.x1 is None or left.x2 is None or right.x1 is None or first_word_width(right) is None:
+        return False
+    font_size = left.font_size or context.font_size
+    return (
+        left.page_no == right.page_no
+        and is_textual_line(left)
+        and is_textual_line(right)
+        and not same_physical_line(left, right)
+        and near(left.x1, right.x1, font_size)
+        and compatible_style(left, right)
+        and not leaves_no_room(left, right, page_lines, context, font_size)
+    )
+
+
+def continues_line_by_line_setting(
+    preceding: Line | None,
+    previous: Line,
+    current: Line,
+    following: Line | None,
+    context: PageContext,
+    page_lines: Sequence[Line],
+) -> bool:
+    """Return whether a pdftext block edge splits evenly spaced text set line by line.
+
+    The pdftext blocks on both sides of the edge must continue with lines set
+    the same way, at the same left edge and in the same typography, each
+    leaving room for the first word of the next, and the edge must be spaced
+    like the lines on both sides of it. Only the block edge then suggests a
+    break, as within the affiliations of ceur-semtab-2024-results. Lines
+    starting with item labels start items of their own.
+    """
+    if (
+        preceding is None
+        or following is None
+        or preceding.block_no != previous.block_no
+        or following.block_no != current.block_no
+        or NUMBERED_OR_BULLETED_START_PATTERN.match(current.text)
+        or ITEM_LABEL_START_PATTERN.match(current.text)
+    ):
+        return False
+    pairs = ((preceding, previous), (previous, current), (current, following))
+    if not all(breaks_line_by_line(left, right, page_lines, context) for left, right in pairs):
+        return False
+    advances = [
+        advance for left, right in pairs if (advance := advance_ratio(left, right)) is not None
+    ]
+    return (
+        len(advances) == len(pairs)
+        and min(advances) > 0
+        and max(advances) - min(advances) <= UNIFORM_ADVANCE_TOLERANCE_EM
     )
 
 
@@ -634,6 +697,9 @@ def should_start_new_group(
         )
         or continues_running_text(previous, current, context, previous_start)
         or continues_in_lower_case(previous, current, context, previous_start)
+        or continues_line_by_line_setting(
+            preceding, previous, current, following, context, page_lines
+        )
     ):
         return False
     return pdftext_break
@@ -702,6 +768,7 @@ def segment_page(
     passage_lines: dict[int, int] | None = None,
     marker_lines: dict[int, int] | None = None,
     equation_lines: dict[int, int] | None = None,
+    context: PageContext | None = None,
 ) -> list[list[Line]]:
     """Segment a page; heading_lines maps confirmed line IDs to their title's first ID.
 
@@ -709,11 +776,12 @@ def segment_page(
     line's ID, so each item becomes a group of its own. So does passage_lines
     for passages set off line by line, such as quoted verse, marker_lines
     for marker lines, such as ornaments, and equation_lines for display
-    equations running over several lines.
+    equations running over several lines. context is the page's layout
+    context, if already built.
     """
     if not line_list:
         return []
-    context = build_page_context(line_list)
+    context = context or build_page_context(line_list)
     heading_lines = heading_lines or {}
     list_item_lines = list_item_lines or {}
     passage_lines = passage_lines or {}
@@ -764,35 +832,31 @@ def segment_lines(
     marker_lines: dict[int, int] | None = None,
     equation_lines: dict[int, int] | None = None,
 ) -> list[list[Line]]:
-    """Segment ordered lines without ever joining text across page boundaries."""
-    groups: list[list[Line]] = []
-    current_page: list[Line] = []
-    current_page_no: int | None = None
+    """Segment ordered lines without ever joining text across page boundaries.
 
-    for line_obj in line_list:
-        if current_page_no is not None and line_obj.page_no != current_page_no:
-            groups.extend(
-                segment_page(
-                    current_page,
-                    heading_lines,
-                    list_item_lines,
-                    passage_lines,
-                    marker_lines,
-                    equation_lines,
-                )
-            )
-            current_page = []
-        current_page.append(line_obj)
-        current_page_no = line_obj.page_no
-
-    groups.extend(
-        segment_page(
-            current_page,
+    Hanging-indent regions reaching a page edge may continue on the adjacent
+    page, so the layouts of all pages are built first.
+    """
+    page_runs = [
+        (page_no, list(page_lines))
+        for page_no, page_lines in groupby(line_list, key=lambda line_obj: line_obj.page_no)
+    ]
+    lines_by_page = dict(page_runs)
+    contexts = extend_hanging_indents_across_pages(
+        lines_by_page,
+        {page_no: build_page_context(page_lines) for page_no, page_lines in page_runs},
+    )
+    return [
+        group
+        for page_no, page_lines in page_runs
+        for group in segment_page(
+            page_lines,
             heading_lines,
             list_item_lines,
             passage_lines,
             marker_lines,
             equation_lines,
+            # A page whose lines are interrupted by another page's keeps its own context.
+            contexts[page_no] if lines_by_page[page_no] is page_lines else None,
         )
-    )
-    return groups
+    ]

@@ -244,6 +244,26 @@ class HardLineBreakTests(unittest.TestCase):
 
         self.assertEqual(hard_line_break_ids(block, build_page_layouts(page)), {id(block[0])})
 
+    def affiliations(self, x2: float) -> list[Line]:
+        """Build an affiliation whose superscript pdftext split off, and the next one."""
+        return [
+            line('1', 99.0, x2=23.0, font_size=6.0),
+            line('Institute of Examples, Country', 100, x1=24.0, x2=x2),
+            line('2Another Institute of Examples', 112),
+        ]
+
+    def test_piece_after_split_off_superscript_is_measured_from_line_start(self) -> None:
+        block = self.affiliations(144.0)
+        page = body_column() + block
+
+        self.assertEqual(hard_line_break_ids(block, build_page_layouts(page)), {id(block[1])})
+
+    def test_full_piece_after_split_off_superscript_does_not_break(self) -> None:
+        block = self.affiliations(218.0)
+        page = body_column() + block
+
+        self.assertEqual(hard_line_break_ids(block, build_page_layouts(page)), set())
+
 
 class ListItemLineBreakTests(unittest.TestCase):
     def test_lines_right_of_item_text_follow_a_break(self) -> None:

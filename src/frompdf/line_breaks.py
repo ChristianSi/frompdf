@@ -260,11 +260,19 @@ def hard_line_break_ids(
     In a passage set off line by line, such as quoted verse, every line
     leaving room for the next word ends deliberately, even where a sentence
     continues in lower case.
+    The last piece of a visual line that pdftext split is measured from where
+    the visual line starts, as after the superscript opening an affiliation.
     """
+    line_starts = {
+        id(piece): pieces[0].x1 for pieces in visual_lines(line_list) for piece in pieces
+    }
+    whole_lefts = {
+        id(line_obj): replace(line_obj, x1=line_starts[id(line_obj)]) for line_obj in line_list
+    }
     hard_break_ids = {
         id(left)
         for left, right in pairwise(line_list)
-        if is_hard_line_break(left, right, layouts[left.page_no])
+        if is_hard_line_break(whole_lefts[id(left)], right, layouts[left.page_no])
         or (
             item_text_x1 is not None
             and left is line_list[0]
@@ -274,7 +282,7 @@ def hard_line_break_ids(
             item_text_x1 is not None
             and starts_right_of_item_text(right, line_list[0], item_text_x1)
             and may_break_between(left, right)
-            and leaves_room_for_next_word(left, right, layouts[left.page_no])
+            and leaves_room_for_next_word(whole_lefts[id(left)], right, layouts[left.page_no])
         )
     }
     if hard_break_ids and is_centered_line_layout(line_list, layouts[line_list[0].page_no]):
