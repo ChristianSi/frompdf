@@ -1,24 +1,27 @@
 # frompdf
 
-frompdf is a simple CLI tool for extracting structured text from PDFs.
+frompdf is a fast command-line tool that converts PDFs into clean,
+structured Markdown.
 
-The initial and primary output format is Markdown, with additional output
-formats planned. frompdf uses robust heuristics to detect paragraphs, headings
-at various levels, block quotes, and other document features. Running headers
-and footers are detected and removed, while page numbers can optionally be
-exported as metadata.
+Rather than dumping text line by line, frompdf reconstructs the structure of
+a document from its layout and typography: paragraphs flowing across columns
+and pages, headings at several levels, lists, block quotes, tables, pictures
+with their captions, footnotes, bold and italic text, and superscripts and
+subscripts. Running headers and footers are removed, words hyphenated at
+line ends are rejoined, and page numbers can be kept as markers in the text.
+Scanned documents with an OCR text layer are supported as well.
 
-These heuristics can never be perfect, but they should often provide a useful
-approximation of the actual document content — one that is more useful than
-plain text extraction for
+The result is well suited for
 [RAG](https://en.wikipedia.org/wiki/Retrieval-augmented_generation) and
-similar workflows, or for turning read-only PDFs into editable structured
-text.
+similar workflows, for reading and searching, and for turning read-only PDFs
+into editable text.
 
-While ML-based alternatives such as [Docling](https://www.docling.ai/) may
-handle some details better, they are slower and have considerably higher
-computational overhead. frompdf's heuristics will not get every detail right,
-but they are fast, robust, and easy to run locally.
+frompdf works with the text and drawings that a PDF contains, using
+carefully tuned heuristics rather than machine-learning models. It runs
+quickly on an ordinary CPU, needs no GPU or model downloads, and gives the
+same output on every run. ML-based tools such as
+[Docling](https://www.docling.ai/) may handle some layouts better, but at a
+considerably higher computational cost.
 
 frompdf is released under the permissive MIT License. This can make it easier
 to use, modify, and integrate than tools based on
@@ -27,11 +30,8 @@ GNU AGPL or a commercial license.
 
 ## What frompdf does
 
-The current version provides one command:
-
-- `frompdf file.pdf` - extract Markdown from a PDF
-
-For an input named `file.pdf`, the command writes:
+Run `frompdf file.pdf` to convert a PDF. For an input named `file.pdf`,
+frompdf writes:
 
 - `file.md` - Markdown output
 - `file-img/` - the pictures of the document as image files, if it has any
@@ -47,38 +47,35 @@ If `file.md` already exists, frompdf renames it to `file.md.bak` before
 writing the new output. An existing `file-img` directory is renamed to
 `file-img.bak` in the same way.
 
-## Current Markdown features
+## Markdown features
 
-frompdf currently detects and serializes:
+frompdf detects and renders:
 
-- paragraphs, including paragraphs and block quotes continuing across column
-  and page boundaries
-- headings, based mostly on font size plus a document-relative font-weight
-  boost
+- paragraphs, joined across column and page boundaries, with multi-column
+  pages read column by column
+- headings at several levels, derived from the document's typography
 - subtitles, author names, and chapter labels near a document title, rendered
-  as bold paragraphs instead of headings
-- block quotes, based on indentation
+  as bold paragraphs, so that section headings keep the levels right below
+  the title
+- block quotes, including epigraphs and quoted verse
 - bulleted and numbered lists, rendered as compact Markdown lists
-- tables drawn with rules, rendered as pipe tables, including tables
-  continuing across pages
+- tables, rendered as pipe tables, including tables continuing across pages
 - pictures, such as photos, plots, and diagrams, written as image files and
   referenced from the Markdown output
-- repeated headers and footers, which are removed from the Markdown output
-- visible page numbers found in removed headers or footers
-- optional page-boundary markers embedded in the Markdown output
-- document-aware unhyphenation of words split across lines within a block
-- normalization of unspaced en and em dashes split across lines within a block
-- inline superscripts and subscripts, preserved as `<sup>` and `<sub>` tags
+- captions of figures and tables, kept with them and set in italics
+- footnotes, collected into Notes sections
 - bold and italic text, rendered as `**bold**` and `*italic*` emphasis
-- deliberate line breaks within blocks, such as in epigraphs or address cards,
+- inline superscripts and subscripts, preserved as `<sup>` and `<sub>` tags
+- math set in TeX fonts and in the fonts of major journal publishers, decoded
+  to Unicode, with inline fractions written on one line
+- deliberate line breaks, such as in addresses, epigraphs, and verse,
   preserved as hard line breaks (a trailing backslash)
-- escaping of text that Markdown would otherwise read as syntax, except for
-  paragraphs such as `***`, which stay Markdown horizontal rules
-- short, centered lines without letters or digits, such as ornaments ending a
-  chapter, kept as paragraphs of their own
-
-The internal block model tracks the raw PDF page number and, when available,
-the visible page number for each block.
+- words hyphenated at line ends, rejoined based on the document's own
+  spelling, and URLs and DOIs broken across lines
+- running headers and footers, which are removed, and the visible page
+  numbers found in them
+- optional page-boundary markers embedded in the Markdown output
+- escaping of text that Markdown would otherwise read as syntax
 
 ## Requirements
 
@@ -176,7 +173,9 @@ Detected footnotes are collected in endnote-style "Notes" sections, with their
 original numbers. A single uninterrupted numbering sequence is placed at the
 document end under H2. When numbering restarts, each group prefers a following
 heading at the level of the shallowest section it covers. This keeps notes
-spanning several sections out of individual subsections.
+spanning several sections out of individual subsections. Notes numbered anew
+on each page, or marked by symbols such as `*` and `†`, follow the last
+paragraph starting on their page instead.
 
 A boundary before the next group starts takes priority over a later major
 heading. Nearby restarts can also place old notes before a mid-page heading
@@ -285,7 +284,7 @@ output references them where they occur, without alternative text:
 ```markdown
 ![](document-img/p3-1.png)
 
-**Figure 2** The caption of the picture.
+**Figure 2** *The caption of the picture.*
 ```
 
 The files are named by the page of the picture and its number on that page.
@@ -303,7 +302,9 @@ Pictures are recognized from the drawings of a page, not from their
 captions, so they are found in documents of any language. Regions of
 drawings count as pictures if they contain an image or vector paths with
 curves or diagonal lines, and are not very small. Rules and plain rectangles
-alone, as in tables and boxes around text, are no pictures. The parts of a
+alone, as in tables and boxes around text, are no pictures, unless axes, a
+horizontal and a vertical rule meeting at a corner, join them into a chart,
+as in bar charts. The parts of a
 figure that lie close together, such as the panels of a plot, form a single
 image. Pictures without a caption must cover at least 12 cm², so small
 logos, icons, and other ornaments are skipped; captioned pictures may be
@@ -319,9 +320,13 @@ the picture and stays text. Logos, rules, and other drawings repeated at the
 same place on several pages are skipped as page furniture.
 
 The text directly below a picture is its caption if it is set in smaller
-type than the body text, or starts in bold or italics. Pictures and their
-captions are taken out of the flow of the text, so a paragraph interrupted by
-a picture continues past it, and the picture follows it with its caption.
+type than the body text, starts in bold or italics, or starts with a figure
+label, such as `Fig. 3`, `Figure 2.1`, or `Abb. 4a`. Text beside a picture
+is its caption if it is set like one and starts with a figure label.
+Captions are set in italics, except for their bold parts, such as a leading
+`**Figure 2**`. Pictures and their captions are taken out of the flow of the
+text, so a paragraph interrupted by a picture continues past it, and the
+picture follows it with its caption.
 
 Use `-I` or its long form `--no-images` to write no image files and no
 references to them:
@@ -338,9 +343,25 @@ that contain nothing but image files as written by frompdf. If a directory
 of that name holds anything else, frompdf stops without changing it; rename
 it, or use `--no-images`.
 
-Pages that are rotated and vector charts made of rectangles and straight
-lines only, such as bar charts, are not written as images yet. Larger logos
-that occur only once, as on a first page, are.
+Pictures on rotated pages are not written as images yet. Larger logos that
+occur only once, as on a first page, are.
+
+### Scanned documents
+
+Many scanned PDFs carry the text recognized by OCR as an invisible text layer
+over the page images. frompdf reads this text layer; it does not run OCR
+itself, so scans without one need to be processed by an OCR tool such as
+[OCRmyPDF](https://ocrmypdf.readthedocs.io/) first.
+
+OCR engines only estimate where their lines start and end and how large
+their type is, and often drop hyphens at line ends. frompdf therefore
+measures each line of the text layer against the scanned page below it: its
+ends, its baseline, and the height of its letters. Paragraphs, headings,
+columns, indents, and footnotes are then recognized as in other PDFs, and
+words hyphenated at line ends are rejoined where the scan shows a hyphen.
+Spaces that the OCR engine inserted within words, as in letter-spaced small
+capitals, are removed, and the bold type that OCR engines often guess for
+small or heavily inked text is ignored.
 
 ### Superscripts and subscripts
 
@@ -352,8 +373,10 @@ ordinary numbered list markers, such as `2. `.
 
 Detection uses character size and position relative to nearby ordinary text,
 including when a PDF reports placeholder font sizes or mixes scripts into
-ordinary spans. Recognition is conservative; standalone scripts and complex
-stacked mathematical notation may remain plain text. Diagnostic line CSVs
+ordinary spans. Scripts within scripts are nested, as in
+`argmax<sub>r∈[R]<sup>s</sup></sub>`, and limits set below an operator
+follow it as a subscript. Standalone scripts and complex display math may
+remain plain text. Diagnostic line CSVs
 retain plain text and include `ranges` with decoded character offsets, for
 scripts as well as bold and italic text.
 
@@ -368,7 +391,8 @@ for most of a document's text is its body style and is not marked either.
 Some PDFs name their fonts by opaque hashes, such as `AdvOTcb88df00`, and
 report no weights. Such a font counts as bold if the strokes of its letters,
 measured from their outlines, are at least 1.4 times as wide as those of the
-body font. Fonts with ordinary names are judged by their names only.
+body font. Other fonts whose names tell no style and which report no weight
+count as bold if their strokes are at least twice as wide.
 
 Bold and italic parts of paragraphs, block quotes, and notes are rendered as
 `**bold**` and `*italic*`, as are completely styled blocks. Headings and the
@@ -385,31 +409,28 @@ could read as closing the surrounding emphasis, is dropped.
 
 ## Limitations
 
-PDFs do not contain document structure directly, so most higher-level
-structure has to be inferred. Current limitations include:
+PDFs rarely record the structure of a document, so frompdf infers it from
+layout and typography. This works well for most books, articles, and reports,
+but unusual layouts can still trip it up:
 
-- heading detection is heuristic and can miss headings or over-detect short
-  emphasized text
-- block quote detection is conservative and currently relies on indentation
-- nested lists, captions, and code blocks are not modeled as dedicated block
-  types yet, and tables only when drawn with rules
-- picture detection is heuristic: text set in the document's font beside a
-  plot stays text, and a picture can include or miss a label at its edge
-- multi-column and heavily designed PDFs can still produce awkward reading
-  order
-- header and footer removal depends on repetition and page-position heuristics
+- headings can occasionally be missed, or short emphasized text taken for a
+  heading
+- nested lists and code blocks are not recognized, nor are tables without
+  any rules
+- heavily designed pages, such as magazine layouts, can come out in an
+  awkward reading order
+- picture detection can leave a label at a picture's edge in the text, or
+  cut it into the image
 
-The diagnostic CSV files are part of the workflow: they make it easier to see
-why a specific line or block was classified the way it was.
+The diagnostic CSV files make it easy to see why a specific line or block was
+classified the way it was.
 
 ## Planned direction
 
 Planned next improvements include:
 
 - detection of nested lists and preformatted blocks
-- merging paragraphs that span more than one page
 - correction of font-encoding and ligature-related text extraction errors
-- better support for multi-column PDFs
 - additional output formats such as HTML, EPUB, ODT, and DOCX
 
 ## Development
