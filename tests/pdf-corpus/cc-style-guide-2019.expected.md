@@ -201,45 +201,45 @@ For a guide on how to pair different colors together, including contrast require
 Use of Color” by the University of Washington.
 
 **Tomato**\
-Hex: #ed592f
-RGB: 237 89 47
-HSL: 13 84 55
+Hex: #ed592f\
+RGB: 237 89 47\
+HSL: 13 84 55\
 CMYK: 0 58 75 7
 
 **Gold**\
-Hex: #efbe00
-RGB: 239 190 0
-HSL: 47 100 46
+Hex: #efbe00\
+RGB: 239 190 0\
+HSL: 47 100 46\
 CMYK: 0 19 94 6
 
-**Forest Green**
-Hex: #04a635
-RGB: 4 166 53
-HSL: 138 95 33
+**Forest Green**\
+Hex: #04a635\
+RGB: 4 166 53\
+HSL: 138 95 33\
 CMYK: 64 0 44 35
 
-**Dark Slate Blue**
-Hex: #3c5c99
-RGB: 60 92 153
-HSL: 219 43 41
+**Dark Slate Blue**\
+Hex: #3c5c99\
+RGB: 60 92 153\
+HSL: 219 43 41\
 CMYK: 36 24 0 40
 
-**Dark Slate Gray**
-Hex: #333333
-RGB: 51 51 51
-HSL: 0 0 20
+**Dark Slate Gray**\
+Hex: #333333\
+RGB: 51 51 51\
+HSL: 0 0 20\
 CMYK: 0 0 0 80
 
 **Orange**\
-Hex: #fb7729
-RGB: 251 119 41
-HSL: 22 96 57
+Hex: #fb7729\
+RGB: 251 119 41\
+HSL: 22 96 57\
 CMYK: 0 52 82 2
 
-**Dark Turquoise**
-Hex: #05b5da
-RGB: 5 181 218
-HSL: 190 95 43
+**Dark Turquoise**\
+Hex: #05b5da\
+RGB: 5 181 218\
+HSL: 190 95 43\
 CMYK: 84 15 0 15
 
 **Please note:** Any colors reproduced in print may
@@ -329,19 +329,25 @@ For more guidance, follow the examples displayed at the top of each license’s 
 
 **Academic degrees**
 
-Do not use periods for education degrees; therefore, use PhD, BA, BSc, MBA\
-**Titles**\
+Do not use periods for education degrees; therefore, use PhD, BA, BSc, MBA
+
+**Titles**
+
 Do not use periods in title abbreviations that appear in upper case\
 E.g., CEO\
 Use periods in title abbreviations that appear in upper and lower case\
-E.g., Dr.\
+E.g., Dr.
+
 **Ordinals**
 
 Do not use st, nd, rd, or th to follow a number in a date\
-E.g., 3 May 2012 instead of 3rd May 2012\
-**Times**\
+E.g., 3 May 2012 instead of 3rd May 2012
+
+**Times**
+
 Use periods in abbreviation a.m. and p.m.\
-E.g., 4:00 p.m. instead of 4pm; or 4:00–5:30 p.m.\
+E.g., 4:00 p.m. instead of 4pm; or 4:00–5:30 p.m.
+
 **Dates**
 
 Use the international standard with the year in front of the month, followed by the day
@@ -369,8 +375,9 @@ races, places, and addresses.
 CC also follows “title case,” which is a capitalization style that has been traditionally used for a range
 of works, from books and movies to academic research papers.
 
-To help you capitalize titles correctly, check out the “Title Case Converter” tool.\
-**Numbers**
+To help you capitalize titles correctly, check out the “Title Case Converter” tool.
+
+### Numbers
 
 Always spell out the numbers 0-9 in full, and use numerals for numbers 10 or greater, unless the
 number starts a sentence.
@@ -390,12 +397,15 @@ sentence. Capitalize the first word of a quoted sentence.
 **Semicolon in a list**
 
 A list that is separated by semi-olons rather than commas will be introduced by a colon and will
-not use a comma after “and” in the final listing.\
+not use a comma after “and” in the final listing.
+
 **Comma**
 
 Use commas between the elements of a series, and the Oxford comma before the last “and/or”
-in a list of items.\
-**Em-dash**\
+in a list of items.
+
+**Em-dash**
+
 Appears as a longer dash (— not -), and does not include spaces.
 
 E.g. “To compensate for this lack of data, researchers must often rely on data collected by nongovernment
@@ -415,7 +425,8 @@ license. All CC licenses can be found via “Share Your License.”
 
 ### [[PAGE:16|VISIBLE:14]]Writing Tips
 
-**“To be”**\
+**“To be”**
+
 Avoid overusing the verb “to be.” Instead, utilize the active tense.
 
 E.g., “It is important that net neutrality survives.” Instead say, “Net neutrality should survive.”\
@@ -471,10 +482,10 @@ Licensed under CC BY.\
 **Middle-left:** Pearce, Andrea. (2019, March). *Creative Commons Mosaic*. Retrieved from: creativecommons.org/wp-content/
 uploads/2019/10/55517442_10156985356362777_2465421492599390208_o.jpg. Licensed under CC BY.\
 **Middle-right-top:** (2018, May 08). *State of the Commons 2017*. Retrieved from: stateof.creativecommons.org/Licensed under CC
-BY.
+BY.\
 **Middle-right-bottom:** Burg, Sebastiaan ter. (2019, May 09). CC *Global Summit 2019*. Retrieved from: flickr.com/photos/
 creativecommons/47959635406/in/album-72157708726481004/ Licensed under CC BY.\
-**Bottom-left:** (2018, May 08). *State of the Commons 2017*. Retrieved from: stateof.creativecommons.org/Licensed under CC BY.
+**Bottom-left:** (2018, May 08). *State of the Commons 2017*. Retrieved from: stateof.creativecommons.org/Licensed under CC BY.\
 **Bottom-middle:** Burg, Sebastiaan ter. (2019, May 09). CC *Global Summit 2019*. Retrieved from: flickr.com/photos/
 creativecommons/47959548163/in/album-72157708726481004/ Licensed under CC BY.\
 **Bottom-right:** Burg, Sebastiaan ter. (2019, May 09). CC *Global Summit 2019*. Retrieved from: flickr.com/photos/

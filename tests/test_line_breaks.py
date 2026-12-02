@@ -1,6 +1,7 @@
 import io
 import unittest
 from collections import Counter
+from dataclasses import replace
 from itertools import pairwise
 
 from frompdf.continuations import build_page_fragments, build_page_layouts, join_fragments
@@ -263,6 +264,53 @@ class HardLineBreakTests(unittest.TestCase):
         page = body_column() + block
 
         self.assertEqual(hard_line_break_ids(block, build_page_layouts(page)), set())
+
+
+class LabeledRecordLineBreakTests(unittest.TestCase):
+    def breaks_of(self, block: list[Line]) -> set[int]:
+        """Return the hard break IDs of a block below a body column."""
+        return hard_line_break_ids(block, build_page_layouts(body_column() + block))
+
+    def swatch(self, x1: float = 120.0, labels: int = 4) -> list[Line]:
+        """Build a narrow colour record whose lines all reach about as far right."""
+        values = ('Hex: #04a635', 'RGB: 4 166 53', 'HSL: 138 95 33', 'CMYK: 64 0 44 35')
+        record = [line('Forest Green', 100, x1=x1, x2=x1 + 52.0)]
+        for index, value in enumerate(values):
+            text = value if index < labels else value.split(': ')[1]
+            record.append(line(text, 112 + 12 * index, x1=x1, x2=x1 + 52.0))
+        return record
+
+    def test_lines_starting_with_labels_start_new_lines(self) -> None:
+        # As the colour palette in cc-style-guide, too narrow for room left.
+        block = self.swatch()
+
+        self.assertEqual(self.breaks_of(block), {id(left) for left in block[:-1]})
+
+    def test_label_after_short_wrapped_line_starts_new_line(self) -> None:
+        # As the image credits in cc-style-guide, ending in "BY." on its own.
+        block = [
+            line('Top: Pombeiro, João. Logo. Retrieved from somewhere online.', 100, x2=220.0),
+            line('Middle: (2018, May 08). State of the Commons. Licensed under CC', 112, x2=220.0),
+            line('BY.', 124),
+            line('Bottom: Burg, Sebastiaan ter. (2019, May 09). Global Summit.', 136, x2=220.0),
+        ]
+
+        self.assertEqual(self.breaks_of(block), {id(block[0]), id(block[2])})
+
+    def test_too_few_labels_do_not_start_new_lines(self) -> None:
+        self.assertEqual(self.breaks_of(self.swatch(labels=2)), set())
+
+    def test_labels_at_differing_left_edges_do_not_start_new_lines(self) -> None:
+        block = self.swatch()
+        block[2] = replace(block[2], x1=140.0)
+
+        self.assertEqual(self.breaks_of(block), set())
+
+    def test_label_after_word_break_hyphen_does_not_start_new_line(self) -> None:
+        block = self.swatch()
+        block[1] = replace(block[1], text='Hex: #04a635 hyphen-')
+
+        self.assertNotIn(id(block[1]), self.breaks_of(block))
 
 
 class ListItemLineBreakTests(unittest.TestCase):

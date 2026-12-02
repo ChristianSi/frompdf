@@ -338,6 +338,45 @@ class ParagraphSegmentationTests(unittest.TestCase):
 
                 self.assertEqual(group_texts([*abstract, *body, *small_print])[-1][0], expected)
 
+    def body_then(self, *short_lines: Line) -> list[Line]:
+        """Return body lines above short lines set below them, one block in all."""
+        return [*(line(f'ordinary body text line {n}', n) for n in range(1, 6)), *short_lines]
+
+    def test_splits_short_label_in_other_face_at_blank_line_gaps(self) -> None:
+        # As "Titles" between two passages in cc-style-guide.
+        bold = {'avg_weight': 700.0, 'font_name': 'Body-Bold'}
+        lines = self.body_then(
+            line('Use PhD, BA, BSc, MBA', 6, y1=72.0, x2=120.0),
+            line('Titles', 8, y1=96.0, x2=50.0, **bold),
+            line('Do not use periods in titles', 10, y1=120.0, x2=150.0),
+            line('in upper case', 11, y1=132.0, x2=80.0),
+        )
+
+        self.assertEqual(
+            [group[0] for group in group_texts(lines)],
+            ['ordinary body text line 1', 'Titles', 'Do not use periods in titles'],
+        )
+
+    def test_keeps_double_spaced_short_lines_in_one_face_together(self) -> None:
+        # As a list of codes set at double spacing.
+        codes = [
+            line(text, 6 + 2 * n, y1=84.0 + 24.0 * n, x2=60.0)
+            for n, text in enumerate(('1 Point,', '2 LineString,', '3 Polygon'))
+        ]
+
+        groups = group_texts(self.body_then(*codes))
+
+        self.assertEqual(groups[-1][-3:], ['1 Point,', '2 LineString,', '3 Polygon'])
+
+    def test_keeps_double_spaced_lines_at_differing_left_edges_together(self) -> None:
+        # As the right-aligned lines of a title page in alternating faces.
+        lines = self.body_then(
+            line('Version: 1.2.1', 7, y1=84.0, x1=164.0),
+            line('Status: Corrigendum', 9, y1=108.0, x1=144.0, font_name='Other-Regular'),
+        )
+
+        self.assertEqual(group_texts(lines)[-1][-2:], ['Version: 1.2.1', 'Status: Corrigendum'])
+
     def test_splits_heading_from_body_inside_pdftext_block(self) -> None:
         lines = [
             line('previous body line', 1, font_size=9.0),

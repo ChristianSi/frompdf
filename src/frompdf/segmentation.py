@@ -685,6 +685,19 @@ def should_start_new_group(
             and large_advance_supports_break(previous, current, context)
         ):
             return True
+        # A gap as tall as a blank line with a change of face also sets off
+        # short lines at a shared left edge, such as subheadings like "Titles"
+        # in cc-style-guide. Without a change of face, short lines may be
+        # double-spaced, as in lists of codes; nor are lines with differing
+        # left edges, such as the right-aligned lines of a title page.
+        if (
+            is_textual_line(previous)
+            and is_textual_line(current)
+            and not compatible_style(previous, current)
+            and near(previous.x1, current.x1 or 0.0, current.font_size or context.font_size)
+            and has_blank_line_advance(previous, current, context)
+        ):
+            return True
         if begins_first_line_indent(
             previous, current, next_line or following, context, previous_start
         ):

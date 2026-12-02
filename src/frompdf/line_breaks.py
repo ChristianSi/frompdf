@@ -59,6 +59,17 @@ MAX_CENTERED_LINE_WIDTH_SHARE = 2 / 3
 # A set-off passage, such as quoted verse, has at least this many lines.
 MIN_PASSAGE_LINES = 2
 
+# A run-in label of up to three capitalized words, possibly hyphenated, and a
+# colon before the text it labels, as "Hex: #ed592f" or "Middle-left: Pearce"
+# in cc-style-guide.
+RUN_IN_LABEL_PATTERN = re.compile(r"^[A-Z][\w'’-]*(?: [\w'’-]+){0,2}:\s+\S")
+
+# Lines starting with run-in labels at a shared left edge are records set
+# line by line, such as colour values or image credits, once a block has at
+# least this many. Each such line starts a new line, however narrow the
+# measure of the block is.
+MIN_LABELED_LINES = 3
+
 
 def right_aligned_measure_left(line_obj: Line, layout: PageLayout, font_size: float) -> float:
     """Return the usual left edge of page lines sharing a line's right edge."""
@@ -240,6 +251,37 @@ def starts_right_of_item_text(right: Line, first: Line, item_text_x1: float) -> 
     )
 
 
+def labeled_record_break_ids(line_list: list[Line], context: PageContext) -> set[int]:
+    """Return the IDs of lines followed by a line starting with a run-in label of a record.
+
+    Only blocks with several such lines at one left edge on one page count,
+    so a label at the start of a wrapped line of prose does not. The label is
+    the evidence, so the line before it may be short, as the "BY." ending a
+    wrapped credit in cc-style-guide, unless it ends in a word-break hyphen.
+    """
+    starts = [pieces[0] for pieces in visual_lines(line_list)]
+    labeled = [
+        index for index, line_obj in enumerate(starts) if RUN_IN_LABEL_PATTERN.match(line_obj.text)
+    ]
+    if len(labeled) < MIN_LABELED_LINES:
+        return set()
+    first = starts[labeled[0]]
+    font_size = first.font_size or context.font_size
+    if not all(
+        starts[index].page_no == first.page_no
+        and near(starts[index].x1, first.x1 or 0.0, font_size)
+        for index in labeled
+    ):
+        return set()
+    previous_of = {id(right): left for left, right in pairwise(line_list)}
+    return {
+        id(left)
+        for index in labeled
+        if (left := previous_of.get(id(starts[index]))) is not None
+        and not ends_word_break_hyphen(left.text)
+    }
+
+
 def hard_line_break_ids(
     line_list: list[Line],
     layouts: dict[int, PageLayout],
@@ -262,6 +304,7 @@ def hard_line_break_ids(
     continues in lower case.
     The last piece of a visual line that pdftext split is measured from where
     the visual line starts, as after the superscript opening an affiliation.
+    Lines of records starting with run-in labels each start a new line.
     """
     line_starts = {
         id(piece): pieces[0].x1 for pieces in visual_lines(line_list) for piece in pieces
@@ -285,6 +328,8 @@ def hard_line_break_ids(
             and leaves_room_for_next_word(whole_lefts[id(left)], right, layouts[left.page_no])
         )
     }
+    if line_list:
+        hard_break_ids |= labeled_record_break_ids(line_list, layouts[line_list[0].page_no].context)
     if hard_break_ids and is_centered_line_layout(line_list, layouts[line_list[0].page_no]):
         hard_break_ids.update(
             id(left)
