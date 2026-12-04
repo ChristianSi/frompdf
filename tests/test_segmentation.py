@@ -377,6 +377,29 @@ class ParagraphSegmentationTests(unittest.TestCase):
 
         self.assertEqual(group_texts(lines)[-1][-2:], ['Version: 1.2.1', 'Status: Corrigendum'])
 
+    def sparse_page(self, first_size: float, second_font_name: str) -> list[list[str]]:
+        """Return the groups of a page too sparse for a line rhythm, a title above a line."""
+        return group_texts(
+            [
+                line('Mood Board —', 1, y1=100.0, font_size=first_size, font_name='Title-Black'),
+                line(
+                    'CC is vibrant and global.', 2, y1=128.0, x2=150.0, font_name=second_font_name
+                ),
+            ]
+        )
+
+    def test_splits_display_line_from_smaller_line_in_other_face_on_sparse_page(self) -> None:
+        # As "Mood Board —" above its subtitle in cc-style-guide.
+        self.assertEqual(len(self.sparse_page(20.0, 'Body-Regular')), 2)
+
+    def test_keeps_display_line_with_smaller_line_in_same_face_on_sparse_page(self) -> None:
+        # As the enlarged last words of a title, read upwards.
+        self.assertEqual(len(self.sparse_page(20.0, 'Title-Black')), 1)
+
+    def test_keeps_slightly_larger_line_with_smaller_line_on_sparse_page(self) -> None:
+        # As a chapter entry above its first section in a table of contents.
+        self.assertEqual(len(self.sparse_page(11.5, 'Body-Regular')), 1)
+
     def test_splits_heading_from_body_inside_pdftext_block(self) -> None:
         lines = [
             line('previous body line', 1, font_size=9.0),

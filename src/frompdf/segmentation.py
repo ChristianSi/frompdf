@@ -569,6 +569,16 @@ def continues_display_line(previous: Line, current: Line, context: PageContext) 
     return near(previous.x1, current.x1, larger) or near(previous_center, current_center, larger)
 
 
+def changes_size_and_face(previous: Line, current: Line) -> bool:
+    """Return whether two lines with text visibly differ in size and in font face."""
+    return (
+        is_textual_line(previous)
+        and is_textual_line(current)
+        and significant_size_change(previous, current)
+        and normalized_font_name(previous.font_name) != normalized_font_name(current.font_name)
+    )
+
+
 def changes_face_after_short_line(previous: Line, current: Line, context: PageContext) -> bool:
     """Return whether a short line is followed by text of a visibly different role.
 
@@ -579,12 +589,7 @@ def changes_face_after_short_line(previous: Line, current: Line, context: PageCo
     heading like `Keywords` after the small type of an abstract. Changes among
     smaller lines, or down from body size, as in address cards, are kept.
     """
-    if (
-        not is_textual_line(previous)
-        or not is_textual_line(current)
-        or not significant_size_change(previous, current)
-        or normalized_font_name(previous.font_name) == normalized_font_name(current.font_name)
-    ):
+    if not changes_size_and_face(previous, current):
         return False
     larger = max(previous.font_size or 0.0, current.font_size or 0.0)
     returns_to_body_size = larger == current.font_size and close_font_size(
@@ -608,6 +613,24 @@ def same_face_fragment(previous: Line, current: Line) -> bool:
         normalized_font_name(previous.font_name) == normalized_font_name(current.font_name)
         and current.x1 - previous.x2 <= font_size * MAX_SAME_FACE_FRAGMENT_GAP_EM
     )
+
+
+def changes_size_at_display_line(previous: Line, current: Line) -> bool:
+    """Return whether the size visibly changes between two lines, one of them display type.
+
+    On pages too sparse for a line rhythm, this still separates a title from
+    the text next to it, as "Mood Board —" from its subtitle in cc-style-guide.
+    The faces must differ as well, as a title may enlarge some of its words in
+    its own face, as "Global Commons" in cc-style-guide. The larger line is
+    measured against the smaller one, as titles may make up most of the text
+    of a sparse page. Lines only a little larger than the next ones, as the
+    chapter entries of a table of contents, are no display type. Such pages
+    lack the body size and columns that changes_face_after_short_line needs.
+    """
+    if not changes_size_and_face(previous, current):
+        return False
+    smaller, larger = sorted((previous.font_size or 0.0, current.font_size or 0.0))
+    return larger >= smaller * DISPLAY_LINE_MIN_FONT_RATIO
 
 
 def should_start_new_group(
@@ -657,6 +680,8 @@ def should_start_new_group(
         )
 
     reliable_context = context.rhythm_sample_count >= MIN_RHYTHM_SAMPLES
+    if not reliable_context and changes_size_at_display_line(previous, current):
+        return True
     if reliable_context:
         if continues_hanging_indent_paragraph(previous, current, context):
             return False
@@ -782,15 +807,16 @@ def segment_page(
     marker_lines: dict[int, int] | None = None,
     equation_lines: dict[int, int] | None = None,
     context: PageContext | None = None,
+    contents_lines: dict[int, int] | None = None,
 ) -> list[list[Line]]:
     """Segment a page; heading_lines maps confirmed line IDs to their title's first ID.
 
     list_item_lines likewise maps the line IDs of list items to their first
     line's ID, so each item becomes a group of its own. So does passage_lines
     for passages set off line by line, such as quoted verse, marker_lines
-    for marker lines, such as ornaments, and equation_lines for display
-    equations running over several lines. context is the page's layout
-    context, if already built.
+    for marker lines, such as ornaments, equation_lines for display
+    equations running over several lines, and contents_lines for tables of
+    contents. context is the page's layout context, if already built.
     """
     if not line_list:
         return []
@@ -800,6 +826,7 @@ def segment_page(
     passage_lines = passage_lines or {}
     marker_lines = marker_lines or {}
     equation_lines = equation_lines or {}
+    contents_lines = contents_lines or {}
     groups: list[list[Line]] = [[line_list[0]]]
 
     for index, current in enumerate(line_list[1:], start=1):
@@ -810,7 +837,9 @@ def segment_page(
         current_heading = heading_lines.get(id(current))
         previous_item = list_item_lines.get(id(previous))
         current_item = list_item_lines.get(id(current))
-        if previous_heading is not None or current_heading is not None:
+        if id(previous) in contents_lines or id(current) in contents_lines:
+            starts_group = contents_lines.get(id(previous)) != contents_lines.get(id(current))
+        elif previous_heading is not None or current_heading is not None:
             starts_group = previous_heading != current_heading
         elif id(previous) in equation_lines or id(current) in equation_lines:
             starts_group = equation_lines.get(id(previous)) != equation_lines.get(id(current))
@@ -844,6 +873,7 @@ def segment_lines(
     passage_lines: dict[int, int] | None = None,
     marker_lines: dict[int, int] | None = None,
     equation_lines: dict[int, int] | None = None,
+    contents_lines: dict[int, int] | None = None,
 ) -> list[list[Line]]:
     """Segment ordered lines without ever joining text across page boundaries.
 
@@ -871,5 +901,6 @@ def segment_lines(
             equation_lines,
             # A page whose lines are interrupted by another page's keeps its own context.
             contexts[page_no] if lines_by_page[page_no] is page_lines else None,
+            contents_lines,
         )
     ]

@@ -27,24 +27,23 @@ restrict others from doing anything the license permits.
 
 ## [[PAGE:4|VISIBLE:2]]Table of Contents —
 
-**Introduction 3 - 4
-Mood Board 5
-Brand Identity 6 - 9**
+**Introduction 3 - 4\
+Mood Board 5\
+Brand Identity 6 - 9**\
 Logo(s)\
 Font(s)\
 Color Palette\
-Visual Elements
-
-#### Publications Style 9 - 14 Tone
-
-Creative Commons’ Specific Language
-Abbreviations
+Visual Elements\
+**Publications Style 9 - 14**\
+Tone\
+Creative Commons’ Specific Language\
+Abbreviations\
 Acronyms\
-Titles and Capitalization
+Titles and Capitalization\
 Numbers\
 Spelling\
-Punctuation
-Referencing and Licensing
+Punctuation\
+Referencing and Licensing\
 Writing Tips
 
 ## [[PAGE:5|VISIBLE:3]]Introduction —
@@ -117,7 +116,8 @@ In order to achieve our mission, we:
 
 Building a vibrant, collaborative global commons
 
-[[PAGE:7|VISIBLE:5]]**Mood Board —**\
+## [[PAGE:7|VISIBLE:5]]Mood Board —
+
 CC is vibrant, creative, collaborative, innovative, and global.
 
 ![](cc-style-guide-2019-img/p07-1.jpg)

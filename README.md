@@ -68,8 +68,8 @@ frompdf detects and renders:
 - inline superscripts and subscripts, preserved as `<sup>` and `<sub>` tags
 - math set in TeX fonts and in the fonts of major journal publishers, decoded
   to Unicode, with inline fractions written on one line
-- deliberate line breaks, such as in addresses, epigraphs, and verse,
-  preserved as hard line breaks (a trailing backslash)
+- deliberate line breaks, such as in addresses, epigraphs, verse, and tables
+  of contents, preserved as hard line breaks (a trailing backslash)
 - words hyphenated at line ends, rejoined based on the document's own
   spelling, and URLs and DOIs broken across lines
 - running headers and footers, which are removed, and the visible page

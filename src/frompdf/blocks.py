@@ -6,6 +6,7 @@ from dataclasses import replace
 from itertools import pairwise
 from statistics import median
 
+from frompdf.contents import contents_break_ids, find_contents_lines
 from frompdf.continuations import (
     PageLayout,
     build_page_fragments,
@@ -347,6 +348,7 @@ def markdown_block_from_lines(
     marker_line: bool = False,
     caption: bool = False,
     equation: bool = False,
+    contents: bool = False,
 ) -> Block:
     """Build a Markdown block from grouped line records.
 
@@ -355,7 +357,7 @@ def markdown_block_from_lines(
     off from the text line by line, as quoted verse. A marker line, such as an
     ornament, is inset but not quoted. Nor is a display equation, which breaks
     after each of its lines. The lines of a caption form a caption however
-    they are set.
+    they are set. The lines of a table of contents each start a new line.
     """
     block_class: type[Block] = (
         Caption
@@ -364,6 +366,7 @@ def markdown_block_from_lines(
         if not typographic_heading
         and not marker_line
         and not equation
+        and not contents
         and list_marker is None
         and is_blockquote_block(
             line_list, default_font_size, body_columns_by_page, follows_blockquote
@@ -382,6 +385,8 @@ def markdown_block_from_lines(
         coordination_tokens,
         equation_break_ids(line_list)
         if equation
+        else contents_break_ids(line_list)
+        if contents
         else hard_line_break_ids(
             line_list,
             page_layouts,
@@ -567,19 +572,23 @@ def detect_headings(
     default_font_size: float | None,
     document_median_weight: float | None,
     typographic_heading_indices: set[int] | None = None,
+    contents_indices: set[int] | None = None,
 ) -> list[Block]:
     """Recognize headings from adjusted sizes or confirmed source-line evidence.
 
-    Heading levels are compacted, but may still exceed Markdown's six levels.
+    Tables of contents, at contents_indices, are never headings. Heading
+    levels are compacted, but may still exceed Markdown's six levels.
     """
     converted_blocks: list[Block] = []
     typographic_heading_indices = typographic_heading_indices or set()
+    contents_indices = contents_indices or set()
 
     for index, block_obj in enumerate(block_list):
         if (
             len(block_obj.fragments) > 1
             or not has_alphanumeric(block_obj.text)
             or isinstance(block_obj, ListItem)
+            or index in contents_indices
         ):
             # Text continuing across a page boundary is not a heading, nor are
             # list items, or ornaments and rules without letters or digits.
@@ -794,13 +803,22 @@ def lines_to_markdown_blocks(
         ocr_layout.pages if ocr_layout else frozenset(),
         ocr_layout.rules if ocr_layout else {},
     )
-    heading_lines = find_typographic_heading_lines(body_lines)
+    contents_lines = find_contents_lines(body_lines)
+    heading_lines = {
+        line_id: first_id
+        for line_id, first_id in find_typographic_heading_lines(body_lines).items()
+        if line_id not in contents_lines
+    }
     typographic_heading_indices: set[int] = set()
+    contents_indices: set[int] = set()
     block_positions: list[float] = []
     page_layouts = build_page_layouts(body_lines)
     marker_lines = find_marker_lines(body_lines)
     equation_lines = display_equations(page_layouts)
-    list_items = find_list_items(body_lines, heading_lines, marker_lines, equation_lines)
+    # Like headings, tables of contents neither start nor continue list items.
+    list_items = find_list_items(
+        body_lines, heading_lines | contents_lines, marker_lines, equation_lines
+    )
     passage_lines = line_by_line_passages(page_layouts)
 
     group_list = split_groups_at_frames(
@@ -812,13 +830,15 @@ def lines_to_markdown_blocks(
                 passage_lines,
                 marker_lines,
                 equation_lines,
+                contents_lines,
             ),
             page_layouts,
             default_font_size,
             body_columns_by_page,
             heading_lines,
             list_items.item_of_line,
-            equation_lines,
+            # Tables of contents are never joined, like display equations.
+            equation_lines | contents_lines,
         ),
         table_frames(tables) + figure_frames(figures),
     )
@@ -867,6 +887,9 @@ def lines_to_markdown_blocks(
         typographic_heading = id(current_lines[0]) in heading_lines
         if typographic_heading:
             typographic_heading_indices.add(len(block_list))
+        contents = id(current_lines[0]) in contents_lines
+        if contents:
+            contents_indices.add(len(block_list))
         block_positions.append(position)
         block_list.append(
             markdown_block_from_lines(
@@ -887,12 +910,17 @@ def lines_to_markdown_blocks(
                 marker_line=all(id(line) in marker_lines for line in current_lines),
                 caption=id(current_lines[0]) in caption_starts,
                 equation=all(id(line) in equation_lines for line in current_lines),
+                contents=contents,
             )
         )
 
     source_blocks = block_list
     block_list = detect_headings(
-        block_list, default_font_size, document_median_weight, typographic_heading_indices
+        block_list,
+        default_font_size,
+        document_median_weight,
+        typographic_heading_indices,
+        contents_indices,
     )
     dropped = format_front_matter(block_list, source_blocks)
     unquote_blocks_above_title(block_list)
