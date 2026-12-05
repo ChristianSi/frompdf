@@ -65,8 +65,8 @@ NextGenerationEU through projects SERICS (PE00000014).
 licensed under Creative Commons License CC-BY 4.0
 39th International Symposium on Distributed Computing (DISC 2025).
 Editor: Dariusz R. Kowalski; Article No. 51; pp. 51:1–51:7
-Leibniz International Proceedings in Informatics\
-Schloss Dagstuhl – Leibniz-Zentrum für Informatik, Dagstuhl Publishing, Germany
+[Leibniz International Proceedings in Informatics](https://www.dagstuhl.de/lipics)\
+[Schloss Dagstuhl – Leibniz-Zentrum für Informatik, Dagstuhl Publishing, Germany](https://www.dagstuhl.de)
 
 ## [[PAGE:2|VISIBLE:51:2]]1 Introduction
 

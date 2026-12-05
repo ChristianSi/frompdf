@@ -427,7 +427,7 @@ URL: https://doi.org/10.1109/TKDE.2011.245. doi:10.1109/TKDE.2011.245.
 data tables, in: M. Weske, M. Hacid, C. Godart (Eds.), Web Information Systems Engineering -
 WISE 2007 Workshops, WISE 2007 International Workshops, Nancy, France, December 3, 2007,
 Proceedings, volume 4832 of *Lecture Notes in Computer Science*, Springer, 2007, pp. 29–40. URL:
-https://doi.org/10.1007/978-3-540-77010-7_4. doi:10.1007/978-3-540-77010-7\\\_4.
+https://doi.org/10.1007/978-3-540-77010-7_4. doi:[10.1007/978-3-540-77010-7\\\_4](http://dx.doi.org/10.1007/978-3-540-77010-7_4).
 
 [16] G. Hignette, P. Buche, J. Dibie-Barthélemy, O. Haemmerlé, Fuzzy annotation of web data
 tables driven by a domain ontology, in: L. Aroyo, P. Traverso, F. Ciravegna, P. Cimiano,
@@ -435,7 +435,7 @@ T. Heath, E. Hyvönen, R. Mizoguchi, E. Oren, M. Sabou, E. Simperl (Eds.), The S
 Web: Research and Applications, 6th European Semantic Web Conference, ESWC 2009, Heraklion,
 Crete, Greece, May 31-June 4, 2009, Proceedings, volume 5554 of *Lecture Notes in Computer
 Science*, Springer, 2009, pp. 638–653. URL: https://doi.org/10.1007/978-3-642-02121-3_47.
-doi:10.1007/978-3-642-02121-3\\\_47.
+doi:[10.1007/978-3-642-02121-3\\\_47](http://dx.doi.org/10.1007/978-3-642-02121-3_47).
 
 [[PAGE:8]][17] E. Muñoz, A. Hogan, A. Mileo, Triplifying wikipedia’s tables, in: A. L. Gentile, Z. Zhang,
 C. d’Amato, H. Paulheim (Eds.), Proceedings of the First International Workshop on Linked Data

@@ -11,14 +11,14 @@ Angaben zur Veröffentlichung / Publication details:,1,3,7,10.0,89.2,370.2,376.4
 "Artyukhin, and Paul H. M. van Loosdrecht. 2022. “Slowdown of photoexcited spin",1,4,10,10.0,88.9,415.0,504.4,425.1,0.0,12.4,435.0,MSESCR+DejaVuSerif,(),False,False,False,False,145.3
 dynamics in the non-collinear spin-ordered phases in skyrmion host GaV4S8.”,1,4,11,10.0,89.3,427.0,483.7,437.0,0.4,12.0,435.0,MSESCR+DejaVuSerif,(),False,False,False,False,140.1
 Nature Communications 13 (1): 3212.,1,4,12,10.0,89.3,438.9,282.2,449.0,0.0,12.0,435.0,MSESCR+DejaVuSerif,(),False,False,False,False,128.2
-https://doi.org/10.1038/s41467-022-30829-z.,1,4,13,10.0,89.3,450.9,316.6,461.0,0.0,12.0,435.0,MSESCR+DejaVuSerif,(),False,False,False,False,
+https://doi.org/10.1038/s41467-022-30829-z.,1,4,13,10.0,89.3,450.9,316.6,461.0,0.0,12.0,435.0,MSESCR+DejaVuSerif,"({'start': 0, 'end': 42, 'kind': 'link', 'target': 'https://doi.org/10.1038/s41467-022-30829-z'},)",False,False,False,False,
 Nutzungsbedingungen / Terms of use:,1,5,14,10.9,89.3,763.0,322.5,774.0,0.0,312.1,800.0,DXUWJF+DejaVuSans-Bold,"({'start': 0, 'end': 35, 'kind': 'bold'},)",False,False,False,False,232.2
 CC BY 4.0,1,6,15,9.0,454.7,764.5,502.9,773.5,365.4,1.6,800.0,DXUWJF+DejaVuSans-Bold,"({'start': 0, 'end': 9, 'kind': 'bold'},)",False,False,False,False,471.0
 Dieses Dokument wird unter folgenden Bedingungen zur Verfügung gestellt: / This document is made available under,1,7,16,6.0,89.3,788.8,443.5,794.9,-365.4,24.2,435.0,MSESCR+DejaVuSerif,(),False,False,False,False,110.8
 these conditions:,1,7,17,6.0,89.3,795.8,141.0,801.8,0.0,7.0,435.0,MSESCR+DejaVuSerif,(),False,False,False,False,107.6
 CC-BY 4.0: Creative Commons: Namensnennung,1,8,18,6.0,89.3,802.8,252.9,808.8,0.0,7.0,800.0,JMURNN+DejaVuSerif-Bold,"({'start': 0, 'end': 42, 'kind': 'bold'},)",False,False,False,False,112.6
 Weitere Informationen finden Sie unter: / For more information see:,1,8,19,6.0,89.3,809.7,296.4,815.8,0.0,7.0,435.0,MSESCR+DejaVuSerif,(),False,False,False,False,114.6
-https://creativecommons.org/licenses/by/4.0/deed.de,1,8,20,6.0,89.3,816.7,249.4,822.8,0.0,7.0,435.0,MSESCR+DejaVuSerif,(),False,False,False,False,
+https://creativecommons.org/licenses/by/4.0/deed.de,1,8,20,6.0,89.3,816.7,249.4,822.8,0.0,7.0,435.0,MSESCR+DejaVuSerif,"({'start': 0, 'end': 51, 'kind': 'link', 'target': 'https://creativecommons.org/licenses/by/4.0/deed.de'},)",False,False,False,False,
 ARTICLE,2,1,1,13.9,43.6,129.9,95.0,142.4,,,0.0,AdvOTea1a7398,(),False,False,False,False,
 https://doi.org/10.1038/s41467-022-30829-z OPEN,2,2,2,8.0,46.6,150.9,264.1,159.6,3.0,20.9,700.0,AdvOTcb88df00,"({'start': 0, 'end': 42, 'kind': 'bold'}, {'start': 43, 'end': 47, 'kind': 'bold'})",False,False,False,False,234.7
 Slowdown of photoexcited spin dynamics in the,2,3,3,23.9,43.6,170.6,526.0,192.1,-3.0,19.8,0.0,AdvOTea1a7398,(),False,False,False,False,153.4
@@ -46,7 +46,7 @@ the step toward ultrafast photocontrol of the magnets with novel spin orders.,2,
 "1 II. Physikalisches Institut, Universität zu Köln, Zülpicher Str. 77, D-50937 Köln, Germany. 2 Experimental Physics V, Center for Electronic Correlations",2,10,25,8.0,43.6,700.5,540.3,709.4,0.0,203.4,0.0,AdvOTf23bb480,"({'start': 0, 'end': 1, 'kind': 'sup'}, {'start': 94, 'end': 95, 'kind': 'sup'})",False,False,False,False,47.1
 "and Magnetism, University of Augsburg, 86159 Augsburg, Germany. 3 Institute of Applied Physics, MD 2028 Chișinău, Republic of Moldova. 4 Istituto",2,10,26,8.0,43.6,709.9,540.8,720.0,-0.0,9.4,0.0,AdvOTf23bb480,"({'start': 64, 'end': 65, 'kind': 'sup'}, {'start': 135, 'end': 136, 'kind': 'sup'})",False,False,False,False,58.2
 "Italiano di Tecnologia, Via Morego 30, 16163 Genova, Italy. 5Dipartimento di Fisica, Università di Genova, Via Dodecaneso, 33, 16146 Genova, Italy.",2,10,27,8.0,43.6,720.4,534.0,729.3,-0.0,10.5,0.0,AdvOTf23bb480,"({'start': 60, 'end': 61, 'kind': 'sup'},)",False,True,False,False,70.1
-✉email: sekiguchi.fumiya.2n@kyoto-u.ac.jp; pvl@ph2.uni-koeln.de,2,10,28,8.0,43.6,728.7,257.5,739.3,0.0,8.3,0.0,AdvOTf23bb480,(),False,False,False,False,71.0
+✉email: sekiguchi.fumiya.2n@kyoto-u.ac.jp; pvl@ph2.uni-koeln.de,2,10,28,8.0,43.6,728.7,257.5,739.3,0.0,8.3,0.0,AdvOTf23bb480,"({'start': 8, 'end': 41, 'kind': 'link', 'target': 'mailto:sekiguchi.fumiya.2n@kyoto-u.ac.jp'}, {'start': 43, 'end': 63, 'kind': 'link', 'target': 'mailto:pvl@ph2.uni-koeln.de'})",False,False,False,False,71.0
 NATURE COMMUNICATIONS | (2022) 13:3212 | https://doi.org/10.1038/s41467-022-30829-z | www.nature.com/naturecommunications 1,2,11,29,6.7,43.6,751.1,551.7,759.3,0.0,22.3,5.8,AdvOTea1a7398,"({'start': 122, 'end': 123, 'kind': 'bold'},)",False,False,False,False,70.8
 ARTICLE NATURE COMMUNICATIONS | https://doi.org/10.1038/s41467-022-30829-z,3,1,1,8.0,43.6,17.5,551.7,30.0,,,0.0,AdvOTea1a7398,(),False,False,False,False,285.7
 I,3,2,2,40.9,43.6,41.8,54.6,86.9,-0.0,24.3,0.0,AdvOT125c650c,(),False,False,False,False,
@@ -938,15 +938,15 @@ Open Access This article is licensed under a Creative Commons,9,6,8,7.0,350.0,91
 indicated otherwise in a credit line to the material. If material is not included in the,9,6,14,7.0,303.6,144.9,551.7,151.6,0.0,9.9,0.0,AdvOT1ef757c0,(),False,False,False,False,332.1
 article’s Creative Commons license and your intended use is not permitted by statutory,9,6,15,7.0,303.6,153.0,551.8,160.6,0.0,8.1,0.0,AdvOT1ef757c0,(),False,False,False,False,326.9
 "regulation or exceeds the permitted use, you will need to obtain permission directly from",9,6,16,7.0,303.6,162.8,551.7,169.6,0.0,9.8,0.0,AdvOT1ef757c0,(),False,False,False,False,333.8
-"the copyright holder. To view a copy of this license, visit http://creativecommons.org/",9,6,17,7.0,303.6,171.8,551.6,178.5,0.0,9.0,0.0,AdvOT1ef757c0,(),False,False,False,False,315.0
-licenses/by/4.0/.,9,6,18,7.0,303.6,180.7,348.0,187.5,0.0,9.0,0.0,AdvOT1ef757c0,(),False,False,False,False,
+"the copyright holder. To view a copy of this license, visit http://creativecommons.org/",9,6,17,7.0,303.6,171.8,551.6,178.5,0.0,9.0,0.0,AdvOT1ef757c0,"({'start': 60, 'end': 87, 'kind': 'link', 'target': 'http://creativecommons.org/licenses/by/4.0/'},)",False,False,False,False,315.0
+licenses/by/4.0/.,9,6,18,7.0,303.6,180.7,348.0,187.5,0.0,9.0,0.0,AdvOT1ef757c0,"({'start': 0, 'end': 16, 'kind': 'link', 'target': 'http://creativecommons.org/licenses/by/4.0/'},)",False,False,False,False,
 Additional information,9,7,19,9.5,43.6,113.4,136.2,121.9,-260.0,-67.3,700.0,AdvOTcb88df00,"({'start': 0, 'end': 22, 'kind': 'bold'},)",False,False,False,False,89.0
 Supplementary information The online version contains supplementary material,9,8,20,7.0,43.6,124.0,276.0,130.7,0.0,10.6,233.3,AdvOT1ef757c0,"({'start': 0, 'end': 25, 'kind': 'bold'},)",False,False,False,False,89.9
-available at https://doi.org/10.1038/s41467-022-30829-z.,9,8,21,7.0,43.6,132.6,201.4,139.4,0.0,8.7,0.0,AdvOT1ef757c0,(),False,False,False,False,70.0
+available at https://doi.org/10.1038/s41467-022-30829-z.,9,8,21,7.0,43.6,132.6,201.4,139.4,0.0,8.7,0.0,AdvOT1ef757c0,"({'start': 13, 'end': 55, 'kind': 'link', 'target': 'https://doi.org/10.1038/s41467-022-30829-z'},)",False,False,False,False,70.0
 Correspondence and requests for materials should be addressed to Fumiya Sekiguchi or,9,9,22,7.0,43.6,150.1,291.6,156.9,0.0,17.5,118.1,AdvOT1ef757c0,"({'start': 0, 'end': 14, 'kind': 'bold'},)",False,False,False,False,92.9
 Paul H. M. van Loosdrecht.,9,9,23,7.0,43.6,158.8,122.5,165.5,0.0,8.7,0.0,AdvOT1ef757c0,(),False,False,False,False,58.3
 Peer review information Nature Communications thanks the anonymous reviewer(s) for,9,10,24,7.0,43.6,176.2,291.6,183.0,0.0,17.4,201.2,AdvOT1ef757c0,"({'start': 0, 'end': 23, 'kind': 'bold'}, {'start': 24, 'end': 45, 'kind': 'italic'})",False,False,False,False,58.2
 their contribution to the peer review of this work.,9,10,25,7.0,43.6,185.0,186.2,191.7,0.0,8.7,0.0,AdvOT1ef757c0,(),False,False,False,False,59.0
-Reprints and permission information is available at http://www.nature.com/reprints,9,11,26,7.0,43.6,202.4,286.4,209.1,0.0,17.4,306.2,AdvOT1ef757c0,"({'start': 0, 'end': 35, 'kind': 'bold'},)",False,False,False,False,70.9
+Reprints and permission information is available at http://www.nature.com/reprints,9,11,26,7.0,43.6,202.4,286.4,209.1,0.0,17.4,306.2,AdvOT1ef757c0,"({'start': 0, 'end': 35, 'kind': 'bold'}, {'start': 52, 'end': 82, 'kind': 'link', 'target': 'http://www.nature.com/reprints'})",False,False,False,False,70.9
 © The Author(s) 2022,9,12,27,7.0,303.6,204.6,367.4,211.4,260.0,2.3,0.0,AdvOT1ef757c0,(),False,False,False,False,310.8
 8 NATURE COMMUNICATIONS | (2022) 13:3212 | https://doi.org/10.1038/s41467-022-30829-z | www.nature.com/naturecommunications,9,13,28,6.7,43.6,751.1,494.9,759.3,-260.0,546.4,5.8,AdvOTea1a7398,"({'start': 0, 'end': 1, 'kind': 'bold'},)",False,False,False,False,106.6

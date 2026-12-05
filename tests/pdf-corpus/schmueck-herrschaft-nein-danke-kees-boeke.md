@@ -16,13 +16,13 @@ www.edition-espero.de**
 ### Libertad Verlag Potsdam
 
 [[PAGE:3|VISIBLE:159]]*espero* – Neue Folge erscheint halbjährlich als *kostenlose* digitale Zeitschrift
-(E-Zine) im PDF-Format. Hierfür empfehlen wir den Adobe Reader als PDF-Viewer,
-den es auch als mobile App für Android bzw. iOS gibt. Im Text befinden
-sich farblich hervorgehobene Hyperlinks, die per Mausklick entweder zu einem
+(E-Zine) im PDF-Format. Hierfür empfehlen wir den [Adobe Reader](https://www.adobe.com/de/acrobat/pdf-reader.html) als PDF-Viewer,
+den es auch als mobile [App für Android bzw. iOS](https://www.adobe.com/de/acrobat/mobile/acrobat-reader.html) gibt. Im Text befinden
+sich farblich hervorgehobene [Hyperlinks](https://de.wikipedia.org/wiki/Hyperlink), die per Mausklick entweder zu einem
 internen Querverweis (wie z. B. dem Editorial) innerhalb der vorliegenden Ausgabe
-oder auch zu externen Webseiten (wie z. B. unserer Homepage) führen. Weitere
+oder auch zu externen Webseiten (wie z. B. unserer [Homepage](https://www.edition-espero.de/)) führen. Weitere
 Tipps zur optimalen Nutzung der digitalen Ausgabe der *espero* finden sich auf
-dieser Seite unserer Homepage.
+[dieser Seite unserer Homepage](https://www.edition-espero.de/tipps-zur-nutzung-der-digitalen-ausgabe-der-zeitschrift-espero/).
 
 Auf die Zeitschrift *espero* und ihre einzelnen Ausgaben kann gerne verlinkt werden.
 Eine Integration der PDF-Dateien der einzelnen Ausgaben von *espero* zum
@@ -34,7 +34,7 @@ zum Download angeboten bekommen. Die Urheberrechte an den in dieser
 Zeitschrift veröffentlichten Beiträgen liegen bei den Autoren und Autorinnen.
 
 Wenn Du das Projekt einer **kostenlos** erscheinenden undogmatisch-libertären Zeitschrift
-unterstützen möchtest, dann kannst Du das durch eine **Spende für espero**
+unterstützen möchtest, dann kannst Du das durch eine [**Spende für espero**](https://www.goodcrowd.org/zeitschrift-espero/)
 über das gemeinnützige Spendenportal **goodcrowd.org** tun. Eingehende Spenden
 werden ausschließlich zur Deckung der dem Projekt entstehenden Sachkosten
 (wie Satz und Layout, Web-Providergebühren, Übersetzungen usw.) verwendet.
@@ -43,18 +43,18 @@ IMPRESSUM
 
 *espero,* Neue Folge, Nr. 12 – Version: 1.1 (Januar 2026)
 
-*edition espero* im Libertad Verlag, Potsdam\
+*edition espero* im [Libertad Verlag](https://www.libertadverlag.de/), Potsdam\
 Homepage: www.edition-espero.de
 
 Redaktionsanschrift: kontakt@edition-espero.de
 
-Published in Germany | ISSN (Online): 2700-1598
+Published in Germany | ISSN (Online): [2700-1598](https://zdb-katalog.de/title.xhtml?idn=1203000189)
 
 [[PAGE:4|VISIBLE:160]]![](schmueck-herrschaft-nein-danke-kees-boeke-img/p04-1.jpg)
 
 *Der niederländische Pädagoge und christliche Anarchist Kees Boeke (1884-1966),
 der auch als der „Erfinder“ des libertären Organisationsmodells der Soziokratie gilt.
-Foto: 1939, Quelle: Nationaal Archief, No. 119-0499, Open Source.*
+Foto: 1939, Quelle: Nationaal Archief, [No. 119-0499](https://www.nationaalarchief.nl/onderzoeken/fotocollectie/af1c5c3e-d0b4-102d-bcf8-003048976d84), Open Source.*
 
 ## [[PAGE:5|VISIBLE:161]]Herrschaft? Nein danke! – Kees Boeke und das libertäre Organisationsmodell der Soziokratie
 
@@ -467,12 +467,12 @@ Tat ein Ort zum Arbeiten, daher der Name.”<sup>26</sup>
 [[PAGE:20|VISIBLE:176]]![](schmueck-herrschaft-nein-danke-kees-boeke-img/p20-1.jpg)
 
 *Eine Unterrichtsstunde in der* Werkplaats, *Bilthoven, 1946.
-Quelle: Nationaal Archief, No. 014-0553, Open Source.*
+Quelle: Nationaal Archief, [No. 014-0553](https://www.nationaalarchief.nl/onderzoeken/fotocollectie/af1c5c3e-d0b4-102d-bcf8-003048976d84), Open Source.*
 
 ![](schmueck-herrschaft-nein-danke-kees-boeke-img/p20-2.jpg)
 
 *Schüler:innen der* Werkplaats *beim Laufwettbewerb, 1946.
-Quelle: Nationaal Archief, No. 0901-5854, Open Source.*
+Quelle: Nationaal Archief, [No. 0901-5854](http://hdl.handle.net/10648/a89a9c86-d0b4-102d-bcf8-003048976d84), Open Source.*
 
 [[PAGE:21|VISIBLE:177]]Die Entwicklung des Werkplaats-Projektes lässt sich in drei markante
 Phasen unterteilen: In den Anfangsjahren von 1926 bis 1933 wuchs die Zahl
@@ -738,7 +738,7 @@ der morgendlichen Reinigungsrunden.
 [[PAGE:31|VISIBLE:187]]![](schmueck-herrschaft-nein-danke-kees-boeke-img/p31-1.jpg)
 
 *Die Kronprinzessin und spätere Königin Beatrix beim Putzdienst in der* Werkplaats, *1947.
-Quelle: Nationaal Archief, No. 255-7414, Open Source.*
+Quelle: Nationaal Archief, [No. 255-7414](http://hdl.handle.net/10648/aee82540-d0b4-102d-bcf8-003048976d84), Open Source.*
 
 [[PAGE:32|VISIBLE:188]]Aufgrund der Integration der Werkplaats in das staatliche Bildungssystem
 der Niederlande kam es in der Werkplaats-Community vermehrt zu
@@ -1399,7 +1399,7 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
 ### [[PAGE:5|VISIBLE:161]]Notes
 
 1. Pierre-Joseph Proudhon: *Qu'est-ce que la propriété ? Ou Recherches sur le principe du droit et
-   du gouvernement,* Paris: J.-F. Brocard, 1840, pp. 234-235 (online | PDF), (Übers. aus d. Franz. v.
+   du gouvernement,* Paris: J.-F. Brocard, 1840, pp. 234-235 ([online | PDF](https://gallica.bnf.fr/ark:/12148/btv1b8626552d/f246.item.r=l)), (Übers. aus d. Franz. v.
    Verf.).
 2. So war die Anarchie nach Auffassung des kanadischen Anthropologen Harold Barclay
    (1924-2017) als soziale Organisationsform durchaus kein seltenes Phänomen in der
@@ -1414,11 +1414,11 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
    gewünschten Werte und Strukturen einer zukünftigen Gesellschaft schon heute in unserem
    eigenen Handeln und in unseren eigenen Organisationen zu verkörpern. Siehe hierzu Uri
    Gordon: *Präfigurative Politik – die Katastrophe und die Hoffnung*, in: *espero* (N.F.), Nr. 4 (Januar
-   2022), S. 87-125 (online | PDF).
+   2022), S. 87-125 ([online | PDF](https://www.edition-espero.de/archiv/espero_NF_004_2022-01.pdf)).
 4. [[PAGE:8|VISIBLE:164]]Was die Biografie von Kees Boeke angeht, so stützt sich der vorliegende Beitrag vor allem
    auf die folgenden Quellen: Daniela A. Hooghiemstra: *De geest in dit huis is liefderijk: het leven
    en De Werkplaats van Kees Boeke (1884-1966),* [Diss. Universiteit van Amsterdam], Utrecht /
-   Amsterdam / Antwerpen: Uitgeverij De Arbeiderspers, 2013 (online | PDF); Hans Jan Kuipers:
+   Amsterdam / Antwerpen: Uitgeverij De Arbeiderspers, 2013 ([online | PDF](https://pure.uva.nl/ws/files/2011195/116195_proefschrift.pdf)); Hans Jan Kuipers:
    *De Wereld als Werkplaats. Over de vorming van Kees Boeke en Beatrice Cadbury,* Amsterdam:
    Stichting beheer IISG, 1992 sowie die Einleitung von Julia Boeke zum *Archief Werkplaats
    Kindergemeenschap (Bilthoven),* (1921-) 1926-1954 (-1986), Amsterdam: *Internationaal Instituut
@@ -1437,7 +1437,7 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
    sich durch eine pazifistische Grundhaltung, soziales Engagement und die Betonung individueller
    Gotteserfahrung auszeichnet.
 7. [[PAGE:10|VISIBLE:166]]*Democracy as it might be; first published in May 1945 by Kees Boeke (1884-1966),* edited by
-   Beatrice C. Boeke, in: worldteacher.faithweb.com (online), (Übers. aus d. Engl. v. Verf.).
+   Beatrice C. Boeke, in: worldteacher.faithweb.com ([online](http://worldteacher.faithweb.com/sociocracy.htm)), (Übers. aus d. Engl. v. Verf.).
 8. Die englische Schokoladenfirma Cadbury Bros. Ltd. wurde 1824 durch den Quäker John
    Cadbury in Birmingham gegründet. Ursprünglich standen vor allem Trinkschokolade, Tee
    und Kaffee im Angebot der Firma. Der Quäker-Glaube und seine ethischen Grundsätze haben
@@ -1484,7 +1484,7 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     forderte sie konsequent die Abschaffung der Gefängnisstrafe. Zudem setzte sie sich für
     gewaltfreien Widerstand und eine „mentale Verteidigungsfähigkeit“ der Gesellschaft ein. Vgl.
     auch Hans Ramaer and Thom Holterman: *Clara Wichmann and the End of Criminal Law,* in:
-    *The Raven,* vol. 6 (1993), no. 22 (April-June), pp. 143-151 (online | PDF).
+    *The Raven,* vol. 6 (1993), no. 22 (April-June), pp. 143-151 ([online | PDF](https://files.libcom.org/files/2022-12/TheRaven22.pdf)).
 16. Lodewijk van Mierop (1876-1930) war ein niederländischer anarchistischer Autor, Pazifist
     und Antimilitarist, der zusammen mit Felix Ortt als einer der einflussreichsten Repräsentanten
     des christlichen Anarchismus in den Niederlanden gilt. Er engagierte sich in von Tolstoi
@@ -1497,9 +1497,9 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     heraus, eine Sammlung von Artikeln, Briefen und Zeichnungen über die Situation in
     Gefängnissen und Haftanstalten.
 18. [[PAGE:16|VISIBLE:172]]Siehe Rudolf Jans: *Tolstoj in Nederland,* Diss., Bussum: Uitgeverij Paul Brand NV, 1952
-    (online) sowie Hans Ramaer: *Anarchisme in Domineesland. Continuiteit en Verandering van een
+    ([online](https://repository.ubn.ru.nl/handle/2066/107016)) sowie Hans Ramaer: *Anarchisme in Domineesland. Continuiteit en Verandering van een
     politieke Beweging,* in: *de AS* – *Jaarboek Anarchisme 2007,* vol. 36 (2008), no. 161/162 (zommer),
-    pp. 54-62 (online | PDF).
+    pp. 54-62 ([online | PDF](https://www.tijdschrift-de-as.nl/documenten/de_AS_161-162.pdf)).
 19. Die *Reinlevenbeweging* (*Bewegung des Reinen Lebens*) war eine von 1901 bis 1929 bestehende
     christlich-anarchistische Bewegung in den Niederlanden, die ein Leben nach Prinzipien
     der „Reinheit in Worten und Taten“ anstrebte, insbesondere in sexuellen Fragen. In
@@ -1509,9 +1509,9 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     innerhalb der lebenslangen Ehe ein, die auf der Gleichberechtigung der Geschlechter,
     aber auch auf einer traditionellen Rollenverteilung beruhte. Siehe Annemiek de Groot: *De
     Lust tot Last. De Rein Leven Beweging als pionier in de strijd om de nieuwe mens*, in: *Groniek.
-    Historisch tijdschrift,* Nr. 120 (maart 1993), pp. 55-64 (online | PDF) sowie Leony van der
+    Historisch tijdschrift,* Nr. 120 (maart 1993), pp. 55-64 ([online | PDF](https://ugp.rug.nl/groniek/article/download/16410/13900/17678)) sowie Leony van der
     Splinter: *Dertig jaar streven naar rein leven. De Rein Leven Beweging in Nederland (1901-1931),*
-    Diss, Leiden: Universiteit Leiden, 1986. (online | PDF).
+    Diss, Leiden: Universiteit Leiden, 1986. ([online | PDF](http://www.humanitarisme.nl/documenten/dertigjaar.pdf)).
 20. [[PAGE:17|VISIBLE:173]]Zit. nach Kuipers: *De Wereld als Werkplaats,* a. a. O. (vgl. Anm. 4), p. 48 (Übers. aus d. Niederl.
     v. Verf.).
 21. Vgl. Hooghiemstra: *De geest in dit huis is liefderijk,* a. a. O. (vgl. Anm. 4), pp. 128-130.
@@ -1602,7 +1602,7 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     das System zurück. Unbewusst wurde einem doch ein Konformismus aufgezwungen. Ich
     glaube nicht an einen Schultyp, der für alle Kinder ideal ist.“ (Rudolf de Jong: *„Ik ben een Possibilistisch
     Anarchist”*, in: *de AS,* vol. 40 [2012], no. 180 [Winter 2012], pp. 2-11 [hier nach p. 4],
-    [online | PDF], [Übers. aus d. Niederl. v. Verf.]).
+    [[online | PDF](https://www.tijdschrift-de-as.nl/documenten/de_AS_180.pdf)], [Übers. aus d. Niederl. v. Verf.]).
 37. So hatte Kees Boeke seit den frühen 1920er-Jahren seine Kritik nicht nur gegen den Staat,
     sondern auch direkt gegen die Monarchie gerichtet. In einem 1923 verfassten Offenen Brief
     an Königin Wilhelmina sprach er zwar seine persönliche Wertschätzung für sie aus, verwarf
@@ -1629,7 +1629,7 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     1944 im KZ Herzogenbusch hingerichtet. Seine Frau überlebte die Lagerhaft. 1964 ehrte Yad
     [[PAGE:28|VISIBLE:184]]Vashem beide als „Gerechte unter den Völkern“. Siehe Arie Hazekamp: *De bezielende Kracht van
     Joop Westerweel,* in: *de AS – Nederlandse Anarchisten tijdens de duitse Bezetting,* vol. 46 (2018),
-    no. 202 (najaar), pp. 4-9 (online | PDF).
+    no. 202 (najaar), pp. 4-9 ([online | PDF](https://www.tijdschrift-de-as.nl/documenten/de_AS-202.pdf)).
 41. Bouke Koning (1915-1998) stammte aus einer sozialistischen Arbeiterfamilie in Friesland.
     Unter dem Einfluss von Bart de Ligt wurde er zu einem pazifistischen Anarchisten und verweigerte
     1934 den Militärdienst. Ende der 1930er-Jahre kam er zur Werkplaats Kindergemeenschap
@@ -1692,7 +1692,7 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
 53. [[PAGE:36|VISIBLE:192]]Lester Frank Ward: *The psychic factors in civilization,* Boston: Ginn & Company, 1893,
     p. 323 (Übers. aus d. Engl. v. Verf.).
 54. Lester Frank Ward: *Dynamic sociology or applied social science*, D. Appleton & Company,
-    1883, 1897, vol. II, pp. 234-235 (online | PDF), (Übers. aus d. Engl. v. Verf.).
+    1883, 1897, vol. II, pp. 234-235 ([online | PDF](https://historyofeconomicthought.mcmaster.ca/ward/dynamic2.pdf)), (Übers. aus d. Engl. v. Verf.).
 55. [[PAGE:37|VISIBLE:193]]Victor S. Yarros (1865-1956) zählt zu den bekannten Theoretikern des US-amerikanischen
     Individualanarchismus des späten 19. und frühen 20. Jahrhunderts. Als enger Mitarbeiter und
     zeitweiser Herausgeber von Benjamin Tuckers Zeitschrift *Liberty* prägte er maßgeblich die
@@ -1738,7 +1738,7 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     Gesetze und äußeren Zwang. Sie verlangt Gehorsam, egal ob er vernünftig erscheint
     oder nicht, und führt damit unweigerlich zu Herrschaft und Unterdrückung. Vgl. Michael
     Bakunin: *Gott und der Staat*, in: Ders.: *Gesammelte Werke,* Band 1, hrsg. v. Max Nettlau, Berlin:
-    Verlag „Der Syndikalist“, 1921, S. 110-112 (online).
+    Verlag „Der Syndikalist“, 1921, S. 110-112 ([online](https://portal.dnb.de/bookviewer/view/1016976615#page/110/mode/1up)).
 61. Boeke: *Redelijke Ordening van de Mensengemeenschap,* a. a. O. (vgl. Anm. 49), p. 14 (Übers.
     aus d. Niederl. v. Verf.).
 62. [[PAGE:42|VISIBLE:198]]*Onderwijs-vernieuwing. Rapport aangeboden aan de Nederlandse regering door de vernieuwingsraad
@@ -1766,7 +1766,7 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     Steuerpolitik ein. 1991 ging die PSP in der neuen Partei *GroenLinks* auf.
 67. Zit. nach Corneos J. J. A. Morsch: *Met de moed van de hoop: studies over de vernieuwing van
     opvoeding, onderwijs en maatschappij in Nederland in de periode tussen ± 1930 en 1984,* Diss. an
-    der Katholieke Universiteit te Nijmegen, 1984 (online | PDF).
+    der Katholieke Universiteit te Nijmegen, 1984 ([online | PDF](https://repository.ubn.ru.nl/bitstream/handle/2066/113250/mmubn000001_028754530.pdf)).
 68. [[PAGE:46|VISIBLE:202]]Anarchistische Bewegungen organisieren sich heute meist ähnlich, wie es bereits die Bewegungen
     des klassischen Anarchismus gemacht haben, in horizontalen, dezentralen Strukturen,
     in denen autonome Gruppen, Vollversammlungen und Sprecherräte zusammenwirken. Dabei
@@ -1782,7 +1782,7 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     Organisationsmodell nicht unerwähnt bleiben: die *Demarchie,* also die Entscheidungsfindung
     per Los. Siehe dazu Siegbert Wolf: *John Burnheims „Demarchie“ – Ein libertäres Gegenmodell zu
     staatszentrierter Herrschaftsordnung,* in: *espero* (N. F.), Nr. 11 (Juni 2025), S. 239–255
-    (online | PDF).
+    ([online | PDF](https://www.edition-espero.de/archiv/espero_NF_011_2025-07.pdf)).
 69. So unterschied sich die niederländische Provo-Bewegung der 1960er-Jahre von den übrigen
     Bewegungen des globalen Neo-Anarchismus vor allem durch ihren pragmatisch-spielerischen
     Ansatz, der weniger auf den revolutionären Umsturz als auf konkrete anarchistische Alltagsaktionen
@@ -1791,7 +1791,7 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     und Autoritäten auf humorvolle Weise bloßzustellen. So entstand ein experimenteller anarchistischer
     Versuch, die Anarchie im Hier und Jetzt real erfahrbar zu machen.
 70. [[PAGE:47|VISIBLE:203]]Siehe *De AS* mit dem Themenschwerpunkt *De Sociokratie van Kees Boeke,* vol. 14 (1986),
-    no. 76 (Okt.-Dec.), (online | PDF).
+    no. 76 (Okt.-Dec.), ([online | PDF](https://www.tijdschrift-de-as.nl/documenten/de_AS_076.pdf)).
 71. Thom Holterman: *Redelijk ordenen bij Kees Boeke,* in: Ebd., p. 6 (Übers. aus d. Niederl. v.
     Verf.).
 72. So Thom Holterman am 25. August 2025 in einer E-Mail, in der er dem Verfasser mitteilte:
@@ -1806,9 +1806,9 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
 74. Siehe Jochen Schmück: *Wenn Anarchie auf Algorithmen trifft – Libertäre Reflexionen über
     die natürliche und Künstliche Intelligenz,* darin besonders den Exkurs: *Wie William Grey Walter
     mit seinen Roboter-Schildkröten das anarcho-kybernetische Konzept der kollektiven Intelligenz
-    ohne Herrschaft entdeckte,* in: *espero* (N.F.), Nr. 11 (Juli 2025), S. 43-53 (online | PDF) sowie
+    ohne Herrschaft entdeckte,* in: *espero* (N.F.), Nr. 11 (Juli 2025), S. 43-53 ([online | PDF](https://www.edition-espero.de/archiv/espero_NF_011_2025-07.pdf)) sowie
     Thomas Swann: *Die anarchistische Kybernetik der Gegenseitigen Hilfe. Selbstorganisation in
-    und nach der Coronavirus-Krise,* in: *espero* (N.F.), Nr. 2 (Januar 2021), S. 149-163 (online | PDF)
+    und nach der Coronavirus-Krise,* in: *espero* (N.F.), Nr. 2 (Januar 2021), S. 149-163 ([online | PDF](https://www.edition-espero.de/archiv/espero_NF_002_2021-01.pdf))
     und Ders.: *Anarchist Cybernetic*s, Bristol: University Press, 2020.
 75. [[PAGE:49|VISIBLE:205]]Die Systemtheorie ist eine Theorie, die Gesellschaft als ein komplexes Netzwerk aus voneinander
     abgegrenzten, sich selbst regulierenden (autopoietischen) Systemen, wie etwa dem
@@ -1820,7 +1820,7 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     nach dem Top-Down-Prinzip und der Soziokratischen Kreisorganisationsmethode mit ihrem
     Bottom-Up-Prinzip findet sich in: John A. Buck and Gerard Endenburg: *The Creative Forces of
     Self-Organization,* Original: 2003, überarb. Fassung, Rotterdam: Sociocratic Center, 2012
-    (online | PDF).
+    ([online | PDF](https://sociocracyconsulting.com/wp-content/uploads/2016/04/CreativeForces-updated2012.pdf)).
 77. Anna und Gerardus Endenburg waren zwei linke Aktivist:innen mit egalitären und sozialistischen
     Prinzipien, die nach dem Zweiten Weltkrieg stark an Reformen in Industrie und Management
     interessiert waren. 1945 gründeten sie in Rotterdam ihr Elektrotechnikunternehmen,
@@ -1829,10 +1829,10 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     John Buck and Sharon Villines: *We the People: Consenting to a Deeper Democracy. A Guide to
     Sociocratic Principles and Methods,* Washington D. C.: Sociocracy. Info, 2007, pp. 38-39.
 78. [[PAGE:52|VISIBLE:208]]Zit. nach: Christian Rüther: *Soziokratie – Ein Organisationsmodell. Grundlagen, Methoden und
-    Praxis* (Master-Thesis 2010), Norderstedt: BoD, 2017, S. 163 (online | PDF). Vgl. auch die
+    Praxis* (Master-Thesis 2010), Norderstedt: BoD, 2017, S. 163 ([online | PDF](https://www.soziokratie.org/wp-content/uploads/2022/06/soziokratie-skript-bod-17x22-270Seiten.pdf)). Vgl. auch die
     (anonymisierte) Beschreibung der Vorgänge in John A. Buck und Gerard Endenburg: *Die
     Kreativen Kräfte der Selbstorganisation,* Rotterdam: Sociocratisch Centrum, 2005, S. 12-14
-    (online | PDF).
+    ([online | PDF](https://soziokratie.org/wp-content/uploads/2012/01/Die_Kreativen_Kraefte_der_Selbstorganisation.pdf)).
 79. [[PAGE:53|VISIBLE:209]]Zu Gerard Endenburgs wichtigsten Werken zählen *Sociocratie, een redelijk ideaal* (1974/75);
     *Sociocratie, de organisatie van de besluitvorming* (1981); *Sociocratisch Manifest* (1984),
     *Sociocracy as Social Design* (*Sociocratie als Sociaal Ontwerp in Theorie en Praktijk*,
@@ -1845,10 +1845,10 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     wird – insbesondere im alltäglichen Gebrauch anarchistischer Prinzipien und Methoden. Vgl.
     Tomás Ibáñez: *Das Wunder der Einheit in der Vielfalt. Ein kurzer Überblick über den Anarchismus
     vor, während und nach Venedig ’84,* in: *espero* (N.F.), Nr. 11 (Juli 2025), S. 11-20 [hier bes.
-    S. 18 ff.], (online | PDF). Eine vergleichbare Konzeption findet sich bei der libertären französischen
+    S. 18 ff.], ([online | PDF](https://www.edition-espero.de/archiv/espero_NF_011_2025-07.pdf)). Eine vergleichbare Konzeption findet sich bei der libertären französischen
     Philosophin Catherine Malabou, die hierfür den Begriff des *De-facto-Anarchismus* verwendet.
     Vgl. Catherine Malabou: *Künstlicher Anarchismus: Eine Antwort auf die Künstliche
-    Intelligenz,* in: *espero* (N.F.), Nr. 11 (Juli 2025), S. 89-103 [hier bes. S. 91 f.], (online | PDF). Beide
+    Intelligenz,* in: *espero* (N.F.), Nr. 11 (Juli 2025), S. 89-103 [hier bes. S. 91 f.], ([online | PDF](https://www.edition-espero.de/archiv/espero_NF_011_2025-07.pdf)). Beide
     Begriffe zielen darauf ab, neuartige Erscheinungsformen anarchistischen Agierens zu erfassen,
     die sich jenseits der etablierten anarchistischen Bewegungen im gesellschaftlichen Handeln
     bemerkbar machen. Während jedoch der extramurale Anarchismus nach Ibáñez auch in
@@ -1859,13 +1859,13 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
     macht deutlich, dass die Idee der gelebten Anarchie im Alltag der Menschen angekommen ist.
 81. Siehe Jochen Schmück: *Science goes Anarchy! Die „gelebte Anarchie“ der Open-Science-Bewegung
     und ihre verborgenen ideologischen Wurzeln im traditionellen Anarchismus,* in: *espero*
-    (N.F.), Nr. 8 (Januar 2024), S. 99-182 (online | PDF).
+    (N.F.), Nr. 8 (Januar 2024), S. 99-182 ([online | PDF](https://www.edition-espero.de/archiv/espero_NF_008_2024-01.pdf)).
 82. Siehe Schmück: *Wenn Anarchie auf Algorithmen trifft,* a. a. O. (Vgl. Anm. 74).
 
 ### [[PAGE:56|VISIBLE:212]]Literatur
 
 - Bakunin, Michael: *Gesammelte Werke,* Band 1, hrsg. v. Max Nettlau,
-  Berlin: Verlag „Der Syndikalist“, 1921 (online).
+  Berlin: Verlag „Der Syndikalist“, 1921 ([online](https://portal.dnb.de/bookviewer/view/1016976615#page/n3/mode/1up)).
 - Barclay, Harold: *Völker ohne Regierung. Eine Anthropologie der Anarchie,*
   Berlin: Libertad Verlag (= *Edition Schwarze Kirschen;* 6), 1985.
 - Boeke, Julia: *Inleiding,* in: *Archief Werkplaats Kindergemeenschap
@@ -1876,16 +1876,16 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
   und Erziehung,* Jg. 2 (1949), Nr. 8 (August), S. 590-595.
 - Boeke, Kees: *Democracy as it might be; first published in May 1945 by
   Kees Boeke (1884-1966),* edited by Beatrice C. Boeke, in: worldteacher.
-  faithweb.com (online).
+  faithweb.com ([online](http://worldteacher.faithweb.com/sociocracy.htm)).
 - Boeke, Kees: *Redelijke Ordening van de Mensengemeenschap,* 2. überarb.
   Aufl. (1967), Nachdruck in: *de AS (De Sociokratie van Kees Boeke)*,
   vol. 40 (1986), no. 76, pp. 18-45 (dt. Übers. *Die Ordnung der Vernunft in
   der Gemeinschaft der Menschen,* hier im Anhang auf S. 217-223).
 - Buck, John A. and Gerard Endenburg: *The Creative Forces of Self-Organization,*
   Original: 2003, revised version, Rotterdam: Sociocratic Center,
-  2012 (online | PDF).
+  2012 ([online | PDF](https://sociocracyconsulting.com/wp-content/uploads/2016/04/CreativeForces-updated2012.pdf)).
 - Buck, John A. und Gerard Endenburg: *Die Kreativen Kräfte der Selbstorganisation,*
-  Rotterdam: Sociocratisch Centrum, 2005 (online | PDF).
+  Rotterdam: Sociocratisch Centrum, 2005 ([online | PDF](https://soziokratie.org/wp-content/uploads/2012/01/Die_Kreativen_Kraefte_der_Selbstorganisation.pdf)).
 - Buck, John and Sharon Villines: *We the People: Consenting to a Deeper
   Democracy. A Guide to Sociocratic Principles and Methods,* Washington
   D. C.: Sociocracy. Info, 2007.
@@ -1895,25 +1895,25 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
   *Social Forces,* vol. 24 (1946), no. 3 (March), pp. 257–266.
 - Groot, Annemiek de: *De Lust tot Last. De Rein Leven Beweging als
   pionier in de strijd om de nieuwe mens*, in: *Groniek. Historisch tijdschrift,*
-  Nr. 120 (maart 1993), pp. 55-64 (online | PDF).
+  Nr. 120 (maart 1993), pp. 55-64 ([online | PDF](https://ugp.rug.nl/groniek/article/download/16410/13900/17678)).
 - [[PAGE:57|VISIBLE:213]]Hazekamp, Arie: *De bezielende Kracht van Joop Westerweel,* in: *de AS –
   Nederlandse Anarchisten tijdens de duitse Bezetting,* vol. 46 (2018), no. 202
-  (najaar), pp. 4-9 (online | PDF).
+  (najaar), pp. 4-9 ([online | PDF](https://www.tijdschrift-de-as.nl/documenten/de_AS-202.pdf)).
 - Holterman, Thom: *Recht en politieke organisatie, Een onderzoek naar
   convergentie in opvattingen omtrent recht en politieke organisatie bij
   sommige anarchisten en sommigerechtsgeleerden,* Zwolle: W.E.J. Tjeenk
   Willink, 1986.
 - Holterman, Thom: *Redelijk ordenen bij Kees Boeke,* in: *de AS – De
   Sociokratie van Kees Boeke*, vol. 14 (1986), no. 76 (Okt.-Dec.), pp. 6-7
-  (online | PDF).
+  ([online | PDF](https://www.tijdschrift-de-as.nl/documenten/de_AS_076.pdf)).
 - Hooghiemstra, *Daniela A.: De geest in dit huis is liefderijk. Het leven en
   De Werkplaats van Kees Boeke (1884-1966),* Amsterdam: Universiteit van
   Amsterdam (Thesis), Utrecht, Amsterdam, Antwerpen: Uitgeverij De
-  Arbeiderspers, 2013 (online | PDF).
+  Arbeiderspers, 2013 ([online | PDF](https://pure.uva.nl/ws/files/2011195/116195_proefschrift.pdf)).
 - Jans, Rudolf: *Tolstoj in Nederland* (Diss.), Bussum: Uitgeverij Paul Brand
-  NV., 1952 (online).
+  NV., 1952 ([online](https://repository.ubn.ru.nl/handle/2066/107016)).
 - Jong, Rudolf de: *„Ik ben een Possibilistisch Anarchist”*, in: *de AS,* vol. 40
-  (2012), no. 180 (Winter 2012), pp. 2-11 (online | PDF).
+  (2012), no. 180 (Winter 2012), pp. 2-11 ([online | PDF](https://www.tijdschrift-de-as.nl/documenten/de_AS_180.pdf)).
 - Kuipers, Hans Jan: *De Wereld als Werkplaats. Over de vorming von Kees
   Boeke und Beatrice Cadbury,* Amsterdam: Stichting beheer IISG, 1992.
 - Martin, James J.: *Männer gegen den Staat. Die Vertreter des individualistischen
@@ -1922,51 +1922,51 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
 - Morsch, Corneos J. J. A.: *Met de moed van de hoop: studies over de
   vernieuwing van opvoeding, onderwijs en maatschappij in Nederland in
   de periode tussen ± 1930 en 1984,* Diss. an der Katholieke Universiteit te
-  Nijmegen, 1984 (online | PDF).
+  Nijmegen, 1984 ([online | PDF](https://repository.ubn.ru.nl/bitstream/handle/2066/113250/mmubn000001_028754530.pdf)).
 - Proudhon, Pierre-Joseph: *Qu'est-ce que la propriété ? Ou Recherches sur le
   principe du droit et du gouvernement,* Paris: J.-F. Brocard, 1840, pp. 234-235
-  (online | PDF).
+  ([online | PDF](https://gallica.bnf.fr/ark:/12148/btv1b8626552d/f246.item.r=l)).
 - Ramaer, Hans: *Anarchisme in Domineesland. Continuiteit en Verandering
   van een politieke Beweging,* in: *de AS* – *Jaarboek Anarchisme 2007,* vol. 36
-  (2008), no. 161/162 (zommer), pp. 54-62 (online | PDF).
+  (2008), no. 161/162 (zommer), pp. 54-62 ([online | PDF](https://www.tijdschrift-de-as.nl/documenten/de_AS_161-162.pdf)).
 - [[PAGE:58|VISIBLE:214]]Ramaer, Hans and Thom Holterman: *Clara Wichmann and the End of
   Criminal Law,* in: *The Raven,* vol. 6 (1993), no. 22 (April-June), pp. 143-151
-  (online | PDF).
+  ([online | PDF](https://files.libcom.org/files/2022-12/TheRaven22.pdf)).
 - Ramaer, Hans: *Het religieus-anarchisme van Kees Boeke,* in: *de AS,* vol. 14
-  (1986), no. 76 (Okt.-Dec.), p. 2-5 (online | PDF).
+  (1986), no. 76 (Okt.-Dec.), p. 2-5 ([online | PDF](https://www.tijdschrift-de-as.nl/documenten/de_AS_076.pdf)).
 - Ramaer, Hans: *De piramide der tirannie. Anarchisten in Nederland,*
   Amsterdam: Wetenschappelijke Uitgeverij, 1977.
 - Rüther, Christian: *Soziokratie – Ein Organisationsmodell. Grundlagen,
   Methoden und Praxis,* (Master-Thesis 2010), Norderstedt: BoD, 2017
-  (online | PDF).
+  ([online | PDF](https://www.soziokratie.org/wp-content/uploads/2022/06/soziokratie-skript-bod-17x22-270Seiten.pdf)).
 - Seyferth, Peter: *Konsens oder Mehrheitsprinzip? Über demokratische Entscheidungsverfahren
   als politischer Modus der Anarchie,* in: *Widerspruch,*
-  Nr. 57 (2013), S. 87-98 (online).
+  Nr. 57 (2013), S. 87-98 ([online](https://www.academia.edu/14923138/Konsens_oder_Mehrheitsprinzip_%C3%9Cber_demokratische_Entscheidungsverfahren_als_politischer_Modus_der_Anarchie_DE_?email_work_card=view-paper)).
 - Schmück, Jochen: *Science goes Anarchy! Die „gelebte Anarchie“ der Open-Science-Bewegung
   und ihre verborgenen ideologischen Wurzeln im traditionellen
   Anarchismus,* in: *espero* (N.F.), Nr. 8 (Januar 2024), S. 99-182
-  (online | PDF).
+  ([online | PDF](https://www.edition-espero.de/archiv/espero_NF_008_2024-01.pdf)).
 - Schmück, Jochen: *Wenn Anarchie auf Algorithmen trifft – Libertäre
   Reflexionen über die natürliche und Künstliche Intelligenz,* in: *espero*
-  (N.F.), Nr. 11 (Juli 2025), S. 43-53 (online | PDF).
+  (N.F.), Nr. 11 (Juli 2025), S. 43-53 ([online | PDF](https://www.edition-espero.de/archiv/espero_NF_011_2025-07.pdf)).
 - Splinter, Leony van der: *Dertig jaar streven naar rein leven. De Rein
   Leven Beweging in Nederland (1901-1931),* Diss, Leiden: Universiteit
-  Leiden, 1986 (online | PDF).
+  Leiden, 1986 ([online | PDF](http://www.humanitarisme.nl/documenten/dertigjaar.pdf)).
 - Swann, Thomas: *Anarchist Cybernetics. Control and Communication in
   Radical Politics,* Bristol: University Press, 2020.
 - Swann, Thomas: *Die anarchistische Kybernetik der Gegenseitigen Hilfe.
   Selbstorganisation in und nach der Coronavirus-Krise,* in: *espero* (N.F.),
-  Nr. 2 (Januar 2021), S. 149-163 (online | PDF).
+  Nr. 2 (Januar 2021), S. 149-163 ([online | PDF](https://www.edition-espero.de/archiv/espero_NF_002_2021-01.pdf)).
 - Tomás Ibáñez: *Das Wunder der Einheit in der Vielfalt. Ein kurzer Überblick
   über den Anarchismus vor, während und nach Venedig ’84,* in: *espero*
-  (N.F.), Nr. 11 (Juli 2025), S. 11-20 (online | PDF).
+  (N.F.), Nr. 11 (Juli 2025), S. 11-20 ([online | PDF](https://www.edition-espero.de/archiv/espero_NF_011_2025-07.pdf)).
 - Ward, Lester Frank: *Dynamic sociology or applied social science*, D.
-  Appleton & Company, 1883, 1897, vol. II (online | PDF).
+  Appleton & Company, 1883, 1897, vol. II ([online | PDF](https://historyofeconomicthought.mcmaster.ca/ward/dynamic2.pdf)).
 - [[PAGE:59|VISIBLE:215]]Ward, Lester Frank: *The psychic factors in civilization,* Boston: Ginn &
   Company, 1893.
 - Wolf, Siegbert: *John Burnheims „Demarchie“ – Ein libertäres Gegenmodell
   zu staatszentrierter Herrschaftsordnung,* in: *espero* (N.F.), Nr. 11 (Juni
-  2025), S. 239-255 (online | PDF).
+  2025), S. 239-255 ([online | PDF](https://www.edition-espero.de/archiv/espero_NF_011_2025-07.pdf)).
 - Yarros, Victor S.: *Sociocracy – What is it?,* in: *Liberty,* vol. 16 (1904),
   no. 1, Boston, Mass., 1904, p. 2-3.
 - Zimmermann, Werner: *Kees Boeke,* in: *TAU. Monatsblätter für Erkenntnis
@@ -1975,7 +1975,7 @@ anarchisch, sondern auch alltagstauglich und effektiv sind.
 [[PAGE:60|VISIBLE:216]]![](schmueck-herrschaft-nein-danke-kees-boeke-img/p60-1.jpg)
 
 *Das Kees Boeke und der Soziokratie gewidmete Themen-Special der niederländischen
-anarchistischen Zeitschrift* De AS, *vol. 14 (1986), no. 76 (Okt.-Dez.), (online | PDF).*
+anarchistischen Zeitschrift* De AS, *vol. 14 (1986), no. 76 (Okt.-Dez.), ([online | PDF](https://www.tijdschrift-de-as.nl/documenten/de_AS_076.pdf)).*
 
 ## [[PAGE:61|VISIBLE:217]]ANHANG:
 

@@ -6,14 +6,14 @@ Photographer: Heather Hazzan; Wardrobe:
 Ronald Burton; Props: Campbell Pearson;
 Hair: Hide Suzuki; Makeup: Deanna Melluso
 at See Management. Shot on location at
-One Medical. (CC BY)
+One Medical. ([CC BY](https://creativecommons.org/licenses/by/4.0/))
 
 ### [[PAGE:2]]Creative Commons Style Guide | 2019
 
 by Victoria Heath
 
 Except where otherwise noted, this document is published under a Creative Commons Attribution
-4.0 International license, (CC BY 4.0).
+4.0 International license, ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 This guide is published under a CC BY 4.0 license which means you can copy and redistribute the
 material in any medium or format; and you can remix, transform, and build upon the material
@@ -77,9 +77,9 @@ consistently and in a cohesive manner.
 > consistent design creates cohesive experiences that effectively engage audiences with your
 > organization’s mission.”
 >
-> **Matthew Schwarts | Founder and Executive Director of Constructive**
+> [**Matthew Schwarts**](https://constructive.co/insight/5-key-benefits-of-designing-a-consistent-nonprofit-brand/) **| Founder and Executive Director of Constructive**
 
-[[PAGE:6|VISIBLE:4]]Below is specific language regarding CC’s mission that currently exists on the “What We Do” page of
+[[PAGE:6|VISIBLE:4]]Below is specific language regarding CC’s mission that currently exists on the “[What We Do](https://creativecommons.org/about/)” page of
 the website. When creating content for CC, please take into consideration this language, particularly
 if discussing CC’s work with audiences who may be unfamiliar. Although this language does not
 need to be followed exactly, we strongly encourage you to follow it as closely as possible.
@@ -96,19 +96,19 @@ innovative world.
 
 In order to achieve our mission, we:
 
-- Provide Creative Commons licenses and public domain tools that give every person and
+- Provide [Creative Commons licenses](https://creativecommons.org/share-your-work/licensing-types-examples/) and [public domain tools](https://creativecommons.org/share-your-work/public-domain/) that give every person and
   organization in the world a free, simple, and standardized way to grant copyright permissions
   for creative and academic works; ensure proper attribution; and allow others to copy, distribute,
   and make use of those works
 - Work closely with major institutions to ensure the correct use and implementation of CC licenses
   and CC-licensed content
-- Support the CC Global Network, a community initiative working to increase the volume, breadth,
+- Support the [CC Global Network](https://network.creativecommons.org/), a community initiative working to increase the volume, breadth,
   and quality of openly-available knowledge worldwide
-- Develop technology like CC Search that makes openly-licensed material easier to discover and
+- Develop technology like [CC Search](https://ccsearch.creativecommons.org/) that makes openly-licensed material easier to discover and
   use
-- Offer the Creative Commons Certificate, an in-depth course for people interested in becoming
+- Offer the [Creative Commons Certificate](https://certificates.creativecommons.org/), an in-depth course for people interested in becoming
   experts in creating and engaging with openly-licensed works
-- Produce CC Summit, an annual event that brings together an international group of educators,
+- Produce [CC Summit](https://summit.creativecommons.org/), an annual event that brings together an international group of educators,
   artists, technologists, legal experts, and activists to promote the power of open licensing and
   global access
 
@@ -134,7 +134,7 @@ However, the following derivatives of CC’s primary logo can also be used when 
 
 The above logos can be used in any of the colors found in the color palette. However, in order to
 ensure that the logos are clearly displayed, we recommend using the colors tomato (#ed592f), dark
-slate gray (#333333), black, or white. You can download these logos on our website, here.
+slate gray (#333333), black, or white. You can download these logos on our website, [here](https://creativecommons.org/about/downloads/).
 
 #### Things to avoid:
 
@@ -146,10 +146,10 @@ slate gray (#333333), black, or white. You can download these logos on our websi
 - Do not tint the logo
 
 **If you’re a part of the CC Global Network and are looking for guidance on using or adapting CC’s
-logo, please refer to our detailed “Policies” page—which also includes our trademark policy.**
+logo, please refer to our detailed “[Policies](https://creativecommons.org/policies/)” page—which also includes our trademark policy.**
 
-*Learn more about the history and inspiration behind CC’s logo in “A Masterwork in Simplicity: The Story
-of the CC Logo.”*
+*Learn more about the history and inspiration behind CC’s logo in “[A Masterwork in Simplicity: The Story
+of the CC Logo](https://creativecommons.org/2015/03/25/a-masterwork-in-simplicity-the-story-of-the-cc-logo/).”*
 
 ### [[PAGE:9|VISIBLE:7]]Font(s)
 
@@ -186,9 +186,9 @@ and communications when desired.
 CC Accidenz Commons is an open-licensed font designed specifically for Creative Commons and
 can be used and/or remixed by anyone. It was designed in 2018 by Archetypo, a research and type
 design collective based in Germany and Chile to replace Akzidenz Grotesk—the original font in CC’s
-logo. You can download the font from our “Downloads” page.
+logo. You can download the font from our “[Downloads](https://creativecommons.org/about/downloads/)” page.
 
-*Learn more about this font in “Introducing CC Accidenz Commons: An Open Licensed Font.”*
+*Learn more about this font in “[Introducing CC Accidenz Commons: An Open Licensed Font](https://creativecommons.org/2019/10/28/accidenz-commons-open-licensed-font/).”*
 
 ### [[PAGE:10|VISIBLE:8]]Color Palette
 
@@ -197,8 +197,8 @@ operate, and the diverse community we engage with. These colors should be used�
 pairings—across branding and communication materials (particularly the website, social media
 posts, marketing materials, fundraising brochures, etc.). However, it’s important to keep in mind
 accessibility requirements and design best practices, particularly with such bold, primary colors.
-For a guide on how to pair different colors together, including contrast requirements, read “Effective
-Use of Color” by the University of Washington.
+For a guide on how to pair different colors together, including contrast requirements, read “[Effective
+Use of Color](https://www.washington.edu/accessibility/web/color/)” by the University of Washington.
 
 **Tomato**\
 Hex: #ed592f\
@@ -257,7 +257,7 @@ vibrancy, and creativity of the global commons.
 Any photo used to market CC materials or communicate key messages should be inclusive and
 reflect the real lives of CC’s community members. In other words, traditional “stock” photos are not
 welcome! Finally, CC-licensed photos should be prioritized—particularly photos taken during CC
-events, like Global Summit. Check out CC-licensed photos on Flickr, here.
+events, like Global Summit. Check out CC-licensed photos on Flickr, [here](https://www.flickr.com/creativecommons/).
 
 **Graphic Design**
 
@@ -375,7 +375,7 @@ races, places, and addresses.
 CC also follows “title case,” which is a capitalization style that has been traditionally used for a range
 of works, from books and movies to academic research papers.
 
-To help you capitalize titles correctly, check out the “Title Case Converter” tool.
+To help you capitalize titles correctly, check out the “[Title Case Converter](https://titlecaseconverter.com/)” tool.
 
 ### Numbers
 
@@ -384,7 +384,7 @@ number starts a sentence.
 
 ### Spelling
 
-CC officially uses American English—please refer to the “British and American spelling” guide by
+CC officially uses American English—please refer to the “[British and American spelling](https://www.lexico.com/en/grammar/british-and-spelling)” guide by
 Oxford Dictionaries for help.
 
 ### [[PAGE:15|VISIBLE:13]]Punctuation
@@ -415,13 +415,13 @@ entities—which are typically kept behind expensive paywalls.”
 
 For printed documents, CC follows the American Psychological Association (APA) style, and utilizes
 footnotes or endnotes instead of in-text citations. For more information on APA, please see this link
-to Chegg’s EasyBib’s website.
+to Chegg’s EasyBib’s [website](http://www.easybib.com/reference/guide/apa/website).
 
 For digital content, references should be directly linked via hyperlinks, when possible.
 
 Finally, any content created and/or published by CC should also clearly indicate (and link to)
 whichever CC license it is published under, and follow the attribution requirements under that
-license. All CC licenses can be found via “Share Your License.”
+license. All CC licenses can be found via “[Share Your License](https://creativecommons.org/share-your-work/).”
 
 ### [[PAGE:16|VISIBLE:14]]Writing Tips
 
@@ -430,7 +430,7 @@ license. All CC licenses can be found via “Share Your License.”
 Avoid overusing the verb “to be.” Instead, utilize the active tense.
 
 E.g., “It is important that net neutrality survives.” Instead say, “Net neutrality should survive.”\
-For more examples, check out “Avoid Unecessary ‘To Be’ verbs,” by Writing Commons.
+For more examples, check out “[Avoid Unecessary ‘To Be’ verbs](https://writingcommons.org/chapters/style/grammar/519-avoid-unnecessary-to-be-verbs),” by Writing Commons.
 
 **Keep it Short and Concise**
 
@@ -466,35 +466,35 @@ by Victoria Heath
 
 2019, by Creative Commons.\
 Except where otherwise noted, this document is published under a Creative Commons
-Attribution 4.0 International license, (CC BY 4.0).
+Attribution 4.0 International license, ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 **Image Credits:**
 
 **Front Cover**
 
 Hazzan, Heather. (2019, August). *Young Woman Waiting in Doctor’s Office*. SELF Magazine. Retrieved from: https://flickr.com/photos/selfmagazine/48546126237/in/album-72157710332198661/.
-Licensed under CC BY.
+Licensed under [CC BY](https://creativecommons.org/licenses/by/4.0/).
 
 **Page Five**
 
 **Top:** Pombeiro, João. (2019, May). *Creative Commons Global Summit Logo 2019*. Retrieved from: creativecommons.org/wp-content/uploads/2019/08/2019_CC_GlobalSummit_logo.jpg.
+Licensed under [CC BY](https://creativecommons.org/licenses/by/4.0/).\
+**Middle-left:** Pearce, Andrea. (2019, March). *Creative Commons Mosaic*. Retrieved from: creativecommons.org/wp-content/uploads/2019/10/55517442_10156985356362777_2465421492599390208_o.jpg.
+Licensed under [CC BY](https://creativecommons.org/licenses/by/4.0/).\
+**Middle-right-top:** (2018, May 08). *State of the Commons 2017*. Retrieved from: [stateof.creativecommons.org/Licensed under CC
+BY](https://stateof.creativecommons.org/).\
+**Middle-right-bottom:** Burg, Sebastiaan ter. (2019, May 09). CC *Global Summit 2019*. Retrieved from: flickr.com/photos/creativecommons/47959635406/in/album-72157708726481004/
 Licensed under CC BY.\
-**Middle-left:** Pearce, Andrea. (2019, March). *Creative Commons Mosaic*. Retrieved from: creativecommons.org/wp-content/
-uploads/2019/10/55517442_10156985356362777_2465421492599390208_o.jpg. Licensed under CC BY.\
-**Middle-right-top:** (2018, May 08). *State of the Commons 2017*. Retrieved from: stateof.creativecommons.org/Licensed under CC
-BY.\
-**Middle-right-bottom:** Burg, Sebastiaan ter. (2019, May 09). CC *Global Summit 2019*. Retrieved from: flickr.com/photos/
-creativecommons/47959635406/in/album-72157708726481004/ Licensed under CC BY.\
 **Bottom-left:** (2018, May 08). *State of the Commons 2017*. Retrieved from: stateof.creativecommons.org/Licensed under CC BY.\
-**Bottom-middle:** Burg, Sebastiaan ter. (2019, May 09). CC *Global Summit 2019*. Retrieved from: flickr.com/photos/
-creativecommons/47959548163/in/album-72157708726481004/ Licensed under CC BY.\
-**Bottom-right:** Burg, Sebastiaan ter. (2019, May 09). CC *Global Summit 2019*. Retrieved from: flickr.com/photos/
-creativecommons/47959607413/in/album-72157708726481004/ Licensed under CC BY.
+**Bottom-middle:** Burg, Sebastiaan ter. (2019, May 09). CC *Global Summit 2019*. Retrieved from: flickr.com/photos/creativecommons/47959548163/in/album-72157708726481004/
+Licensed under CC BY.\
+**Bottom-right:** Burg, Sebastiaan ter. (2019, May 09). CC *Global Summit 2019*. Retrieved from: flickr.com/photos/creativecommons/47959607413/in/album-72157708726481004/
+Licensed under CC BY.
 
 **Page Nine**
 
 **Left, Middle, and Right:** Heath, Victoria. (2019, September 29). *An Explanation of Creative Commons*. Retrieved
-from: canva.com/design/DADm40hSwIU/9yEhtLnl5O1WMKbx8JSSkA/view?utm_content=DADm40hSwIU&utm\_
-campaign=designshare&utm_medium=link&utm_source=viewer. Licensed under CC BY-NC-ND 4.0.
+from: canva.com/design/DADm40hSwIU/9yEhtLnl5O1WMKbx8JSSkA/view?utm_content=DADm40hSwIU&utm_campaign=designshare&utm_medium=link&utm_source=viewer.
+Licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
 
 [[PAGE:18|VISIBLE:16]]![](cc-style-guide-2019-img/p18-1.png)

@@ -58,9 +58,9 @@ licensed under Creative Commons License CC-BY 4.0
 39th International Symposium on Distributed Computing (DISC 2025).
 Editor: Dariusz R. Kowalski; Article No. 64; pp. 64:1–64:8
 
-Leibniz International Proceedings in Informatics
+[Leibniz International Proceedings in Informatics](https://www.dagstuhl.de/lipics)
 
-Schloss Dagstuhl – Leibniz-Zentrum für Informatik, Dagstuhl Publishing, Germany
+[Schloss Dagstuhl – Leibniz-Zentrum für Informatik, Dagstuhl Publishing, Germany](https://www.dagstuhl.de)
 
 [[PAGE:2|VISIBLE:64:2]]to effective operation. When that data is delayed, missing, or corrupted – whether from
 environmental noise, hardware faults, or malicious interference – the consequences can range

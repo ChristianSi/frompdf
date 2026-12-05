@@ -2,7 +2,7 @@
 
 https://doi.org/10.1007/s42803-021-00031-6
 
-**ORIGINAL PAPER Open Access**
+**ORIGINAL PAPER Open** [**Access**](http://crossmark.crossref.org/dialog/?doi=10.1007/s42803-021-00031-6&domain=pdf)
 
 # Recovering contemporary genre histories – the development of chick lit as seen through the internet archive’s wayback machine and wikipedia’s history page
 
@@ -596,8 +596,8 @@ been increasingly addressed and researched (see Hurt [ed.] 2019a).
     in Wikipedia (Wikipedia: “Gender bias on Wikipedia”, 12 July 2020e); a racial bias has also been criticized
     (Wikipedia: “Racial bias on Wikipedia”, 30 July 2020j).
 15. The Wikipedia article on “the neutral point of view” (NPOV) defines it as “representing fairly, proportionately,
-    and, as far as possible, without editorial bias, all the significant views that have been published by
-    reliable sources on a topic.” (Wikipedia: “Neutral point of view”, 12 July 2020f)
+    and, as far as possible, without editorial bias, all the significant [views](<https://en.wikipedia.org/wiki/Point_of_view_(philosophy)>) that have been [published by
+    reliable sources](https://en.wikipedia.org/wiki/Wikipedia:Verifiability) on a topic.” (Wikipedia: “Neutral point of view”, 12 July 2020f)
 16. [[PAGE:12|VISIBLE:36]]It should be noted, however, that most authors have only made small contributions and changes. More than
     50% of the text mass was written by two authors with the nicknames Mrthbtn11 (36.9%) and
     Madelynleighe13 (18.7%). (Wikipedia: "Chick lit, Authorship", 22 June 2020d)

@@ -56,7 +56,7 @@ de información del SIGC.
 
 Entre los diversos proyectos del FEGA, en junio de 2024 se publicó el **Catálogo
 de Servicios SIGPAC: https://sigpac-hubcloud.es/**, al cual se accede desde
-el sitio SIGPAC de la Web del FEGA, pinchando en el nuevo icono de Servicios
+el sitio [SIGPAC](https://www.fega.gob.es/es/pepac-2023-2027/sistemas-gestion-y-control/sigpac) de la Web del FEGA, pinchando en el nuevo icono de Servicios
 SIGPAC en la nube:
 
 ![](fega-sigpac-new-services-img/p02-1.jpg)
@@ -105,8 +105,8 @@ SIGPAC.
 
 En esta Nota se informa de los seis servicios actualmente publicados. Para el
 Servicio de Teselas Vectoriales, únicamente se comentan algunos cambios
-respecto de la información que se proporcionó en la anterior Nota WEB del
-Servicio MVT de Sigpac.
+respecto de la información que se proporcionó en la anterior [Nota WEB del
+Servicio MVT de Sigpac](https://www.fega.gob.es/sites/default/files/files/document/240628-AD-Nota_Web_Nuevo_Servicio_MVT_SIGPAC.pdf).
 
 1. Servicio de Teselas Vectoriales (MVT) de SIGPAC
 2. WMS – Web Map Service de SIGPAC<sup>7</sup>
@@ -119,22 +119,22 @@ La información del SIGC que se distribuye mediante los nuevos servicios
 descritos en esta Nota<sup>8</sup> tiene la consideración de datos específicos de alto valor
 (HVD)<sup>9</sup> y, como se establece en el Reglamento de Ejecución 2023/138 de datos
 de alto valor (*high value dataset, HVD*), es publicada bajo las condiciones de
-[[PAGE:4]]reutilización de la información distribuida que estable la licencia pública Creative
-Commons, Atribución/Reconocimiento Internacional (CC BY 4.0).
-Complementariamente, el documento Términos de uso de la información de alto
-valor del SIGC informa de las condiciones para la redistribución de la información
+[[PAGE:4]]reutilización de la información distribuida que estable la licencia pública [Creative
+Commons, Atribución/Reconocimiento Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.es).
+Complementariamente, el documento [Términos de uso de la información de alto
+valor del SIGC](https://www.fega.gob.es/orig/pdfs/Terminos_de_uso_de_informacion_de_alto_valor_del_SIGC.pdf) informa de las condiciones para la redistribución de la información
 divulgada.
 
 Tanto para la información del SIGC considerada HVD como para el resto de la
 información SIGPAC u otra información geoespacial del SIGC, en el sitio
-SIGPAC de la Web del FEGA, dentro del apartado de *Condiciones de uso de la
-información del SIGPAC*, se accede al Acuerdo de Distribución de la Mesa del
-Sistema de Gestión y Control (SGC) que establece los criterios de consulta,
+[SIGPAC](https://www.fega.gob.es/es/pepac-2023-2027/sistemas-gestion-y-control/sigpac) de la Web del FEGA, dentro del apartado de *Condiciones de uso de la
+información del SIGPAC*, se accede al [Acuerdo de Distribución de la Mesa del
+Sistema de Gestión y Control (SGC)](https://www.fega.gob.es/orig/pdfs/240801_MESA_SGC_Acuerdo_Distribucion_Datos_SIGC_fdo.pdf) que establece los criterios de consulta,
 divulgación y reutilización (o redistribución) de la información.
 
 ## [[PAGE:5]]Nuevos medios SIGPAC de divulgación de datos SIGC
 
-## 1. Servicio de Teselas Vectoriales (MVT) de SIGPAC
+## 1. [Servicio de Teselas Vectoriales (MVT) de SIGPAC](https://sigpac-hubcloud.es/html/mvt/descServicio.html)
 
 El Servicio MVT lanzado en 2024 se actualiza con la entrada en vigor de la
 campaña vigente en febrero de 2025, empezando a proporcionar datos de
@@ -152,7 +152,7 @@ datos.
   para visualizar los datos
   completos de la campaña anterior.
 
-## 2. WMS – Web Map Service de SIGPAC
+## 2. [WMS – Web Map Service de SIGPAC](https://sigpac-hubcloud.es/html/wms/descServicio.html)
 
 ![](fega-sigpac-new-services-img/p05-1.jpg)
 
@@ -171,15 +171,15 @@ El contenido del servicio puede cargarse en un software SIG o embeberse dentro
 de un visualizador o geoportal<sup>11</sup> empleando la nueva URL https://sigpac-hubcloud.es/wms.
 Soporta un total de tres consultas (GetCapabilites, GetMap y
 GetFeatureInfo). El contenido es el mismo que el mostrado en la URL tradicional
-https://wms.mapa.gob.es/sigpac/wms, que se deshabilitará a finales del 2025.
+[https://wms.mapa.gob.es/sigpac/wms](https://wms.mapa.gob.es/sigpac/wms?request=GetCapabilities&service=WMS), que se deshabilitará a finales del 2025.
 
-En Ejemplos del Servicio WMS se muestran algunos usos de este servicio.
+En [Ejemplos del Servicio WMS](https://sigpac-hubcloud.es/html/wms/indexEjemplosServicioWMS.html) se muestran algunos usos de este servicio.
 
 ![](fega-sigpac-new-services-img/p06-1.jpg)
 
 ***Ejemplo de Visualización de recintos mediante WMS en QGIS***
 
-## 3. Servicio de Consultas de SIGPAC
+## 3. [Servicio de Consultas de SIGPAC](https://sigpac-hubcloud.es/html/csp/descServicio.html)
 
 Este servicio permite acceder a las propiedades de un recinto de forma
 estructurada (al igual que en el Visor SIGPAC se pueden consultar dichas
@@ -208,7 +208,7 @@ destacan:
 
 ***Ejemplo de Respuesta a la consulta de propiedades de un recinto***
 
-## 4. Servicio OGC API de SIGPAC
+## 4. [Servicio OGC API de SIGPAC](https://sigpac-hubcloud.es/html/ogc-api/descServicio.html)
 
 ![](fega-sigpac-new-services-img/p07-2.png)
 
@@ -228,7 +228,7 @@ anterior.
 
 En la web se proporciona documentación detallada para facilitar su integración y
 uso por parte de desarrolladores y usuarios interesados en los datos
-geoespaciales del SIGC. En Ejemplos del Servicio OGC API se muestran
+geoespaciales del SIGC. En [Ejemplos del Servicio OGC API](https://sigpac-hubcloud.es/html/ogc-api/indexEjemplos.html) se muestran
 algunos usos de este servicio.
 
 ![](fega-sigpac-new-services-img/p08-1.png)
@@ -236,7 +236,7 @@ algunos usos de este servicio.
 ***Ejemplo de Visualización de recintos y elementos del paisaje mediante OGC API
 en QGIS***
 
-## 5. Servicio de Listas de Códigos SIGPAC
+## 5. [Servicio de Listas de Códigos SIGPAC](https://sigpac-hubcloud.es/html/listCod/descServicio.html)
 
 Este servicio permite acceder a las listas controladas de códigos oficiales del
 SIGPAC. Devuelve el listado de valores posibles para un concepto concreto (por
@@ -268,7 +268,7 @@ integrable en multitud de desarrollos informáticos de empresas u otros usuarios
 ***Ejemplo de Respuesta a la consulta de listado de códigos de tipo de
 aprovechamiento***
 
-## 6. Servicio de Salidas Gráficas de SIGPAC
+## 6. [Servicio de Salidas Gráficas de SIGPAC](https://sigpac-hubcloud.es/html/ssgs/descServicio.html)
 
 Este servicio proporciona salidas gráficas en formato PDF con información
 gráfica y alfanumérica de Recintos de la campaña PAC vigente y del Cultivo
@@ -284,7 +284,7 @@ recinto, etc., para generar directamente salidas gráficas). Una API (Interfaz d
 Programación de Aplicaciones) permite establecer la comunicación entre dicho
 componente y el navegador web.
 
-[[PAGE:10]]En Ejemplos Salida Gráfica SIGPAC se recogen algunos para los dos modos.
+[[PAGE:10]]En [Ejemplos Salida Gráfica SIGPAC](https://sigpac-hubcloud.es/html/ssgs/ejemplos/ejemplos-tipo.html) se recogen algunos para los dos modos.
 Así, en los de *Salida Gráfica SIGPAC - Llamada URL* se puede ver una llamada
 tipo a la capa de cultivo declarado:
 
@@ -350,8 +350,8 @@ Declarado para las campañas 2020 a 2023.
 
 Se desea que este proyecto esté finalizado a lo largo del **2026**.
 
-En el citado Acuerdo de Distribución de la Mesa del Sistema de Gestión y Control
-(SGC), en su ANEXO I: CLÁUSULAS GENERALES Y TÉCNICAS DE LA
+En el citado [Acuerdo de Distribución de la Mesa del Sistema de Gestión y Control
+(SGC)](https://www.fega.gob.es/orig/pdfs/240801_MESA_SGC_Acuerdo_Distribucion_Datos_SIGC_fdo.pdf), en su ANEXO I: CLÁUSULAS GENERALES Y TÉCNICAS DE LA
 LICENCIA, se recogen las condiciones generales y técnicas para la distribución
 de la información contenida en las capas de la base de datos del SIGPAC que
 no son de alto valor (CAPAS NO HVD). Para el caso de distribuciones por parte
@@ -382,15 +382,15 @@ solicitada.
    la capa SIE (superficies de interés ecológico) al ser derogada por normativa comunitaria.
 4. Requiere mantener los servicios SIGPAC publicados y disponer del entorno y del espacio en
    la nube necesarios para el procesamiento y almacenamiento de los datos a publicar.
-5. [[PAGE:3]]Se informó del Servicio MVT mediante la Nota web divulgativa Nuevo Servicio de TESELAS
-   VECTORIALES del SIGPAC.
+5. [[PAGE:3]]Se informó del Servicio MVT mediante la Nota web divulgativa [Nuevo Servicio de TESELAS
+   VECTORIALES del SIGPAC](https://www.fega.gob.es/sites/default/files/files/document/240628-AD-Nota_Web_Nuevo_Servicio_MVT_SIGPAC.pdf).
 6. Los futuros servicios en la nube (Descargas masivas ATOM, Visor SIGPAC, etc.) sustituirán a
    los similares instalados en los servidores del MAPA o FEGA, tal como está ocurriendo con el
    Servicio WMS SIGPAC.
 7. Este servicio coexistirá transitoriamente con el WMS tradicional qué se deshabilitará **a finales
    del 2025** (https://wms.mapa.gob.es/sigpac/wms).
-8. Así como la que puede descargarse mediante el Servicio ATOM y una parte de la que
-   proporciona el Visor SIGPAC Nacional: cartografía de Recintos y Elementos del paisaje de la
+8. Así como la que puede descargarse mediante el [Servicio ATOM](https://www.fega.gob.es/orig/) y una parte de la que
+   proporciona el [Visor SIGPAC Nacional](https://sigpac.mapa.gob.es/fega/visor/): cartografía de Recintos y Elementos del paisaje de la
    campaña PAC vigente; y la cartografía de los Recintos, Elementos del paisaje y Cultivo
    declarado de la campaña anterior.
 9. El Reglamento HVD no requiere para la categoría Geoespacial ofrecer versiones históricas de
@@ -399,7 +399,7 @@ solicitada.
 10. [[PAGE:5]]GIS (Geographic Information System) o SIG (Sistemas de Información Geográfica) son
     herramientas informáticas (públicas o privadas) que permiten gestionar, analizar y visualizar
     datos geográficos: QGIS (software de código abierto); ArcGIS (software comercial); etc.
-11. [[PAGE:6]]Ejemplo: GeoPortal del MAPA: https://sig.mapama.gob.es/geoportal/
+11. [[PAGE:6]]Ejemplo: [GeoPortal](https://www.mapa.gob.es/es/cartografia-y-sig/ide/geoportal) del MAPA: https://sig.mapama.gob.es/geoportal/
 12. [[PAGE:8]]Las geometrías están representadas en el sistema de referencia WGS 84 con orden de eje
     de longitud/latitud
 13. [[PAGE:13]]Y datos regionales (de algunas CCAA) desde 2015.

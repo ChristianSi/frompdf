@@ -535,11 +535,11 @@ wie auch beim ALEA-Mapping das vorgegebene Datenmo-,6,16,86,9.0,53.8,690.1,292.7
 "dell, durch einen Klick in ein bewegliches, modales Fenster",6,16,87,9.0,53.8,700.7,292.7,708.8,0.0,10.7,370.0,CMR9,(),False,False,False,False,74.1
 umwandeln oder in einen neuen Tab.,6,16,88,9.0,53.8,711.2,202.6,719.2,0.0,10.5,370.0,CMR9,(),False,False,False,False,102.4
 Literatur,6,17,89,12.0,316.8,621.5,364.6,632.2,263.0,-89.7,700.0,NimbusRomNo9L-Medi,"({'start': 0, 'end': 9, 'kind': 'bold'},)",False,False,False,False,
-"[1] D. Becher. DB-Normalizer. TU München, 2021. https:",6,18,90,9.0,316.8,637.5,555.9,646.4,0.0,16.0,370.0,CMR9,(),False,False,False,False,331.0
-//db.in.tum.de/teaching/ws2021/grundlagen/.,6,18,91,9.0,331.0,648.4,530.9,656.7,14.2,11.0,370.0,CMTT9,(),False,False,False,False,
+"[1] D. Becher. DB-Normalizer. TU München, 2021. https:",6,18,90,9.0,316.8,637.5,555.9,646.4,0.0,16.0,370.0,CMR9,"({'start': 48, 'end': 54, 'kind': 'link', 'target': 'https://db.in.tum.de/teaching/ws2021/grundlagen/'},)",False,False,False,False,331.0
+//db.in.tum.de/teaching/ws2021/grundlagen/.,6,18,91,9.0,331.0,648.4,530.9,656.7,14.2,11.0,370.0,CMTT9,"({'start': 0, 'end': 42, 'kind': 'link', 'target': 'https://db.in.tum.de/teaching/ws2021/grundlagen/'},)",False,False,False,False,
 [2] P. Chen. The-Entity-Relationship-Model. ACM transac-,6,19,92,9.0,316.8,658.4,555.9,667.3,-14.2,10.0,365.6,CMR9,"({'start': 44, 'end': 56, 'kind': 'italic'},)",False,False,False,False,331.0
 "tions on database systems (TODS), 1976.",6,19,93,9.0,331.0,668.9,497.5,677.8,14.2,10.5,353.6,CMTI9,"({'start': 0, 'end': 32, 'kind': 'italic'},)",False,False,False,False,353.8
 [3] H. Faeskorn-Woyke and B. Bertelsmeier. EDB - Das,6,20,94,9.0,316.8,679.3,555.7,688.3,-14.2,10.5,370.0,CMR9,(),False,False,False,False,331.0
 "eLearning Datenbank Portal der TH Köln., 2021.",6,20,95,9.0,331.0,690.3,529.6,698.7,14.2,11.0,370.0,CMR9,(),False,False,False,False,373.6
 [4] K. Schneider and F. Keller. Das Daten Café an der Hoch-,6,21,96,9.0,316.8,700.2,555.8,709.2,-14.2,10.0,370.0,CMR9,(),False,False,False,False,331.0
-"schule Harz, 2021. http://datencafe.hs-harz.de/.",6,21,97,9.0,331.0,711.2,542.6,719.4,14.2,11.0,370.0,CMTT9,(),False,False,False,False,358.1
+"schule Harz, 2021. http://datencafe.hs-harz.de/.",6,21,97,9.0,331.0,711.2,542.6,719.4,14.2,11.0,370.0,CMTT9,"({'start': 19, 'end': 47, 'kind': 'link', 'target': 'http://datencafe.hs-harz.de/'},)",False,False,False,False,358.1
