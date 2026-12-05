@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## 0.2.0 - 2026-12-05
+
 ### Added
 
 - Pictures, such as photos, plots, and diagrams, are written as image files
