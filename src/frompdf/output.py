@@ -1,12 +1,11 @@
 import csv
-import re
 import unicodedata
 from dataclasses import asdict
 from pathlib import Path
 from typing import TextIO
 
 from frompdf.emphasis import caption_emphasis, render_inline, resolve_emphasis
-from frompdf.escaping import escape_markdown, is_thematic_break, shift_index
+from frompdf.escaping import escape_markdown, is_thematic_break, link_destination, shift_index
 from frompdf.footnotes import is_symbol_label, label_rank
 from frompdf.models import (
     HARD_LINE_BREAK,
@@ -306,19 +305,12 @@ def continues_list(previous_block: Block, block_obj: Block) -> bool:
     return previous_number is None or block_obj.number == previous_number + 1
 
 
-# Link destinations of these characters only need no angle brackets.
-PLAIN_DESTINATION_PATTERN = re.compile(r'[^\s<>()\\]+')
-
-
 def render_image(target: str) -> str:
     """Render a Markdown image without alternative text, referencing a path.
 
     Paths with whitespace or brackets are enclosed in angle brackets.
     """
-    if PLAIN_DESTINATION_PATTERN.fullmatch(target):
-        return f'![]({target})'
-    escaped = re.sub(r'([<>\\])', r'\\\1', target)
-    return f'![](<{escaped}>)'
+    return f'![]({link_destination(target)})'
 
 
 def block_separator(previous_block: Block, block_obj: Block) -> str:

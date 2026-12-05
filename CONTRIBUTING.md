@@ -217,8 +217,12 @@ The implementation is split into focused modules under `src/frompdf`:
   along with other line-level traits such as sentence ends and vertical
   setting.
 - `lines.py` flattens `pdftext` output and extracts line geometry,
-  typography, inline script ranges, bold and italic ranges, and fraction
-  denominators and limits stacked below a line.
+  typography, inline script ranges, bold, italic, and link ranges, and
+  fraction denominators and limits stacked below a line.
+- `links.py` reads the areas of link annotations leading to absolute URIs
+  with pypdfium2, and resolves link ranges for serialization: it merges the
+  pieces of a link, trims punctuation at its edges, and drops links whose
+  text shows their target.
 - `lists.py` recognizes bulleted and numbered list items and their
   continuation lines, indented past the marker or, for items set as
   paragraphs, at the margin, using marker alignment, consecutive numbering,
@@ -272,9 +276,12 @@ Important concepts:
   also records where the text after its first word starts, which is where a
   list item's text follows its marker, and the horizontal extent of each
   word, which tells the table cells its pieces belong to.
-- `InlineRange` records superscript, subscript, bold, or italic offsets in
-  decoded plain text. Ranges of different kinds may overlap. Lines, blocks,
-  and text fragments retain these ranges until serialization.
+- `InlineRange` records superscript, subscript, bold, italic, or link
+  offsets in decoded plain text. Ranges of different kinds may overlap.
+  Lines, blocks, and text fragments retain these ranges until serialization.
+  Links are `LinkRange` records, which add the URI they lead to; code
+  shifting or clipping ranges copies them with `dataclasses.replace`, so
+  links keep their targets.
 - `PageNumber` in `models.py` stores the raw page number and optional visible
   page number.
 - `Block` in `models.py` is the base Markdown block type.
@@ -383,7 +390,11 @@ The current pipeline is roughly:
    reported, if they are at least twice as wide. Letters in math italic fonts
    are italic, with combining marks following them; other math fonts are
    ignored. A style covering most of the document's letters and digits is
-   its body style and is dropped.
+   its body style and is dropped. Characters centered within the area of a
+   link annotation leading to an absolute URI, other than a script or a local
+   file, carry a link range; links within the document are ignored. Pieces of
+   a link with the same target join across whitespace and across characters
+   within a word that lie outside the link's areas.
 4. Optionally dump the unfiltered line records to `-lines.csv`.
 5. Detect and remove headers and footers, collecting visible page labels.
    First, vertical lines set entirely beside the horizontal text of their
@@ -554,7 +565,9 @@ The current pipeline is roughly:
     top-down, with the next line's first token if it has the structure of a
     URL within it, or a value after a `=`, unless a change of script level,
     as before a note marker, lies between them. A token starting another URL
-    only continues a URL ending in `/`.
+    only continues a URL ending in `/`. URLs without a scheme or `www.`, a
+    domain with a top-level domain of letters followed by a path, are only
+    joined where they end in `/`, `_`, `=`, or `&`.
 14. Reclassify heading-like paragraphs using size and confirmed title
     candidates, which take precedence over block quotes. Blocks without
     letters or digits never become headings. In the front matter following the
@@ -585,6 +598,17 @@ The current pipeline is roughly:
     openers that CommonMark could read as closing the enclosing emphasis are
     adjusted, so the delimiters render as intended. Ranges left with nothing but
     punctuation are dropped.
+    Links become `[text](uri)`, with destinations containing whitespace or
+    brackets in angle brackets. Pieces of a link with the same target are
+    merged across whitespace or within a word, and lose whitespace, trailing
+    punctuation, and brackets or quotation marks that have no counterpart
+    within the link or enclose all of it. Links whose text shows their target,
+    compared without scheme, `www.`, DOI resolver, percent-encoding, and a
+    trailing slash, stay plain text, as do links without letters or digits.
+    Page markers split links. Emphasis lying within a link or strictly
+    enclosing it is kept; other emphasis is split at the link's edges, so
+    the two nest. Brackets within link text and an exclamation mark directly
+    before a link are escaped.
     Restarted lists sharing a Notes section are separated by an empty HTML
     comment so Markdown renderers preserve their starting numbers.
     List items are written compactly, with page markers after the list

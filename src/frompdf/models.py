@@ -7,14 +7,15 @@ from typing import Literal
 HARD_LINE_BREAK = ' '
 
 
-InlineKind = Literal['sup', 'sub', 'bold', 'italic']
+InlineKind = Literal['sup', 'sub', 'bold', 'italic', 'link']
 
 
 @dataclass(frozen=True)
 class InlineRange:
-    """A superscript, subscript, bold, or italic range in decoded plain text.
+    """A superscript, subscript, bold, italic, or link range in decoded plain text.
 
     Ranges of different kinds may overlap, such as an italic superscript.
+    Links are LinkRange records.
     """
 
     start: int
@@ -25,6 +26,22 @@ class InlineRange:
     def is_script(self) -> bool:
         """Return whether the range is a superscript or subscript."""
         return self.kind in ('sup', 'sub')
+
+    @property
+    def is_emphasis(self) -> bool:
+        """Return whether the range is bold or italic."""
+        return self.kind in ('bold', 'italic')
+
+
+@dataclass(frozen=True)
+class LinkRange(InlineRange):
+    """A range of text linking to an absolute URI, of kind `link`.
+
+    Code shifting or clipping ranges copies them with dataclasses.replace, so
+    links keep their targets.
+    """
+
+    target: str
 
 
 @dataclass(frozen=True)

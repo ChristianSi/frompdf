@@ -9,9 +9,12 @@ serialization inserts are always valid.
 import string
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
+from itertools import pairwise
 from unicodedata import category
 
-from frompdf.models import HARD_LINE_BREAK, InlineKind, InlineRange
+from frompdf.escaping import link_destination
+from frompdf.links import resolve_links
+from frompdf.models import HARD_LINE_BREAK, InlineKind, InlineRange, LinkRange
 from frompdf.scripts import (
     AnnotatedText,
     merged_script_runs,
@@ -178,6 +181,29 @@ def cut_emphasis(runs: list[InlineRange], cuts: Iterable[tuple[int, int]]) -> li
     return runs
 
 
+def cut_at_links(runs: list[InlineRange], links: Iterable[LinkRange]) -> list[InlineRange]:
+    """Split ranges at the edges of links they neither lie within nor strictly enclose.
+
+    Emphasis and links must nest. Emphasis starting or ending with a link
+    while reaching beyond it, as in `**see here**` linking `here`, would need
+    its delimiter between the link's brackets and the text, so it is split
+    there instead: `**see** [**here**](…)`.
+    """
+    for link in links:
+        pieces: list[InlineRange] = []
+        for run in runs:
+            within = link.start <= run.start and run.end <= link.end
+            encloses = run.start < link.start and link.end < run.end
+            if within or encloses or run.end <= link.start or link.end <= run.start:
+                pieces.append(run)
+                continue
+            inner_edges = {edge for edge in (link.start, link.end) if run.start < edge < run.end}
+            edges = sorted({run.start, run.end} | inner_edges)
+            pieces.extend(InlineRange(start, end, run.kind) for start, end in pairwise(edges))
+        runs = pieces
+    return runs
+
+
 def without_partial_overlaps(rendered: RenderedText, runs: list[InlineRange]) -> list[InlineRange]:
     """Remove the overlap of partly overlapping ranges from the shorter one.
 
@@ -318,23 +344,30 @@ def resolve_emphasis(
     display: bool = False,
     strong: bool = False,
 ) -> AnnotatedText:
-    """Return text whose bold and italic ranges render as valid, nested Markdown emphasis.
+    """Return text whose emphasis and link ranges render as valid, nested Markdown.
 
     Emphasis is split at markers, the positions of inserted text such as page markers, which
     starts with `[` and ends with `]`. Display blocks, such as headings,
     already stand out: they lose bold ranges, and italic ones if they cover all
     of their text. With strong, the whole text is rendered in strong emphasis.
     Ranges of nothing but punctuation, usually slips such as an italic period
-    after a title, are dropped.
+    after a title, are dropped. Links are resolved by resolve_links; emphasis
+    is split where it would not nest with them.
     """
     markers = frozenset(markers)
-    rendered = RenderedText(value, markers)
-    runs = [run for run in value.ranges if not run.is_script]
+    links = resolve_links(value, markers)
+    # Link brackets, like markers, are punctuation next to the delimiters
+    # within and around links.
+    rendered = RenderedText(
+        value, markers | {edge for link in links for edge in (link.start, link.end)}
+    )
+    runs = [run for run in value.ranges if run.is_emphasis]
     if display:
         runs = [run for run in runs if run.kind == 'italic']
         if covers_all_text(rendered, runs):
             runs = []
     runs = cut_emphasis(merged_emphasis(value.text, runs), ((marker, marker) for marker in markers))
+    runs = cut_at_links(runs, links)
     trimmed = (rendered.trimmed(run.start, run.end, run.kind) for run in runs)
     runs = without_partial_overlaps(rendered, [run for run in trimmed if run is not None])
     flanking = (rendered.flanking(run) for run in runs)
@@ -345,16 +378,30 @@ def resolve_emphasis(
     )
     emphasis.sort(key=lambda run: run.start)
     return AnnotatedText(
-        value.text, tuple(run for run in value.ranges if run.is_script) + tuple(emphasis)
+        value.text,
+        tuple(run for run in value.ranges if run.is_script) + tuple(emphasis) + tuple(links),
     )
 
 
-def render_inline(value: AnnotatedText, inserts: Mapping[int, str] | None = None) -> str:
-    """Render scripts as inline HTML and emphasis with delimiters, adding inserted text.
+def opening_markup(run: InlineRange) -> str:
+    """Return the markup opening an emphasis or link range."""
+    return '[' if isinstance(run, LinkRange) else DELIMITERS[run.kind]
 
-    Emphasis ranges must be nested and must not partly cover scripts, as
-    resolve_emphasis returns them. Inserted text, such as a page marker,
-    follows the closing and precedes the opening delimiters at its position.
+
+def closing_markup(run: InlineRange) -> str:
+    """Return the markup closing an emphasis or link range."""
+    if isinstance(run, LinkRange):
+        return f']({link_destination(run.target)})'
+    return DELIMITERS[run.kind]
+
+
+def render_inline(value: AnnotatedText, inserts: Mapping[int, str] | None = None) -> str:
+    """Render scripts as inline HTML, emphasis with delimiters, and links, adding inserted text.
+
+    Emphasis and link ranges must be nested and must not partly cover
+    scripts, as resolve_emphasis returns them. Inserted text, such as a page
+    marker, follows the closing and precedes the opening markup at its
+    position.
     """
     inserts = inserts or {}
     text = value.text
@@ -373,12 +420,18 @@ def render_inline(value: AnnotatedText, inserts: Mapping[int, str] | None = None
     parts: list[str] = []
     for index, position in enumerate(positions):
         # Close inner ranges first and open outer ones first. Of ranges with
-        # the same extent, italic is the inner one.
-        for run in sorted(closings[position], key=lambda run: (-run.start, run.kind == 'bold')):
-            parts.append(DELIMITERS[run.kind])
+        # the same extent, links are the outer ones and italic the inner one.
+        for run in sorted(
+            closings[position],
+            key=lambda run: (-run.start, run.kind == 'link', run.kind == 'bold'),
+        ):
+            parts.append(closing_markup(run))
         parts.append(inserts.get(position, ''))
-        for run in sorted(openings[position], key=lambda run: (-run.end, run.kind != 'bold')):
-            parts.append(DELIMITERS[run.kind])
+        for run in sorted(
+            openings[position],
+            key=lambda run: (-run.end, run.kind != 'link', run.kind != 'bold'),
+        ):
+            parts.append(opening_markup(run))
         if index + 1 < len(positions):
             segment = text[position : positions[index + 1]]
             script = script_at.get(position)

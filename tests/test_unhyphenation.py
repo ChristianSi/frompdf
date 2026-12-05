@@ -450,6 +450,38 @@ class BrokenUrlTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(resolve(lines), expected)
 
+    def test_joins_urls_without_a_scheme_broken_after_a_path_separator(self) -> None:
+        for name, lines, expected in (
+            (
+                'after a slash',
+                ['Retrieved from: flickr.com/photos/', 'creativecommons/4795/in/album-7215/ Next'],
+                'Retrieved from: flickr.com/photos/creativecommons/4795/in/album-7215/\nNext',
+            ),
+            (
+                'after an underscore',
+                ['canva.com/design/view?utm_content=DAD&utm_', 'campaign=share&utm_medium=link.'],
+                'canva.com/design/view?utm_content=DAD&utm_campaign=share&utm_medium=link.',
+            ),
+            (
+                'subdomain after an ampersand',
+                ['(stateof.creativecommons.org/view?a=1&', 'b=2).'],
+                '(stateof.creativecommons.org/view?a=1&b=2).',
+            ),
+        ):
+            with self.subTest(name):
+                self.assertEqual(resolve(lines), expected)
+
+    def test_conservative_negatives_for_urls_without_a_scheme(self) -> None:
+        for name, lines in (
+            ('path without a domain', ['see src/frompdf/', 'lines.py for details']),
+            ('numeric top-level domain', ['the ratios 1.5/', '2.5/3.5 hold']),
+            ('ending within a path segment', ['see example.org/photos', 'creativecommons/x']),
+            ('domain without a path', ['see example.org', 'docs/index.html']),
+            ('word after a slash', ['see example.org/', 'for details']),
+        ):
+            with self.subTest(name):
+                self.assertEqual(resolve(lines), '\n'.join(lines))
+
     def test_conservative_negatives(self) -> None:
         for name, lines in (
             ('sentence after a URL', ['https://doi.org/10.5281/zenodo.14207232', 'This dataset']),

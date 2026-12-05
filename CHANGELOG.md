@@ -23,6 +23,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   marked by symbols follow the paragraph they belong to.
 - Bold and italic text is rendered as Markdown emphasis, superscripts and
   subscripts as `<sup>` and `<sub>`.
+- Hyperlinks to web addresses are rendered as Markdown links. Links within
+  the document, and URLs already shown in the text, are left as plain text.
 - Captions of figures and tables are recognized and set in italics.
 - Deliberate line breaks, as in addresses, epigraphs, verse, and multi-line
   equations, are kept as hard line breaks.
@@ -41,7 +43,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   next column or on the next page are joined, and multi-column pages are
   read column by column.
 - Words hyphenated at line ends are rejoined, keeping hyphens that belong to
-  the word. URLs and DOIs broken across lines are joined, too.
+  the word. URLs and DOIs broken across lines are joined, too, including
+  URLs without `https://`.
 - Headings are recognized more reliably, including titles set in capitals
   or over several lines. Subtitles and author names below a document title
   become bold paragraphs, so section headings keep the levels right below

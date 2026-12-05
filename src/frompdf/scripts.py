@@ -2,10 +2,15 @@
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from html import escape
 
 from frompdf.models import InlineRange
+
+
+def shifted(run: InlineRange, offset: int) -> InlineRange:
+    """Return a range moved by offset, keeping its kind and any link target."""
+    return replace(run, start=run.start + offset, end=run.end + offset)
 
 
 @dataclass(frozen=True)
@@ -19,7 +24,7 @@ class AnnotatedText:
         return AnnotatedText(
             self.text[start:end],
             tuple(
-                InlineRange(max(run.start, start) - start, min(run.end, end) - start, run.kind)
+                replace(run, start=max(run.start, start) - start, end=min(run.end, end) - start)
                 for run in self.ranges
                 if run.start < end and run.end > start
             ),
@@ -29,8 +34,7 @@ class AnnotatedText:
         offset = len(self.text)
         return AnnotatedText(
             self.text + other.text,
-            self.ranges
-            + tuple(InlineRange(r.start + offset, r.end + offset, r.kind) for r in other.ranges),
+            self.ranges + tuple(shifted(run, offset) for run in other.ranges),
         )
 
 
@@ -44,7 +48,7 @@ def join_annotated_texts(parts: Iterable[AnnotatedText], separator: str = '') ->
             texts.append(separator)
             offset += len(separator)
         texts.append(part.text)
-        runs.extend(InlineRange(r.start + offset, r.end + offset, r.kind) for r in part.ranges)
+        runs.extend(shifted(run, offset) for run in part.ranges)
         offset += len(part.text)
     return AnnotatedText(''.join(texts), tuple(runs))
 

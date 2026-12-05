@@ -7,8 +7,9 @@ are only escaped where CommonMark would treat them as markup.
 import re
 import string
 from bisect import bisect_left
+from dataclasses import replace
 
-from frompdf.models import HARD_LINE_BREAK, InlineRange
+from frompdf.models import HARD_LINE_BREAK, LinkRange
 from frompdf.scripts import AnnotatedText
 
 ASCII_PUNCTUATION = frozenset(string.punctuation)
@@ -33,6 +34,20 @@ THEMATIC_BREAK_PATTERN = re.compile(r'(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]
 # Markdown allows up to three spaces of indentation before block syntax.
 MAX_BLOCK_INDENT = 3
 
+# Link destinations of these characters only need no angle brackets.
+PLAIN_DESTINATION_PATTERN = re.compile(r'[^\s<>()\\]+')
+
+
+def link_destination(target: str) -> str:
+    """Return the destination of a Markdown link or image to a path or URI.
+
+    Targets with whitespace or brackets are enclosed in angle brackets.
+    """
+    if PLAIN_DESTINATION_PATTERN.fullmatch(target):
+        return target
+    escaped = re.sub(r'([<>\\])', r'\\\1', target)
+    return f'<{escaped}>'
+
 
 def is_thematic_break(text: str) -> bool:
     """Return whether unescaped text is a Markdown thematic break."""
@@ -44,13 +59,16 @@ def inline_escape_positions(
     protected: set[int],
     boundaries: frozenset[int] = frozenset(),
     markers: frozenset[int] = frozenset(),
+    link_text: frozenset[int] = frozenset(),
+    link_starts: frozenset[int] = frozenset(),
 ) -> set[int]:
     """Return positions of characters that could start inline markup.
 
     boundaries are the positions where serialization inserts markup, such as
     emphasis delimiters or script tags, which neighboring characters see
     instead of the adjacent text. markers are the positions where page markers
-    directly precede the text.
+    directly precede the text. link_text are the positions of the text of
+    links, and link_starts the positions where links start.
     """
     positions: set[int] = set()
     for index, char in enumerate(text):
@@ -92,8 +110,18 @@ def inline_escape_positions(
             if index in markers:
                 positions.add(index)
         elif char == '[':
-            # Text must not read like the start of a page marker.
-            if index and text[index - 1] == '[' and text.startswith('PAGE:', index + 1):
+            # Text must not read like the start of a page marker, and brackets
+            # within the text of a link could end it.
+            if index in link_text or (
+                index and text[index - 1] == '[' and text.startswith('PAGE:', index + 1)
+            ):
+                positions.add(index)
+        elif char == ']':
+            if index in link_text:
+                positions.add(index)
+        elif char == '!':
+            # A link after an exclamation mark would become an image.
+            if index + 1 in link_starts:
                 positions.add(index)
     return positions
 
@@ -176,7 +204,15 @@ def escape_markdown(
     boundaries = frozenset(position for run in value.ranges for position in (run.start, run.end))
     # Emphasis opened after a page marker separates it from the text.
     openings = {run.start for run in value.ranges if not run.is_script}
-    positions = inline_escape_positions(text, protected, boundaries, markers - openings)
+    links = [run for run in value.ranges if isinstance(run, LinkRange)]
+    positions = inline_escape_positions(
+        text,
+        protected,
+        boundaries,
+        markers - openings,
+        frozenset(index for run in links for index in range(run.start, run.end)),
+        frozenset(run.start for run in links),
+    )
     if heading:
         closing = HEADING_CLOSING_PATTERN.search(text)
         if closing and closing.start(1) not in protected:
@@ -195,7 +231,7 @@ def escape_markdown(
         previous = position
     pieces.append(text[previous:])
     ranges = tuple(
-        InlineRange(shift_index(insertions, run.start), shift_index(insertions, run.end), run.kind)
+        replace(run, start=shift_index(insertions, run.start), end=shift_index(insertions, run.end))
         for run in value.ranges
     )
     return AnnotatedText(''.join(pieces), ranges), insertions

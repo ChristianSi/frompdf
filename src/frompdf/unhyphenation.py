@@ -26,6 +26,12 @@ ELISION_APOSTROPHES = {"'", '’'}
 # `doi:` before `10.1137/…`. The next line's first token continues it if it
 # has the structure of a URL within it, or gives the value after a `=`.
 URL_START_PATTERN = re.compile(r'https?://|www\.|doi:', re.IGNORECASE)
+# A URL without a scheme, as cc-style-guide's `flickr.com/photos/` before
+# `creativecommons/…`, starts with a domain ending in a top-level domain of
+# letters and continues with a path. It is only known to continue on the
+# next line where it breaks after a separator within its path: `/`, `_`,
+# `=`, or `&`, as in `…&utm_` before `campaign=…`.
+BARE_URL_PATTERN = re.compile(r'[(<\[]?(?:[^\W_](?:[\w-]*[^\W_])?\.)+[^\W\d_]{2,}/\S*[/_=&]')
 URL_STRUCTURE_CHARS = frozenset('/.=&?#%_:@')
 URL_TRAILING_PUNCTUATION = '.,;:!?)]}'
 # Abbreviations such as `e.g.` start ordinary text after a URL ending a sentence.
@@ -380,7 +386,10 @@ def url_continuation_token(left_line: str, right_line: str) -> tuple[str, str] |
     if not left_line or left_line[-1].isspace():
         return None
     left_token = left_line.rsplit(maxsplit=1)[-1]
-    if URL_START_PATTERN.search(left_token) is None:
+    if (
+        URL_START_PATTERN.search(left_token) is None
+        and BARE_URL_PATTERN.fullmatch(left_token) is None
+    ):
         return None
     token_parts = split_first_token(right_line)
     if token_parts is None:

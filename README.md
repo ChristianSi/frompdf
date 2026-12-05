@@ -65,13 +65,17 @@ frompdf detects and renders:
 - captions of figures and tables, kept with them and set in italics
 - footnotes, collected into Notes sections
 - bold and italic text, rendered as `**bold**` and `*italic*` emphasis
+- hyperlinks to web addresses and other absolute URIs, rendered as
+  `[text](uri)`; links within the document are left out, and a URL or DOI
+  set out in the text, which already shows its target, stays plain text
 - inline superscripts and subscripts, preserved as `<sup>` and `<sub>` tags
 - math set in TeX fonts and in the fonts of major journal publishers, decoded
   to Unicode, with inline fractions written on one line
 - deliberate line breaks, such as in addresses, epigraphs, verse, and tables
   of contents, preserved as hard line breaks (a trailing backslash)
 - words hyphenated at line ends, rejoined based on the document's own
-  spelling, and URLs and DOIs broken across lines
+  spelling, and URLs and DOIs broken across lines, including URLs without a
+  scheme, such as `example.org/path/`, broken after a path separator
 - running headers and footers, which are removed, and the visible page
   numbers found in them
 - optional page-boundary markers embedded in the Markdown output

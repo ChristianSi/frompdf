@@ -1,7 +1,7 @@
 import math
 import re
 from collections import Counter, defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from difflib import SequenceMatcher
 from itertools import pairwise
@@ -27,6 +27,7 @@ from frompdf.line_features import (
     same_physical_line,
     same_running_text_line,
 )
+from frompdf.links import LinkArea, link_at, runs_of_targets
 from frompdf.models import InlineRange, Line, Word
 from frompdf.scripts import AnnotatedText
 
@@ -358,7 +359,7 @@ def drop_dominant_emphasis(line_list: Sequence[Line]) -> None:
     shares: Counter[str] = Counter()
     for line_obj in line_list:
         for run in line_obj.ranges:
-            if not run.is_script:
+            if run.is_emphasis:
                 shares[run.kind] += sum(
                     char.isalnum() for char in line_obj.text[run.start : run.end]
                 )
@@ -928,6 +929,30 @@ def line_words(line_dict: PdfTextLine, lead: int) -> tuple[Word, ...]:
     return tuple(words)
 
 
+def line_link_ranges(line_dict: PdfTextLine, areas: Sequence[LinkArea]) -> tuple[InlineRange, ...]:
+    """Return the link ranges of a line's raw text, from characters centered within link areas."""
+    if not areas:
+        return ()
+    targets: dict[int, str] = {}
+    text_parts: list[str] = []
+    offset = 0
+    for span in line_dict.get('spans', []):
+        ranges = span_char_text_ranges(span)
+        for char in span.get('chars', []):
+            box = positioned_char_box(char)
+            if box is None or id(char) not in ranges or not char.get('char', '').strip():
+                continue
+            target = link_at(areas, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+            if target is not None:
+                start, end = ranges[id(char)]
+                for position in range(offset + start, offset + end):
+                    targets[position] = target
+        text_value = span.get('text', '')
+        text_parts.append(text_value)
+        offset += len(text_value)
+    return tuple(runs_of_targets(''.join(text_parts), targets))
+
+
 def visible_chars(line_dict: PdfTextLine) -> list[PdfTextChar]:
     """Return the characters of a line other than whitespace."""
     return [
@@ -953,11 +978,17 @@ def has_edge_space(raw_text: str, at_end: bool) -> bool:
     return edge.isspace()
 
 
-def iter_lines(page_list: Sequence[Page], heavy_fonts: frozenset[str] = frozenset()) -> list[Line]:
+def iter_lines(
+    page_list: Sequence[Page],
+    heavy_fonts: frozenset[str] = frozenset(),
+    links: Mapping[int, Sequence[LinkArea]] | None = None,
+) -> list[Line]:
     """Flatten pdftext dictionary output into a list of Line records.
 
     heavy_fonts are the names of fonts recognized as bold by their glyphs.
+    links are the areas linking to URIs on each page, by page number.
     """
+    links = links or {}
     line_list: list[Line] = []
 
     for page_index, page_dict in enumerate(page_list, start=1):
@@ -1030,7 +1061,9 @@ def iter_lines(page_list: Sequence[Page], heavy_fonts: frozenset[str] = frozense
                 and (other_index != index if real_sizes else abs(other_index - index) == 1)
             ]
             scripts = line_script_ranges(line_dict, block_lines, same_line)
-            emphasis = line_emphasis_ranges(line_dict, heavy_fonts)
+            emphasis = line_emphasis_ranges(line_dict, heavy_fonts) + line_link_ranges(
+                line_dict, links.get(page_index, ())
+            )
             annotated = AnnotatedText(raw_text, scripts + emphasis).slice(
                 len(raw_text) - len(raw_text.lstrip()), len(raw_text.rstrip())
             )
