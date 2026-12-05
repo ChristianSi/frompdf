@@ -154,6 +154,73 @@ When changing a heuristic:
 Avoid adding broad rules based on one PDF unless the rule is guarded by
 signals that make sense in other documents too.
 
+## Making a release
+
+Only the maintainer makes releases. Contributors don't need to change the
+version, tag commits, or upload anything.
+
+The steps below need the `dev` extra (`pip install -e '.[dev]'`), PyPI
+credentials in `~/.pypirc`, and a logged-in GitHub CLI (`gh auth login`).
+Set the new version once for the commands that follow:
+
+```bash
+version=X.Y.Z
+```
+
+1. Make sure the working tree is clean, `main` matches `origin/main`, and the
+   checks listed under [Coding style](#coding-style) pass, as well as
+   `make diff` in `tests/pdf-corpus`.
+
+2. Set the new version in `pyproject.toml`.
+
+3. In `CHANGELOG.md`, rename the `Unreleased` section to the new version and
+   release date, as in `## X.Y.Z - YYYY-MM-DD`, then add an empty
+   `## [Unreleased]` section above it.
+
+4. Build the distributions into a fresh directory and check them:
+
+   ```bash
+   rm -rf /tmp/frompdf-dist
+   python -m build --outdir /tmp/frompdf-dist .
+   twine check --strict /tmp/frompdf-dist/*
+   ```
+
+   The fresh directory keeps files from earlier builds, such as those in
+   `dist/`, from being uploaded. Optionally, install the wheel into a new
+   virtual environment and convert a PDF with it.
+
+5. Commit, tag, and push:
+
+   ```bash
+   git add CHANGELOG.md pyproject.toml
+   git commit -m "Release v$version"
+   git tag -a "v$version" -m "frompdf $version"
+   git push origin main "v$version"
+   ```
+
+6. Wait until CI passes for the pushed commit, for example with
+   `gh run watch`.
+
+7. Upload to PyPI. A version can't be replaced once it has been uploaded, so
+   fix any problems before this step. To try the upload first, add
+   `-r testpypi` to upload to TestPyPI instead.
+
+   ```bash
+   twine upload /tmp/frompdf-dist/*
+   ```
+
+8. Create the GitHub release, using the new changelog section as notes:
+
+   ```bash
+   awk -v v="$version" 'index($0, "## " v " ") == 1 {f=1; next} /^## /{f=0} f' \
+       CHANGELOG.md | sed '/./,$!d' \
+     | gh release create "v$version" --title "v$version" --notes-file -
+   ```
+
+9. Check the release by installing it into a new virtual environment with
+   `pip install "frompdf==$version"` and running `frompdf --help`. Also check
+   that the README renders correctly on the PyPI project page.
+
 ## Implementation notes
 
 Keep this section in sync when a change adds or removes modules, changes the
