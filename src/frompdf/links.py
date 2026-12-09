@@ -20,10 +20,10 @@ from urllib.parse import unquote
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
-from pdftext.schema import Page
 
 from frompdf.models import LinkRange
 from frompdf.scripts import AnnotatedText, merged_script_runs
+from frompdf.text_extraction import Page
 
 # A box (left, top, right, bottom) in `pdftext` coordinates.
 LinkBox = tuple[float, float, float, float]

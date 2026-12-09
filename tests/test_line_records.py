@@ -1,11 +1,6 @@
 import unittest
 from typing import cast
 
-from pdftext.schema import Char as PdfTextChar
-from pdftext.schema import Line as PdfTextLine
-from pdftext.schema import Page
-from pdftext.schema import Span as PdfTextSpan
-
 from frompdf.lines import (
     effective_span_font_size,
     glyph_font_size,
@@ -14,6 +9,10 @@ from frompdf.lines import (
     second_word_x1,
 )
 from frompdf.models import Word
+from frompdf.text_extraction import Char as PdfTextChar
+from frompdf.text_extraction import Line as PdfTextLine
+from frompdf.text_extraction import Page
+from frompdf.text_extraction import Span as PdfTextSpan
 
 
 def page_with_lines(texts: list[str]) -> Page:

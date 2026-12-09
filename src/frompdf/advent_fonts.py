@@ -25,12 +25,6 @@ from pathlib import Path
 from typing import cast
 from unicodedata import normalize
 
-from pdftext.schema import Bbox, Page
-from pdftext.schema import Block as PdfTextBlock
-from pdftext.schema import Char as PdfTextChar
-from pdftext.schema import Line as PdfTextLine
-from pdftext.schema import Span as PdfTextSpan
-
 from frompdf.font_encodings import base_font_name, read_font_differences
 from frompdf.glyph_repairs import (
     MATH_EXTENSION_ACCENTS,
@@ -38,6 +32,11 @@ from frompdf.glyph_repairs import (
     overlaps_horizontally,
 )
 from frompdf.lines import Box, union_box
+from frompdf.text_extraction import Bbox, Page
+from frompdf.text_extraction import Block as PdfTextBlock
+from frompdf.text_extraction import Char as PdfTextChar
+from frompdf.text_extraction import Line as PdfTextLine
+from frompdf.text_extraction import Span as PdfTextSpan
 
 # Base names of the clones by TeX layout. Not all of them have been seen in
 # PDFs; the others follow zotero-pdf-miner's list.

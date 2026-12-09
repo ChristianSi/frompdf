@@ -13,8 +13,9 @@ from pathlib import Path
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
-from pdftext.schema import Char as PdfTextChar
-from pdftext.schema import Page
+
+from frompdf.text_extraction import Char as PdfTextChar
+from frompdf.text_extraction import Page
 
 # Sizes up to this are placeholders, not real sizes.
 PLACEHOLDER_SIZE = 1.0

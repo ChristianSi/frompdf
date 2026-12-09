@@ -84,7 +84,7 @@ frompdf detects and renders:
 ## Requirements
 
 - Python 3.11 or newer
-- `pdftext`, `pypdfium2`, and `Pillow`, installed through this package's
+- `pypdfium2`, `Pillow`, and `numpy`, installed through this package's
   dependencies
 
 ## Installation

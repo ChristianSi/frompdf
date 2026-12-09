@@ -2,8 +2,6 @@ import io
 import unittest
 from typing import cast
 
-from pdftext.schema import Line as PdfTextLine
-
 from frompdf.escaping import link_destination
 from frompdf.lines import line_link_ranges
 from frompdf.links import (
@@ -25,6 +23,7 @@ from frompdf.models import (
 )
 from frompdf.output import markdown_to_text
 from frompdf.scripts import AnnotatedText
+from frompdf.text_extraction import Line as PdfTextLine
 
 URI = 'https://example.org/page'
 

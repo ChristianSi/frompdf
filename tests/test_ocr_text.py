@@ -9,10 +9,6 @@ from typing import cast
 import numpy as np
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
-from pdftext.extraction import dictionary_output
-from pdftext.schema import Char as PdfTextChar
-from pdftext.schema import Line as PdfTextLine
-from pdftext.schema import Span as PdfTextSpan
 from PIL import Image, ImageDraw, ImageFont
 
 from frompdf.ocr_text import (
@@ -51,6 +47,10 @@ from frompdf.ocr_text import (
     typical_placements,
     visible_line_chars,
 )
+from frompdf.text_extraction import Char as PdfTextChar
+from frompdf.text_extraction import Line as PdfTextLine
+from frompdf.text_extraction import Span as PdfTextSpan
+from frompdf.text_extraction import extract_pages
 
 # Synthetic scans have 4 pixels per point.
 SCALE = 4.0
@@ -599,7 +599,7 @@ def split_text_layer(
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / 'layer.pdf'
         write_text_layer(path, lines, invisible)
-        page = dictionary_output(str(path), keep_chars=True)[0]
+        page = extract_pages(path)[0]
         pdf = pdfium.PdfDocument(path)
         try:
             text_page = pdf[0].get_textpage()
@@ -628,9 +628,6 @@ class JoinedLineTests(unittest.TestCase):
         first, second = lines
         self.assertLess(first['bbox'][1], second['bbox'][1])
         self.assertLess(second['bbox'][0], first['bbox'][2] - 12.0)
-        self.assertEqual(
-            second['spans'][0]['char_start_idx'], second['spans'][0]['chars'][0]['char_idx']
-        )
 
     def test_splits_joined_lines_of_visible_text(self) -> None:
         lines = split_text_layer(
@@ -769,7 +766,7 @@ class RepairTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'scan.pdf'
             write_scanned_pdf(path)
-            pages = dictionary_output(str(path), keep_chars=True)
+            pages = extract_pages(path)
             repair_ocr_text_layers(path, pages)
 
         lines = [line for block in pages[0]['blocks'] for line in block['lines']]
@@ -786,7 +783,7 @@ class RepairTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'scan.pdf'
             write_scanned_pdf(path, skew=0.6)
-            pages = dictionary_output(str(path), keep_chars=True)
+            pages = extract_pages(path)
             skewed = [
                 char.get('rotation')
                 for block in pages[0]['blocks']
@@ -815,7 +812,7 @@ class RepairTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'scan.pdf'
             write_scanned_pdf(path, 'the nude human figure ex-')
-            pages = dictionary_output(str(path), keep_chars=True)
+            pages = extract_pages(path)
             repair_ocr_text_layers(path, pages)
 
         first = pages[0]['blocks'][0]['lines'][0]
@@ -839,7 +836,7 @@ class RepairTests(unittest.TestCase):
             pdfium_c.FPDFPage_GenerateContent(page.raw)
             pdf.save(path)
             pdf.close()
-            pages = dictionary_output(str(path), keep_chars=True)
+            pages = extract_pages(path)
             before = repr(pages)
             repair_ocr_text_layers(path, pages)
 
@@ -849,7 +846,7 @@ class RepairTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'scan.pdf'
             write_scanned_pdf(path, covered=True)
-            pages = dictionary_output(str(path), keep_chars=True)
+            pages = extract_pages(path)
             layout = repair_ocr_text_layers(path, pages)
 
         lines = [line for block in pages[0]['blocks'] for line in block['lines']]
@@ -861,7 +858,7 @@ class RepairTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'scan.pdf'
             write_scanned_pdf(path, font_name=b'Helvetica-Bold')
-            pages = dictionary_output(str(path), keep_chars=True)
+            pages = extract_pages(path)
             repair_ocr_text_layers(path, pages)
 
         names = {
@@ -877,7 +874,7 @@ class RepairTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'scan.pdf'
             write_scanned_pdf(path, 'the n u de human figure ex')
-            pages = dictionary_output(str(path), keep_chars=True)
+            pages = extract_pages(path)
             repair_ocr_text_layers(path, pages)
 
         first = pages[0]['blocks'][0]['lines'][0]
@@ -889,7 +886,7 @@ class RepairTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'blank.pdf'
             write_blank_scan_pdf(path)
-            pages = dictionary_output(str(path), keep_chars=True)
+            pages = extract_pages(path)
             repair_ocr_text_layers(path, pages)
 
         self.assertEqual(pages[0]['blocks'], [])
@@ -898,7 +895,7 @@ class RepairTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'scan.pdf'
             write_scanned_pdf(path, extra_text='far below the print')
-            pages = dictionary_output(str(path), keep_chars=True)
+            pages = extract_pages(path)
             repair_ocr_text_layers(path, pages)
 
         texts = [

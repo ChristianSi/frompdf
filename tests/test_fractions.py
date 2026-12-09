@@ -2,13 +2,12 @@ import unittest
 from collections import Counter
 from typing import cast
 
-from pdftext.schema import Page
-
 from frompdf.continuations import build_page_fragments, join_fragments
 from frompdf.detached_scripts import merge_split_denominators
 from frompdf.lines import iter_lines
 from frompdf.models import PageNumber
 from frompdf.scripts import render_scripts
+from frompdf.text_extraction import Page
 
 
 def record(text: str, x: float, top: float, size: float = 10.0, width: float = 5.0) -> dict:

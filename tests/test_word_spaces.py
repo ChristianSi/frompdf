@@ -1,9 +1,8 @@
 import unittest
 from typing import cast
 
-from pdftext.schema import Line as PdfTextLine
-from pdftext.schema import Page
-
+from frompdf.text_extraction import Line as PdfTextLine
+from frompdf.text_extraction import Page
 from frompdf.word_spaces import insert_line_word_spaces, insert_missing_word_spaces
 
 GLYPH_WIDTH = 5.0

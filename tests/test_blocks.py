@@ -2,8 +2,6 @@ import unittest
 from dataclasses import replace
 from typing import cast
 
-from pdftext.schema import Line as PdfTextLine
-
 from frompdf.blocks import (
     continues_blockquote,
     initial_heading_level,
@@ -14,6 +12,7 @@ from frompdf.blocks import (
 from frompdf.lines import average_font_weight, dominant_font_name
 from frompdf.models import BlockQuote, Line, PageNumber, Paragraph
 from frompdf.page_context import ColumnContext
+from frompdf.text_extraction import Line as PdfTextLine
 
 # A body column whose lines run from 42.5 to 300.
 BODY_COLUMNS = {1: [ColumnContext(42.5, 300.0, 10)]}

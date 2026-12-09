@@ -145,7 +145,8 @@ usually easier to fix later than incorrectly converting ordinary body text.
 When changing a heuristic:
 
 - inspect the relevant `-lines.csv` output
-- check the raw `pdftext` data when the CSV is not enough
+- check the raw page data from `text_extraction.py` when the CSV is not
+  enough
 - test at least one positive example and one likely regression example
 - document new constants or thresholds close to the code that uses them
 - keep the behavior explainable from line geometry, font size, font weight,
@@ -230,16 +231,16 @@ The implementation is split into focused modules under `src/frompdf`:
 
 - `advent_fonts.py` decodes the glyphs of Advent 3B2 math fonts, which clone
   TeX's math fonts under wrong glyph names, by their positions in the TeX
-  layouts, and joins line records that `pdftext` split after them. It also
-  decodes the misnamed glyphs of Advent pi fonts that have been seen in
-  documents.
+  layouts, and joins line records that the text extraction split after
+  them. It also decodes the misnamed glyphs of Advent pi fonts that have
+  been seen in documents.
 - `blocks.py` turns segmented lines into blocks, classifies block quotes and
   headings, and coordinates within-block text repair.
 - `cli.py` implements the command-line interface.
 - `continuations.py` recognizes text continuing at the top of the next column
   or page and assembles page-aware text fragments for blocks and notes.
-- `detached_scripts.py` reattaches scripts that `pdftext` set apart from
-  their lines and merges the pieces of split denominators.
+- `detached_scripts.py` reattaches scripts that the text extraction set
+  apart from their lines and merges the pieces of split denominators.
 - `emphasis.py` adjusts bold and italic ranges so their Markdown delimiters
   are valid and nested, and renders scripts and emphasis together.
 - `equations.py` recognizes display equations running over several lines,
@@ -283,7 +284,7 @@ The implementation is split into focused modules under `src/frompdf`:
   tells whether pieces lie on the same physical line or line of running text,
   along with other line-level traits such as sentence ends and vertical
   setting.
-- `lines.py` flattens `pdftext` output and extracts line geometry,
+- `lines.py` flattens the extracted page data and extracts line geometry,
   typography, inline script ranges, bold, italic, and link ranges, and
   fraction denominators and limits stacked below a line.
 - `links.py` reads the areas of link annotations leading to absolute URIs
@@ -310,23 +311,24 @@ The implementation is split into focused modules under `src/frompdf`:
   running vertically along a side margin, extracts visible page labels, and
   safely completes unambiguous label sequences.
 - `pipeline.py` coordinates extraction and classification.
-- `reading_order.py` orders intact `pdftext` blocks within page regions and
+- `reading_order.py` orders intact extracted blocks within page regions and
   detected columns.
 - `rules.py` reads horizontal and vertical rules, such as table borders, from
   the vector paths of each page with pypdfium2, as well as all visible
   drawings: paths with the number of their curves and diagonals, shadings,
   and images with their size in pixels, leaving out fully transparent ones.
-- `segmentation.py` combines `pdftext` block hints with page-local geometry
+- `segmentation.py` combines extracted block hints with page-local geometry
   and typography to find Markdown block boundaries.
 - `scripts.py` slices and joins annotated plain text, preserving inline
   ranges through text repair, and renders `<sup>`/`<sub>` tags at serialization.
-- `surrogate_pairs.py` restores characters outside the Basic Multilingual
-  Plane, which `pdftext` replaces by a replacement character for each half
-  of their UTF-16 surrogate pairs, from the code units pdfium reports.
 - `tables.py` recognizes tables framed by connected rules, or ruled off around
   their header with columns separated by gutters, infers their rows, columns,
   and spanning cells, splits lines into the pieces of each cell, and joins
   tables continuing on the next page.
+- `text_extraction.py` reads the characters of each page with pypdfium2,
+  with their boxes, fonts, and rotations, and groups them into spans, lines,
+  and blocks in a rough reading order. It is adapted from `pdftext`, whose
+  license is in `LICENSE-pdftext.txt`.
 - `unhyphenation.py` repairs words, unspaced dashes, and URLs split across
   physical lines, using document-wide evidence where available. This
   includes the parts of hyphenated compounds, which decide on hyphens within
@@ -334,15 +336,15 @@ The implementation is split into focused modules under `src/frompdf`:
 
 Important concepts:
 
-- `Line` in `models.py` is a flattened record from `pdftext` output. It
-  records whether `pdftext` reported whitespace at its edges, which tells
-  whether pieces of one visual line need a space between them, whether it
-  is the denominator of an inline fraction ending the preceding record, and
+- `Line` in `models.py` is a flattened record from the extracted page data.
+  It records whether the extracted text had whitespace at its edges, which
+  tells whether pieces of one visual line need a space between them, whether
+  it is the denominator of an inline fraction ending the preceding record, and
   whether it belongs to the limits below the last word of the record before
-  them, as under `argmax`. It
-  also records where the text after its first word starts, which is where a
-  list item's text follows its marker, and the horizontal extent of each
-  word, which tells the table cells its pieces belong to.
+  them, as under `argmax`. It also records where the text after its first word
+  starts, which is where a list item's text follows its marker, and the
+  horizontal extent of each word, which tells the table cells its pieces
+  belong to.
 - `InlineRange` records superscript, subscript, bold, italic, or link
   offsets in decoded plain text. Ranges of different kinds may overlap.
   Lines, blocks, and text fragments retain these ranges until serialization.
@@ -363,23 +365,29 @@ Important concepts:
 - `HARD_LINE_BREAK` in `models.py` marks deliberate line breaks in block text
   until serialization renders them as a trailing backslash, or as `<br>` in
   table cells.
-- `Rule` in `rules.py` is a horizontal or vertical rule in `pdftext`
-  coordinates. `TableLayout` in `tables.py` holds a recognized table's source
-  lines, its frame on each page, and its cells with the line pieces of their
-  parts, which may continue on the next page. `Drawing` in `rules.py` is a
-  visible path, image, or shading with its box. `FigureLayout` in
-  `figures.py` holds a picture's box on its page, the lines of text within
+- `Rule` in `rules.py` is a horizontal or vertical rule in the coordinates
+  of the extracted text. `TableLayout` in `tables.py` holds a recognized
+  table's source lines, its frame on each page, and its cells with the line
+  pieces of their parts, which may continue on the next page. `Drawing` in
+  `rules.py` is a visible path, image, or shading with its box. `FigureLayout`
+  in `figures.py` holds a picture's box on its page, the lines of text within
   it, its caption lines, and the path of its image once written.
 - `extract_markdown` in `pipeline.py` returns a list of blocks.
 - `markdown_to_text` in `output.py` serializes blocks as Markdown.
 
 The current pipeline is roughly:
 
-1. Extract raw `pdftext` page data. Restore characters outside the Basic
-   Multilingual Plane, whose surrogate halves `pdftext` replaced, from the
-   code units that pdfium reports at their character indices, where both
-   halves share one glyph box. Mathematical italic letters of math italic
-   fonts become plain letters, as these fonts are rendered in italics.
+1. Read the characters of each page from pdfium. Characters outside the
+   Basic Multilingual Plane, which pdfium reports as the two halves of a
+   UTF-16 surrogate pair, are combined. Words drawn twice at the same place,
+   as for fake bold, are dropped. Characters are grouped into spans, which
+   end where the font or rotation changes, after a line break or a line-end
+   hyphen, and before a superscript; spans into lines, which end after such
+   breaks and before a span starting below the line; and lines into blocks,
+   by the distances between their centers compared with the median
+   distances on the page. Blocks are sorted top to bottom, then left to
+   right. Mathematical italic letters of math italic fonts become plain
+   letters, as these fonts are rendered in italics.
 2. Take the geometry of hidden text over ink, as OCR places it over or
    below scanned pages, from the page rendered at 300 pixels per inch, as
    the OCR geometry is only estimated. Text is hidden if drawn invisibly, or
@@ -395,9 +403,9 @@ The current pipeline is roughly:
    lowercase show their x-height, taken as half an em, lines of capitals
    and digits their cap height, taken as 0.7 em; the sizes of the document
    are grouped within 10% around the most common ones. A line of capitals
-   or digits closing its `pdftext` block below a lowercase line of about the
+   or digits closing its extracted block below a lowercase line of about the
    same OCR size, as a year ending a bibliography entry, and other lines
-   take the size of the nearest such line of their `pdftext` block or
+   take the size of the nearest such line of their extracted block or
    column. A bar ending the ink below the x-height, as wide as a hyphen,
    becomes a hyphen unless the text already ends in a dash of any script.
    The words of each line are matched in order with the words of its ink,
@@ -412,56 +420,56 @@ The current pipeline is roughly:
    Decode the glyphs of the math fonts of Advent 3B2, whose Unicode
    mappings follow wrong glyph names, as the characters they show; glyphs
    without a mapping are identified by the glyph names that their font codes
-   have in the font's encoding. Join the line records that `pdftext` split
-   after such a glyph with font code 2, which it takes for a hyphen ending
-   the line. Glyphs of Advent's pi fonts, whose layouts are unknown, are
-   decoded where they have been seen in documents. Reduce glyphs whose Unicode mapping lists alternative
-   characters, all whitespace or all dashes, to a space or their first dash.
-   Repair detached, geometrically positioned diacritics in the raw data,
-   including the accents of these fonts, keeping a combining accent
-   where no precomposed letter exists, remove glyphs from icon fonts, and
-   decode TeX math extension glyphs that `pdftext` reports by their font
-   codes. Capitals of blackboard bold fonts become double-struck letters.
-   Restore bullets of symbol fonts, which `pdftext` drops as private-use
-   characters. Move scripts that `pdftext` set apart, in a block of their
-   own or stacked below or above another script, back into the line records
-   they belong to; a record mostly in script size is measured against its
-   largest glyphs. Merge touching records of small glyphs centered below a
-   numerator into one denominator, which starts with a radical sign reaching
-   down beside it from the numerator's record.
+   have in the font's encoding. Join the line records that the text
+   extraction split after such a glyph with font code 2, which it takes for a
+   hyphen ending the line. Glyphs of Advent's pi fonts, whose layouts are
+   unknown, are decoded where they have been seen in documents. Reduce glyphs
+   whose Unicode mapping lists alternative characters, all whitespace or all
+   dashes, to a space or their first dash. Repair detached, geometrically
+   positioned diacritics in the raw data, including the accents of these
+   fonts, keeping a combining accent where no precomposed letter exists,
+   remove glyphs from icon fonts, and decode TeX math extension glyphs that
+   the text extraction reports by their font codes. Capitals of blackboard
+   bold fonts become double-struck letters. Restore bullets of symbol fonts,
+   which the text extraction drops as private-use characters. Move scripts
+   that the text extraction set apart, in a block of their own or stacked
+   below or above another script, back into the line records they belong to; a
+   record mostly in script size is measured against its largest glyphs. Merge
+   touching records of small glyphs centered below a numerator into one
+   denominator, which starts with a radical sign reaching down beside it from
+   the numerator's record.
 3. Flatten the result into line records with geometry, typography, and
    conservative character-level superscript/subscript annotations. When
-   `pdftext` puts small glyphs into a line record of their own, the other
-   pieces of the same line of running text serve as the ordinary reference
-   text, leaving out their own scripts. With real font sizes, these are all
-   pieces of the line, in either order, and glyphs of a script's size next to
-   the largest ones are small; otherwise, the adjacent pieces must mostly be
-   in a larger size. Scripts are measured against the nearest ordinary
-   glyph in their own font anywhere on the line, as glyph boxes span the
-   ascent and descent of their font, or else the nearest one within reach,
+   the text extraction puts small glyphs into a line record of their own,
+   the other pieces of the same line of running text serve as the ordinary
+   reference text, leaving out their own scripts. With real font sizes, these
+   are all pieces of the line, in either order, and glyphs of a script's size
+   next to the largest ones are small; otherwise, the adjacent pieces must
+   mostly be in a larger size. Scripts are measured against the nearest
+   ordinary glyph in their own font anywhere on the line, as glyph boxes span
+   the ascent and descent of their font, or else the nearest one within reach,
    and the ordinary size is the one in which most of the width of a piece is
-   set. Small records centered below small text
-   ending the preceding record, with the line continuing after the wider of
-   numerator and denominator, are marked as fraction denominators, and so are
-   records in full size centered below text ending the preceding record that
-   lies entirely above them, with a glyph in full size, as in display
-   equations. Neither part of a small fraction is a script of the text around
-   it; a numerator in full size keeps its own scripts. Whitespace before a
-   numerator centered over a wider denominator that starts right after the
-   preceding text is dropped. Records of small text
-   centered below a line's last word, which has letters in it, with the line
-   continuing after them, are marked as its limits. Bold and italic ranges
-   follow font names and the italic font flag. Fonts named by opaque hashes
-   are bold if their strokes are at least 1.4 times as wide as those of the
-   body font; fonts whose names tell no style and for which no weight is
-   reported, if they are at least twice as wide. Letters in math italic fonts
-   are italic, with combining marks following them; other math fonts are
-   ignored. A style covering most of the document's letters and digits is
-   its body style and is dropped. Characters centered within the area of a
-   link annotation leading to an absolute URI, other than a script or a local
-   file, carry a link range; links within the document are ignored. Pieces of
-   a link with the same target join across whitespace and across characters
-   within a word that lie outside the link's areas.
+   set. Small records centered below small text ending the preceding record,
+   with the line continuing after the wider of numerator and denominator, are
+   marked as fraction denominators, and so are records in full size centered
+   below text ending the preceding record that lies entirely above them, with
+   a glyph in full size, as in display equations. Neither part of a small
+   fraction is a script of the text around it; a numerator in full size keeps
+   its own scripts. Whitespace before a numerator centered over a wider
+   denominator that starts right after the preceding text is dropped. Records
+   of small text centered below a line's last word, which has letters in it,
+   with the line continuing after them, are marked as its limits. Bold and
+   italic ranges follow font names and the italic font flag. Fonts named by
+   opaque hashes are bold if their strokes are at least 1.4 times as wide as
+   those of the body font; fonts whose names tell no style and for which no
+   weight is reported, if they are at least twice as wide. Letters in math
+   italic fonts are italic, with combining marks following them; other math
+   fonts are ignored. A style covering most of the document's letters and
+   digits is its body style and is dropped. Characters centered within the
+   area of a link annotation leading to an absolute URI, other than a script
+   or a local file, carry a link range; links within the document are ignored.
+   Pieces of a link with the same target join across whitespace and across
+   characters within a word that lie outside the link's areas.
 4. Optionally dump the unfiltered line records to `-lines.csv`.
 5. Detect and remove headers and footers, collecting visible page labels.
    First, vertical lines set entirely beside the horizontal text of their
@@ -553,54 +561,54 @@ The current pipeline is roughly:
     described below, end a list although they are indented past its markers,
     and lines of display equations, also described below, neither start nor
     continue items.
-11. Segment each page's body into blocks using `pdftext` hints, geometry,
-    typography, indentation, and line-spacing evidence. Display-sized lines
-    sharing face, alignment, and tight leading stay together, as in titles,
-    while a change of both size and face after a short line, as between author
-    names and affiliations, starts a new block if one of the lines is set
-    larger than body text, or the text returns to body size after smaller
-    type, as a heading after an abstract. Confirmed centered title
-    candidates override boundaries only at and within those titles. Where
-    `pdftext` starts a new block after a line split into pieces, the left edge
-    of the whole visual line decides whether the text continues. Within a
-    line of running text, a new block needs a change of size, not just face,
-    and never starts at a short, touching piece in script-sized type.
-    Below a line filling its column, regular spacing at the same left edge, or
-    at the margin below an indented first line, continues the paragraph
-    despite a `pdftext` block edge or a font change explained by italics
-    within the lines, unless the next line starts with an item label. A visual
-    line ending in a script-sized piece, such as a formula, is judged by its
-    start. After a sentence end, this takes the same font, a line closely
-    reaching the right edge, and a next line at the margin. A line ending in a
-    comma also counts as filling its column if the next line's first word
-    would not have fit within its measure, as in a ragged-right sidebar
-    narrower than its column. Item labels have at most three digits, so a year
-    in parentheses is none. Below a shorter line without a sentence end, a
-    `pdftext` block edge is overridden by a next line starting in lower case,
-    not with an item label, at the same left edge, in the same typography and
-    at regular spacing. Text set line by line also continues across a
-    `pdftext` block edge, as in a list of affiliations, where the blocks on
-    both sides continue with lines at the same left edge and in the same
-    typography, each leaving room for the first word of the next, and the
-    edge is spaced like these lines. A line starting with an item label does
-    not continue such text. Hanging-indent regions too short to establish
-    on their page, as two references ending it, are learned from the adjacent
-    page where the region continues, if the lines both start and continue an
-    item at its edges.
-    Each list item becomes a block of its own, and so does each passage set
-    off line by line: evenly spaced lines in smaller type, inset at a shared
-    left edge, most of which leave room for the next line's first word,
-    followed by body text on the same page. A gap, as between stanzas, ends
-    such a passage. Marker lines, such as ornaments, also become blocks of their
-    own: visual lines without letters or digits, short and centered in their
-    column. They are never block quotes. Display equations running over
-    several lines become blocks of their own as well. Their lines, counting
-    a fraction's denominator and the text after it with the numerator's line,
-    are set off from the text, indented or ending well short of the column's
-    right edge, in one column. The first holds a relation, such as `=` or
-    `≤`; each further line starts with an operator or relation, or follows a
-    line ending with one, closely and in no larger type. They are never
-    block quotes or list items and are never joined with other blocks.
+11. Segment each page's body into blocks using the block hints of the text
+    extraction, geometry, typography, indentation, and line-spacing evidence.
+    Display-sized lines sharing face, alignment, and tight leading stay
+    together, as in titles, while a change of both size and face after a short
+    line, as between author names and affiliations, starts a new block if one
+    of the lines is set larger than body text, or the text returns to body
+    size after smaller type, as a heading after an abstract. Confirmed
+    centered title candidates override boundaries only at and within those
+    titles. Where the text extraction starts a new block after a line split
+    into pieces, the left edge of the whole visual line decides whether the
+    text continues. Within a line of running text, a new block needs a change
+    of size, not just face, and never starts at a short, touching piece in
+    script-sized type. Below a line filling its column, regular spacing at the
+    same left edge, or at the margin below an indented first line, continues
+    the paragraph despite an extracted block edge or a font change explained
+    by italics within the lines, unless the next line starts with an item
+    label. A visual line ending in a script-sized piece, such as a formula, is
+    judged by its start. After a sentence end, this takes the same font, a
+    line closely reaching the right edge, and a next line at the margin. A
+    line ending in a comma also counts as filling its column if the next
+    line's first word would not have fit within its measure, as in a
+    ragged-right sidebar narrower than its column. Item labels have at most
+    three digits, so a year in parentheses is none. Below a shorter line
+    without a sentence end, an extracted block edge is overridden by a next
+    line starting in lower case, not with an item label, at the same left
+    edge, in the same typography and at regular spacing. Text set line by line
+    also continues across an extracted block edge, as in a list of
+    affiliations, where the blocks on both sides continue with lines at the
+    same left edge and in the same typography, each leaving room for the first
+    word of the next, and the edge is spaced like these lines. A line starting
+    with an item label does not continue such text. Hanging-indent regions too
+    short to establish on their page, as two references ending it, are learned
+    from the adjacent page where the region continues, if the lines both start
+    and continue an item at its edges. Each list item becomes a block of its
+    own, and so does each passage set off line by line: evenly spaced lines in
+    smaller type, inset at a shared left edge, most of which leave room for
+    the next line's first word, followed by body text on the same page. A gap,
+    as between stanzas, ends such a passage. Marker lines, such as ornaments,
+    also become blocks of their own: visual lines without letters or digits,
+    short and centered in their column. They are never block quotes. Display
+    equations running over several lines become blocks of their own as well.
+    Their lines, counting a fraction's denominator and the text after it with
+    the numerator's line, are set off from the text, indented or ending well
+    short of the column's right edge, in one column. The first holds a
+    relation, such as `=` or `≤`; each further line starts with an operator or
+    relation, or follows a line ending with one, closely and in no larger
+    type. They are never block quotes or list items and are never joined with
+    other blocks.
 12. Join blocks continuing at the top of the next column or page. Similar
     typography, a full last line, a non-indented first line, and consistent
     block-quote classification are required. An open sentence, a lower-case
@@ -619,22 +627,22 @@ The current pipeline is roughly:
     next word would have fit, measured from where the item's text starts,
     wherever a line of a passage set off line by line leaves room for the
     next word, and after each line of a display equation.
-    Join the pieces into which `pdftext` split a physical line with a space
-    or nothing, depending on reported whitespace and the gap between them,
-    unless they are too far apart to be running text, and append fraction
-    denominators to their numerators after a slash, writing a radical over a
-    compound denominator as `√(…)`. Limits follow the word above them as a
-    subscript, with their rows separated by commas. Then repair words and
+    Join the pieces into which the text extraction split a physical line
+    with a space or nothing, depending on reported whitespace and the gap
+    between them, unless they are too far apart to be running text, and append
+    fraction denominators to their numerators after a slash, writing a radical
+    over a compound denominator as `√(…)`. Limits follow the word above them
+    as a subscript, with their rows separated by commas. Then repair words and
     unspaced dashes split across physical lines within each block, preserving
     script ranges and attributing words joined across pages to their starting
     page. A word after an elided word and its apostrophe, as `l’ex-`, is
     judged by itself. URLs and DOIs broken at a line end are joined first,
     top-down, with the next line's first token if it has the structure of a
-    URL within it, or a value after a `=`, unless a change of script level,
-    as before a note marker, lies between them. A token starting another URL
-    only continues a URL ending in `/`. URLs without a scheme or `www.`, a
-    domain with a top-level domain of letters followed by a path, are only
-    joined where they end in `/`, `_`, `=`, or `&`.
+    URL within it, or a value after a `=`, unless a change of script level, as
+    before a note marker, lies between them. A token starting another URL only
+    continues a URL ending in `/`. URLs without a scheme or `www.`, a domain
+    with a top-level domain of letters followed by a path, are only joined
+    where they end in `/`, `_`, `=`, or `&`.
 14. Reclassify heading-like paragraphs using size and confirmed title
     candidates, which take precedence over block quotes. Blocks without
     letters or digits never become headings. In the front matter following the

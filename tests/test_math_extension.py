@@ -1,11 +1,10 @@
 import unittest
 from typing import cast
 
-from pdftext.schema import Page
-
 from frompdf.glyph_repairs import decode_double_struck_letters, decode_math_extension_glyphs
 from frompdf.lines import iter_lines
 from frompdf.models import InlineRange
+from frompdf.text_extraction import Page
 
 MATH_EXTENSION = 'LMMathExtension10-Regular'
 

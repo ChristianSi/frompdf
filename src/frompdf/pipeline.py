@@ -1,7 +1,5 @@
 from pathlib import Path
 
-from pdftext.extraction import dictionary_output
-
 from frompdf.advent_fonts import decode_advent_math_glyphs
 from frompdf.blocks import lines_to_markdown_blocks
 from frompdf.captions import find_table_captions
@@ -17,6 +15,7 @@ from frompdf.glyph_repairs import (
     decode_double_struck_letters,
     decode_math_extension_glyphs,
     normalize_detached_diacritics,
+    plain_math_italic_letters,
     remove_icon_glyphs,
     restore_private_use_bullets,
 )
@@ -39,8 +38,8 @@ from frompdf.page_edges import (
 )
 from frompdf.reading_order import order_lines_for_reading
 from frompdf.rules import extract_drawings, extract_rules
-from frompdf.surrogate_pairs import restore_surrogate_pairs
 from frompdf.tables import find_tables
+from frompdf.text_extraction import extract_pages
 from frompdf.word_spaces import insert_missing_word_spaces
 
 
@@ -58,8 +57,8 @@ def extract_markdown(
     shown by them.
     """
     input_path = Path(input_file_name)
-    page_list = dictionary_output(str(input_path), sort=True, keep_chars=True)
-    restore_surrogate_pairs(input_path, page_list)
+    page_list = extract_pages(input_path)
+    plain_math_italic_letters(page_list)
     restore_font_sizes(input_path, page_list)
     ocr_layout = repair_ocr_text_layers(input_path, page_list)
     decode_advent_math_glyphs(page_list, input_path)

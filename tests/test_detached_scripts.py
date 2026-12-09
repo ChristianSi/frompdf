@@ -1,11 +1,10 @@
 import unittest
 from typing import cast
 
-from pdftext.schema import Page
-
 from frompdf.detached_scripts import attach_stacked_scripts, attach_stray_scripts
 from frompdf.lines import iter_lines
 from frompdf.scripts import render_scripts
+from frompdf.text_extraction import Page
 
 
 def span(text: str, x: float, top: float, size: float, width: float = 5.0) -> dict:

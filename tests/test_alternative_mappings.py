@@ -1,10 +1,9 @@
 import unittest
 from typing import cast
 
-from pdftext.schema import Page
-
 from frompdf.glyph_repairs import alternative_mapping, collapse_alternative_mappings
 from frompdf.lines import iter_lines
+from frompdf.text_extraction import Page
 
 
 def glyph_chars(glyphs: list[str], start_x: float = 0.0) -> list[dict[str, object]]:

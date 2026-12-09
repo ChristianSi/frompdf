@@ -71,13 +71,13 @@ import numpy as np
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 from numpy.typing import NDArray
-from pdftext.schema import Bbox, Page
-from pdftext.schema import Char as PdfTextChar
-from pdftext.schema import Line as PdfTextLine
-from pdftext.schema import Span as PdfTextSpan
 
 from frompdf.lines import span_char_text_ranges
 from frompdf.rules import Rule
+from frompdf.text_extraction import Bbox, Page
+from frompdf.text_extraction import Char as PdfTextChar
+from frompdf.text_extraction import Line as PdfTextLine
+from frompdf.text_extraction import Span as PdfTextSpan
 
 # Pages are rendered at this many pixels per inch to be measured, enough to
 # tell the height of letters to a few percent and the shape of a hyphen.
@@ -1274,8 +1274,6 @@ def span_piece(span: PdfTextSpan, chars: list[PdfTextChar], text: str) -> PdfTex
     piece = cast(PdfTextSpan, {**span, 'chars': chars, 'text': text})
     if chars:
         piece['bbox'] = union_bbox([get_bbox(char) for char in chars])
-        piece['char_start_idx'] = chars[0]['char_idx']
-        piece['char_end_idx'] = chars[-1]['char_idx']
     return piece
 
 

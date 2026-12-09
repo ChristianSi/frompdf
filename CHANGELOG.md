@@ -7,6 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Changed
+
+- frompdf no longer depends on `pdftext`. Text is now read with its own
+  code, adapted from `pdftext`, so `pydantic`, `pydantic-settings`, and
+  `click` are no longer installed. `pypdfium2` stays pinned to 5.9.0, as it
+  was through `pdftext`, since newer versions change some output.
+
 ## 0.2.0 - 2026-12-05
 
 ### Added

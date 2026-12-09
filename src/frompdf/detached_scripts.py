@@ -1,20 +1,6 @@
 from collections.abc import Sequence
 from typing import Literal, cast
 
-from pdftext.schema import (
-    Bbox,
-    Page,
-)
-from pdftext.schema import (
-    Char as PdfTextChar,
-)
-from pdftext.schema import (
-    Line as PdfTextLine,
-)
-from pdftext.schema import (
-    Span as PdfTextSpan,
-)
-
 from frompdf.lines import (
     SCRIPT_MAX_SIZE_RATIO,
     STACKED_ALIGNMENT_TOLERANCE_EM,
@@ -27,6 +13,19 @@ from frompdf.lines import (
     trailing_small_glyph_box,
     union_box,
     visible_chars,
+)
+from frompdf.text_extraction import (
+    Bbox,
+    Page,
+)
+from frompdf.text_extraction import (
+    Char as PdfTextChar,
+)
+from frompdf.text_extraction import (
+    Line as PdfTextLine,
+)
+from frompdf.text_extraction import (
+    Span as PdfTextSpan,
 )
 
 # pdftext occasionally puts a script into a block of its own, which reading

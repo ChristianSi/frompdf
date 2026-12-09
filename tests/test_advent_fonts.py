@@ -4,11 +4,10 @@ import zlib
 from pathlib import Path
 from typing import cast
 
-from pdftext.schema import Page
-
 from frompdf.advent_fonts import advent_math_layout, decode_advent_math_glyphs
 from frompdf.font_encodings import base_font_name, read_font_differences
 from frompdf.lines import iter_lines
+from frompdf.text_extraction import Page
 
 SYMBOLS = 'AdvMacMthSyN'
 ITALIC = 'AdvP4C4E51'

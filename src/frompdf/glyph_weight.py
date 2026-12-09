@@ -21,7 +21,8 @@ from typing import Any
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
-from pdftext.schema import Page
+
+from frompdf.text_extraction import Page
 
 # Raw pdfium handles, which carry no useful static types.
 Font = Any

@@ -1,19 +1,18 @@
 import re
 from collections import defaultdict
 from collections.abc import Sequence
-from unicodedata import category, normalize
+from unicodedata import category, name, normalize
 
-from pdftext.schema import (
+from frompdf.lines import get_bbox, is_math_italic_span, span_char_text_ranges
+from frompdf.text_extraction import (
     Char as PdfTextChar,
 )
-from pdftext.schema import (
+from frompdf.text_extraction import (
     Page,
 )
-from pdftext.schema import (
+from frompdf.text_extraction import (
     Span as PdfTextSpan,
 )
-
-from frompdf.lines import get_bbox, span_char_text_ranges
 
 # Spacing accents, including the modifier letters that TeX fonts map their
 # circumflex and tilde to, as for lipics-64's `v̂`.
@@ -520,6 +519,42 @@ def decode_double_struck_letters(page_list: Sequence[Page]) -> None:
                     span_dict['text'] = span_dict.get('text', '').translate(DOUBLE_STRUCK_CAPITALS)
                     for char in span_dict.get('chars', []):
                         char['char'] = char.get('char', '').translate(DOUBLE_STRUCK_CAPITALS)
+
+
+# Mathematical italic letters stand in for the plain letters of math italic
+# fonts, which other documents map to plain letters and render in italics, as
+# the CMMI fonts of ceur-semtab-2024-results map their letters to `𝑃` and `𝛼`.
+# The italic small h is the letterlike PLANCK CONSTANT, a hole in their block.
+PLANCK_CONSTANT = 'ℎ'
+
+
+def is_mathematical_italic_letter(char: str) -> bool:
+    """Return whether a character is a mathematical italic letter, not bold or sans-serif."""
+    return char == PLANCK_CONSTANT or name(char, '').startswith('MATHEMATICAL ITALIC ')
+
+
+def plain_letters(text: str) -> str:
+    """Return text with its mathematical italic letters replaced by plain ones."""
+    return ''.join(
+        normalize('NFKC', char) if is_mathematical_italic_letter(char) else char for char in text
+    )
+
+
+def plain_math_italic_letters(page_list: Sequence[Page]) -> None:
+    """Replace mathematical italic letters of math italic fonts with plain letters, in place.
+
+    Math italic fonts are rendered in italics. Other mathematical letters,
+    such as bold italic ones, are kept.
+    """
+    for page_dict in page_list:
+        for block_dict in page_dict.get('blocks', []):
+            for line_dict in block_dict.get('lines', []):
+                for span_dict in line_dict.get('spans', []):
+                    if not is_math_italic_span(span_dict):
+                        continue
+                    span_dict['text'] = plain_letters(span_dict.get('text', ''))
+                    for char in span_dict.get('chars', []):
+                        char['char'] = plain_letters(char.get('char', ''))
 
 
 def private_use_bullets(span_dict: PdfTextSpan) -> dict[str, str]:

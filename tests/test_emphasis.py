@@ -2,10 +2,6 @@ import io
 import unittest
 from typing import cast
 
-from pdftext.schema import Line as PdfTextLine
-from pdftext.schema import Page
-from pdftext.schema import Span as PdfTextSpan
-
 from frompdf.emphasis import render_inline, resolve_emphasis
 from frompdf.lines import (
     drop_dominant_emphasis,
@@ -29,6 +25,9 @@ from frompdf.models import (
 )
 from frompdf.output import markdown_to_text
 from frompdf.scripts import AnnotatedText
+from frompdf.text_extraction import Line as PdfTextLine
+from frompdf.text_extraction import Page
+from frompdf.text_extraction import Span as PdfTextSpan
 
 
 def font_span(text: str, name: str = 'Serif-Regular', flags: int = 4, x: float = 0) -> dict:

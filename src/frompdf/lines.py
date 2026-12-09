@@ -8,19 +8,6 @@ from itertools import pairwise
 from typing import Literal
 from unicodedata import category, name
 
-from pdftext.schema import (
-    Char as PdfTextChar,
-)
-from pdftext.schema import (
-    Line as PdfTextLine,
-)
-from pdftext.schema import (
-    Page,
-)
-from pdftext.schema import (
-    Span as PdfTextSpan,
-)
-
 from frompdf.line_features import (
     RUNNING_TEXT_MAX_GAP_EM,
     SAME_LINE_SPACE_GAP_EM,
@@ -30,6 +17,18 @@ from frompdf.line_features import (
 from frompdf.links import LinkArea, link_at, runs_of_targets
 from frompdf.models import InlineRange, Line, Word
 from frompdf.scripts import AnnotatedText
+from frompdf.text_extraction import (
+    Char as PdfTextChar,
+)
+from frompdf.text_extraction import (
+    Line as PdfTextLine,
+)
+from frompdf.text_extraction import (
+    Page,
+)
+from frompdf.text_extraction import (
+    Span as PdfTextSpan,
+)
 
 BOLD_FONT_NAME_PATTERN = re.compile(
     r'(?:bold|black|heavy|semi[- ]?bold|demi[- ]?bold|[.+_-](?:b|bd|sb)(?:it)?$)',

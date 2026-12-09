@@ -6,11 +6,10 @@ from typing import cast
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
-from pdftext.extraction import dictionary_output
-from pdftext.schema import Char as PdfTextChar
-from pdftext.schema import Page
 
 from frompdf.font_sizes import plausible_size, restore_font_sizes
+from frompdf.text_extraction import Char as PdfTextChar
+from frompdf.text_extraction import Page, extract_pages
 
 
 def add_text(
@@ -54,7 +53,7 @@ class RestoreFontSizesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / 'scaled.pdf'
             write_pdf(path)
-            page_list = dictionary_output(str(path), sort=True, keep_chars=True)
+            page_list = extract_pages(path)
             # pdftext reports the font size of the text objects only.
             self.assertTrue(all(span['font']['size'] <= 1.0 for span in spans(page_list)))
 

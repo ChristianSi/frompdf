@@ -14,12 +14,11 @@ from itertools import pairwise
 from statistics import median
 from typing import cast
 
-from pdftext.schema import Char as PdfTextChar
-from pdftext.schema import Line as PdfTextLine
-from pdftext.schema import Page
-from pdftext.schema import Span as PdfTextSpan
-
 from frompdf.lines import get_bbox, span_char_text_ranges
+from frompdf.text_extraction import Char as PdfTextChar
+from frompdf.text_extraction import Line as PdfTextLine
+from frompdf.text_extraction import Page
+from frompdf.text_extraction import Span as PdfTextSpan
 
 # Two glyphs are separate words where the gap between them is at least the
 # first share of the line's median gap between words, and lies at least the

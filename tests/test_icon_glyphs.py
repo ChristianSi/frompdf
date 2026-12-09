@@ -1,10 +1,9 @@
 import unittest
 from typing import cast
 
-from pdftext.schema import Page
-
 from frompdf.glyph_repairs import remove_icon_glyphs, restore_private_use_bullets
 from frompdf.lines import iter_lines
+from frompdf.text_extraction import Page
 
 
 def span(text: str, font_name: str, x1: float) -> dict[str, object]:

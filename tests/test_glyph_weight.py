@@ -7,9 +7,6 @@ from unittest import mock
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
-from pdftext.schema import Line as PdfTextLine
-from pdftext.schema import Page
-from pdftext.schema import Span as PdfTextSpan
 
 from frompdf.glyph_weight import (
     body_font_name,
@@ -21,6 +18,9 @@ from frompdf.glyph_weight import (
 )
 from frompdf.lines import average_font_weight, line_emphasis_ranges, span_emphasis_kinds
 from frompdf.models import InlineRange
+from frompdf.text_extraction import Line as PdfTextLine
+from frompdf.text_extraction import Page
+from frompdf.text_extraction import Span as PdfTextSpan
 
 STANDARD_FONTS = ('Helvetica', 'Helvetica-Bold', 'Times-Roman', 'Times-Bold')
 
