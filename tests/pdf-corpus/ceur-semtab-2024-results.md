@@ -140,21 +140,7 @@ the hierarchy. Similarly, the TD and CQA tasks required a single annotation to b
 The evaluation metrics for CEA, CPA, and CTA were Precision, Recall, and F1-score, defined as
 follows in Equation 1:
 
-> |Correct Annotations|
-> |System Annotations|
->
-> |Correct Annotations|
-> |Target Annotations|
-
-2 × *P* × *R
-P* + *R*
-
-*P* =
-
-, *R* =
-
-, *F*1 =
-
+*P* = |Correct Annotations|/|System Annotations|, *R* = |Correct Annotations|/|Target Annotations|, *F*1 = (2 × *P* × *R*)/(*P* + *R*)
 (1)
 
 In this context, target annotations refer to the designated target cells for CEA, target columns for CTA,
@@ -167,16 +153,9 @@ hierarchy in Wikidata [23]. This adaptation accounts for partially correct annot
 are ancestors or descendants of the ground truth (GT) classes. The correctness score *cscore* for a CTA
 annotation *α* is based on its distance from the GT classes within the hierarchy and is defined as follows:
 
-cscore(*α*) =\
-⎧
-
-> ⎪⎨
-> ⎪⎩
->
-> 0.8<sup>d(α)</sup>, if *α* is in GT, or an ancestor of the GT, with *d*(*α*) ≤ 5
-> 0.7<sup>d(α)</sup>, if *α* is a descendant of the GT, with *d*(*α*) ≤ 3
-> 0, otherwise;
-
+cscore(*α*) = {0.8<sup>d(α)</sup>, if *α* is in GT, or an ancestor of the GT, with *d*(*α*) ≤ 5\
+0.7<sup>d(α)</sup>, if *α* is a descendant of the GT, with *d*(*α*) ≤ 3\
+0, otherwise;
 (2)
 
 Here, *d*(*α*) denotes the shortest distance from *α* to one of the GT classes. CTA ground truth columns
@@ -188,20 +167,8 @@ excluded from the evaluation.
 Using the correctness score *cscore*, the approximated Precision (AP), Recall (AR), and F1-score (AF1)
 for CTA were calculated as follows:
 
-∑︀*cscore*(*α*)\
-|System Annotations|
-
-∑︀*cscore*(*α*)\
-|Target Annotations|
-
-2 × *AP* × *AR
-AP* + *AR* (3)
-
-*AP* =
-
-, *AR* =
-
-, *AF*1 =
+*AP* = ∑*cscore*(*α*)/|System Annotations|, *AR* = ∑*cscore*(*α*)/|Target Annotations|, *AF*1 = (2 × *AP* × *AR*)/(*AP* + *AR*)
+(3)
 
 ### 2.2. STI vs LLMs Track
 

@@ -558,40 +558,24 @@ compute magnon spectra, the MC calculations were followed by spin dynamics
 simulations using the UppASD program<sup>58</sup>. The magnon spectral function, evaluated
 numerically from the time-dependent correlation function
 
-⟩⟨***m**<sup>j</sup><sub>r</sub>*′() 0⟩ (1)
+*C<sup>j</sup> r* − *r*′
+( )= , *t* ⟨***m**<sup>j</sup><sub>r</sub>*()*t **m**<sup>j</sup><sub>r</sub>*′() 0 ⟩ − ⟨***m**<sup>j</sup><sub>r</sub>*()*t*⟩⟨***m**<sup>j</sup><sub>r</sub>*′() 0⟩ (1)
 of the Cartesian component *j* of the magnetization ***m**<sup>j</sup><sub>r</sub>*()*t* at the position **r** and
 time *t*. The magnetization ***m**<sup>j</sup><sub>r</sub>*()*t* was obtained by integration of the Landau–Lifshitz
 equation<sup>59</sup>. The Gilbert damping was set to 10<sup>−3</sup>. 20,000 timesteps of 10 fs were
 used for the integration. The Fourier transform of the correlation function gives the
 dynamical structure factor,
 
-*C<sup>j</sup> r* − *r*′
-( )= , *t* ⟨
-
-***m**<sup>j</sup><sub>r</sub>*()*t **m**<sup>j</sup><sub>r</sub>*′() 0 ⟩
-
-− ⟨***m**<sup>j</sup><sub>r</sub>*()*t*
-
-∫ +∞
+*S<sup>j</sup>*(***q***, *ω*)= 1
+2*π* √ *N* ∑
+***r***,***r***′
+*e*−<sup>iq</sup>·(<sup>r</sup>−<sup>r</sup>′) ∫ +∞
 −∞
 
-(***q***, *ω*)= 1
-2*π* √ *N*
-
-∑
-***r***,***r***′
-*e*−<sup>iq</sup>·(<sup>r</sup>−<sup>r</sup>′
-
-(***r*** − ***r***′, *t*)*dt* (2)
+*e<sup>iωt</sup>C<sup>j</sup>*(***r*** − ***r***′, *t*)*dt* (2)
 The magnon linewidth was then obtained by fitting the peaks of the spectral
 function with Gaussians. The thermal conductivity was estimated from the
 linewidth as explained in the main text.
-
-*S<sup>j</sup>*
-
-)
-
-*e<sup>iωt</sup>C<sup>j</sup>*
 
 ##### Data availability
 
