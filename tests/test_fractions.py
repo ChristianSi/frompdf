@@ -105,6 +105,50 @@ class FractionDetectionTests(unittest.TestCase):
         self.assertFalse(flagged(*display_fraction(numerator_top=100))[1][1])
 
 
+def stacked_fraction(numerator: str, denominator: str, numerator_x: float = 20.0) -> list[dict]:
+    """Build `F =` in a line at the top 100, then a fraction of records above and below it.
+
+    The denominator starts right after `F =`; the line continues after the fraction.
+    """
+    end = 20.0 + len(denominator) * 5
+    return [
+        record('F =', 0, 100),
+        record(numerator, numerator_x, 92),
+        record(denominator, 20, 108),
+        record(', G = 1', max(end, numerator_x + len(numerator) * 5), 100),
+    ]
+
+
+def point_record(x: float, y: float) -> dict:
+    """Build a whitespace record with a box of no size, as pdfium reports between words."""
+    return {'bbox': [x, y, x, y], 'spans': [{'text': ' ', 'font': {'size': 1.0}, 'chars': []}]}
+
+
+class StackedFractionTests(unittest.TestCase):
+    def test_records_stacked_around_a_line_form_a_fraction_within_it(self) -> None:
+        self.assertEqual(assembled(*stacked_fraction('|a b|', '|c d|')), 'F = |a b|/|c d|, G = 1')
+
+    def test_compound_parts_are_parenthesized(self) -> None:
+        self.assertEqual(
+            assembled(*stacked_fraction('2 × p', 'p + q')), 'F = (2 × p)/(p + q), G = 1'
+        )
+
+    def test_narrow_numerator_centered_over_a_wide_denominator_joins_the_line(self) -> None:
+        self.assertEqual(assembled(*stacked_fraction('x', 'abcde', 30.0)), 'F = x/abcde, G = 1')
+
+    def test_records_not_centered_on_each_other_are_no_fraction(self) -> None:
+        self.assertEqual(
+            [flag for _, flag in flagged(*stacked_fraction('x', 'abcde', 20.0))],
+            [False, False, False, False],
+        )
+
+    def test_words_between_whitespace_records_are_no_fraction(self) -> None:
+        # The whitespace pdfium reports between words has boxes of no size.
+        records = [point_record(10, 251), record('To', 12, 242), point_record(17, 254)]
+
+        self.assertEqual([flag for _, flag in flagged(*records)], [False, False, False])
+
+
 def display_fraction(numerator_top: float = 94) -> list[dict]:
     """Build `log(p/(1 − p))= x` in full size, the numerator raised above the denominator.
 

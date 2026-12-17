@@ -10,6 +10,10 @@ quote or list item, with a deliberate break after each line.
 A fraction's denominator, and the text continuing after the fraction, belong
 to the line of its numerator. Single lines are left alone: they cannot be
 told from the short last line of a paragraph holding a formula.
+
+The rows of cases, beside a tall opening brace spanning them, continue the
+equation of the brace, as in ceur-semtab-2024-results. An equation number
+set right of the equation ends its last line.
 """
 
 from dataclasses import replace
@@ -24,6 +28,7 @@ from frompdf.page_context import (
     column_for_line,
     line_is_short,
 )
+from frompdf.regrouping import EQUATION_NUMBER_PATTERN
 
 # Relations between the sides of an equation or inequality.
 RELATIONS = frozenset('=<>≤≥≠≈∼≃≅≡≜∝∈∉⊂⊆⊃⊇→⇒⇔↦≪≫≺≻⪯⪰')
@@ -32,6 +37,13 @@ RELATIONS = frozenset('=<>≤≥≠≈∼≃≅≡≜∝∈∉⊂⊆⊃⊇→⇒
 # relative to their font size, measured from the bottom of one to the top of
 # the next, which also covers lines holding fractions.
 MAX_LINE_GAP_EM = 1.0
+
+# Opening delimiters that can span the rows of cases or a matrix.
+OPENING_DELIMITERS = frozenset('{([')
+
+# A delimiter spanning several rows is at least this many times as tall as
+# its font size.
+TALL_DELIMITER_MIN_HEIGHT_RATIO = 1.5
 
 # Binary operators continuing a formula. The hyphen-minus is left out, as it
 # also marks list items; formulas set it as a minus sign.
@@ -51,12 +63,58 @@ def logical_lines(line_list: list[Line]) -> list[list[Line]]:
             same_physical_line(grouped[-1][-1], line_obj)
             or line_obj.fraction_denominator
             or (after_fraction and same_physical_line(grouped[-1][-2], line_obj))
+            or is_equation_number(grouped[-1], line_obj)
         ):
             grouped[-1].append(line_obj)
         else:
             grouped.append([line_obj])
         after_fraction = line_obj.fraction_denominator and len(grouped[-1]) > 1
     return grouped
+
+
+def is_equation_number(pieces: list[Line], line_obj: Line) -> bool:
+    """Return whether a record is an equation number set right of a line's pieces."""
+    rights = [piece.x2 for piece in pieces if piece.x2 is not None]
+    return (
+        bool(EQUATION_NUMBER_PATTERN.fullmatch(line_obj.text))
+        and line_obj.x1 is not None
+        and len(rights) == len(pieces)
+        and line_obj.x1 >= max(rights)
+        and all(piece.page_no == line_obj.page_no for piece in pieces)
+    )
+
+
+def is_tall_opening_delimiter(piece: Line) -> bool:
+    """Return whether a record is an opening delimiter spanning several rows."""
+    return (
+        piece.text in OPENING_DELIMITERS
+        and piece.font_size is not None
+        and piece.y1 is not None
+        and piece.y2 is not None
+        and piece.y2 - piece.y1 > piece.font_size * TALL_DELIMITER_MIN_HEIGHT_RATIO
+    )
+
+
+def beside_tall_delimiter(previous: list[list[Line]], pieces: list[Line]) -> bool:
+    """Return whether a line starts right of a tall opening delimiter of lines before it.
+
+    The middle of the line lies within the delimiter's height.
+    """
+    first = pieces[0]
+    if first.x1 is None or first.y1 is None or first.y2 is None:
+        return False
+    middle = (first.y1 + first.y2) / 2
+    return any(
+        is_tall_opening_delimiter(piece)
+        and piece.x2 is not None
+        and piece.y1 is not None
+        and piece.y2 is not None
+        and piece.page_no == first.page_no
+        and first.x1 >= piece.x2 - (piece.font_size or 0.0) * 0.25
+        and piece.y1 <= middle <= piece.y2
+        for line_pieces in previous
+        for piece in line_pieces
+    )
 
 
 def line_text(pieces: list[Line]) -> str:
@@ -113,7 +171,8 @@ def display_equations(layouts: dict[int, PageLayout]) -> dict[int, int]:
     An equation needs at least two lines, set off from the running text in the
     same column. Its first line holds a relation, and each further line
     starts with an operator or relation, or follows a line ending with one,
-    closely and in no larger type.
+    closely and in no larger type. The rows of cases, beside a tall opening
+    delimiter of the lines before them, continue it too.
     """
     equation_of_line: dict[int, int] = {}
     for layout in layouts.values():
@@ -130,7 +189,10 @@ def display_equations(layouts: dict[int, PageLayout]) -> dict[int, int]:
                 and runs[-1][-1] == index - 1
                 and column_for_line(lines[index - 1][0], context)
                 == column_for_line(pieces[0], context)
-                and continues_equation(texts[index - 1], texts[index])
+                and (
+                    continues_equation(texts[index - 1], texts[index])
+                    or beside_tall_delimiter([lines[i] for i in runs[-1]], pieces)
+                )
                 and follows_closely(lines[index - 1], pieces, context)
             ):
                 runs[-1].append(index)

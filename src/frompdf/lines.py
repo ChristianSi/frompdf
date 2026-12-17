@@ -5,12 +5,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from difflib import SequenceMatcher
 from itertools import pairwise
-from typing import Literal
+from typing import Literal, cast
 from unicodedata import category, name
 
 from frompdf.line_features import (
     RUNNING_TEXT_MAX_GAP_EM,
     SAME_LINE_SPACE_GAP_EM,
+    line_extent,
     same_physical_line,
     same_running_text_line,
 )
@@ -835,6 +836,59 @@ def fraction_numerator_box(
     return box if centered and not left_aligned_scripts else None
 
 
+def is_stacked_fraction(before: Line, numerator: Line, denominator: Line) -> bool:
+    """Return whether two records form a fraction stacked within the line of the record before.
+
+    In display equations, as `P = |Correct Annotations| / |System Annotations|`
+    in ceur-semtab-2024-results, the numerator is a record of its own, raised
+    above the line, and the denominator one lowered below it, centered on each
+    other. The wider of them starts right after the record before. Both are
+    set larger than scripts of the line, which can be stacked alike, as a
+    superscript above a subscript of the same width.
+    """
+    _, top, before_x2, bottom = line_extent(before)
+    if (
+        top is None
+        or bottom is None
+        or top >= bottom
+        or before_x2 is None
+        or not (before.text and numerator.text and denominator.text)
+        or numerator.fraction_denominator
+        or denominator.fraction_denominator
+        or not before.page_no == numerator.page_no == denominator.page_no
+    ):
+        return False
+    boxes = [(line.x1, line.y1, line.x2, line.y2) for line in (numerator, denominator)]
+    if any(value is None for box in boxes for value in box):
+        return False
+    (nx1, ny1, nx2, ny2), (dx1, dy1, dx2, dy2) = cast(list[Box], boxes)
+    if before.font_size is None or any(
+        part.font_size is None or part.font_size <= before.font_size * SCRIPT_MAX_SIZE_RATIO
+        for part in (numerator, denominator)
+    ):
+        return False
+    font_size = max(before.font_size, 1.0)
+    middle = (top + bottom) / 2
+    start = min(nx1, dx1)
+    return (
+        ny1 < top
+        and (ny1 + ny2) / 2 < middle < (dy1 + dy2) / 2
+        and dy2 > bottom
+        and ny2 <= dy1 + font_size * STACKED_ALIGNMENT_TOLERANCE_EM
+        and abs((nx1 + nx2) - (dx1 + dx2)) / 2 <= font_size * STACKED_ALIGNMENT_TOLERANCE_EM
+        and -font_size * 0.25 <= start - before_x2 < font_size * RUNNING_TEXT_MAX_GAP_EM
+    )
+
+
+def stacked_slot(
+    numerator: Line, denominator: Line, top: float, bottom: float
+) -> tuple[float, float, float, float]:
+    """Return the box a fraction stacked within a line takes up in it."""
+    lefts = [value for value in (numerator.x1, denominator.x1) if value is not None]
+    rights = [value for value in (numerator.x2, denominator.x2) if value is not None]
+    return min(lefts), top, max(rights), bottom
+
+
 def without_space_before_numerator(numerator: Line, box: Box, denominator: Line) -> None:
     """Drop whitespace a PDF puts before a fraction's numerator to center it.
 
@@ -952,6 +1006,22 @@ def line_link_ranges(line_dict: PdfTextLine, areas: Sequence[LinkArea]) -> tuple
     return tuple(runs_of_targets(''.join(text_parts), targets))
 
 
+# A tall delimiter, as the brace of cases built from stacked pieces in
+# ceur-semtab-2024-results, spans several lines of text, at least this many
+# times as tall as its font size.
+TALL_DELIMITER_MIN_HEIGHT_RATIO = 1.5
+
+
+def is_tall_delimiter(line_dict: PdfTextLine) -> bool:
+    """Return whether a line record is a single glyph spanning several lines of text."""
+    chars = visible_chars(line_dict)
+    if len(chars) != 1:
+        return False
+    _, y1, _, y2 = get_bbox(chars[0])
+    size = float(chars[0].get('font', {}).get('size', 1) or 1)
+    return y1 is not None and y2 is not None and y2 - y1 > size * TALL_DELIMITER_MIN_HEIGHT_RATIO
+
+
 def visible_chars(line_dict: PdfTextLine) -> list[PdfTextChar]:
     """Return the characters of a line other than whitespace."""
     return [
@@ -1043,9 +1113,12 @@ def iter_lines(
         # sizes, scripts are judged against all other pieces of the line;
         # glyph boxes, standing in for placeholder sizes, are too unreliable
         # beyond the neighboring pieces.
+        # A tall delimiter, which spans several lines, joins none of them.
         visual_lines = [0]
-        for (left, *_), (right, *_) in pairwise(page_lines):
-            joined = same_running_text_line(left, right) or same_running_text_line(right, left)
+        for (left, left_dict, *_), (right, right_dict, *_) in pairwise(page_lines):
+            joined = (
+                same_running_text_line(left, right) or same_running_text_line(right, left)
+            ) and not (is_tall_delimiter(left_dict) or is_tall_delimiter(right_dict))
             visual_lines.append(visual_lines[-1] + (not joined))
         real_sizes = all(
             float(char.get('font', {}).get('size', 1) or 1) > 1
@@ -1095,6 +1168,16 @@ def iter_lines(
             line_list.append(line_obj)
 
         page_line_objs = [line_obj for line_obj, _, _, _ in page_lines]
+        for before, numerator, denominator in zip(
+            page_line_objs, page_line_objs[1:], page_line_objs[2:], strict=False
+        ):
+            if is_stacked_fraction(before, numerator, denominator):
+                _, top, _, bottom = line_extent(before)
+                assert top is not None and bottom is not None
+                numerator.slot = denominator.slot = stacked_slot(
+                    numerator, denominator, top, bottom
+                )
+                denominator.fraction_denominator = True
         for index, line_obj in enumerate(page_line_objs):
             if line_obj.stacked_limit or line_obj.fraction_denominator:
                 continue

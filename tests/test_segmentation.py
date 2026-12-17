@@ -758,6 +758,17 @@ class SameLineFragmentTests(unittest.TestCase):
         self.assertTrue(same_physical_line(delimiter, text))
         self.assertFalse(same_physical_line(delimiter, next_line))
 
+    def test_record_stacked_within_a_line_shares_it(self) -> None:
+        before = line('F =', 8, x1=100.0, x2=115.0, y1=100.0)
+        numerator = replace(
+            line('a + b', 8, x1=125.0, x2=150.0, y1=92.0), slot=(120.0, 100.0, 150.0, 109.0)
+        )
+        after = line(', G', 8, x1=150.0, x2=165.0, y1=100.0)
+
+        self.assertTrue(same_physical_line(before, numerator))
+        self.assertTrue(same_physical_line(numerator, after))
+        self.assertFalse(same_physical_line(before, replace(numerator, slot=None)))
+
     def test_same_size_text_continues_line_after_label_in_another_face(self) -> None:
         lines = [
             *body_lines(1, block_no=1),

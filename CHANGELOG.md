@@ -13,6 +13,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   code, adapted from `pdftext`, so `pydantic`, `pydantic-settings`, and
   `click` are no longer installed. `pypdfium2` stays pinned to 5.9.0, as it
   was through `pdftext`, since newer versions change some output.
+- Display equations are kept together in reading order instead of being
+  scattered over several paragraphs. Fractions set above and below the line
+  are written as `a/b`, the rows of cases each on a line of their own, and
+  equation numbers follow their equation.
 
 ## 0.2.0 - 2026-12-05
 

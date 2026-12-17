@@ -1,7 +1,11 @@
 import unittest
 from typing import cast
 
-from frompdf.glyph_repairs import decode_double_struck_letters, decode_math_extension_glyphs
+from frompdf.glyph_repairs import (
+    collapse_delimiter_pieces,
+    decode_double_struck_letters,
+    decode_math_extension_glyphs,
+)
 from frompdf.lines import iter_lines
 from frompdf.models import InlineRange
 from frompdf.text_extraction import Page
@@ -89,6 +93,42 @@ class MathExtensionGlyphTests(unittest.TestCase):
 
         self.assertEqual(line.text, 'P\u0302(')
         self.assertEqual(line.ranges, (InlineRange(0, 2, 'italic'),))
+
+
+def stacked_span(pieces: str) -> dict:
+    """Build a span of delimiter pieces stacked 10 units apart."""
+    return {
+        'text': pieces,
+        'font': {'name': 'CMEX10', 'size': 10.0},
+        'chars': [
+            {'char': char, 'bbox': [0.0, 10.0 * index, 8.0, 10.0 * index + 10.0], 'rotation': 0}
+            for index, char in enumerate(pieces)
+        ],
+    }
+
+
+def collapsed(span_dict: dict) -> dict:
+    page = cast(Page, {'blocks': [{'lines': [{'bbox': [0, 0, 8, 50], 'spans': [span_dict]}]}]})
+    collapse_delimiter_pieces([page])
+    return span_dict
+
+
+class DelimiterPieceTests(unittest.TestCase):
+    def test_stacked_brace_pieces_become_a_brace_covering_them(self) -> None:
+        span_dict = collapsed(stacked_span('⎧⎪⎨⎪⎩'))
+
+        self.assertEqual(span_dict['text'], '{')
+        self.assertEqual([char['char'] for char in span_dict['chars']], ['{'])
+        self.assertEqual(span_dict['chars'][0]['bbox'], [0.0, 0.0, 8.0, 50.0])
+
+    def test_parenthesis_and_bracket_pieces_become_their_delimiters(self) -> None:
+        self.assertEqual(collapsed(stacked_span('⎛⎜⎝'))['text'], '(')
+        self.assertEqual(collapsed(stacked_span('⎤⎦'))['text'], ']')
+
+    def test_extensions_alone_or_mixed_pieces_are_kept(self) -> None:
+        self.assertEqual(collapsed(stacked_span('⎪⎪'))['text'], '⎪⎪')
+        self.assertEqual(collapsed(stacked_span('⎧⎞'))['text'], '⎧⎞')
+        self.assertEqual(collapsed(stacked_span('⎧'))['text'], '⎧')
 
 
 class DoubleStruckLetterTests(unittest.TestCase):

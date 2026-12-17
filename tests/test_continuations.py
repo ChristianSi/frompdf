@@ -15,6 +15,7 @@ from frompdf.continuations import (
     continues_across_boundary,
     document_indents_paragraphs,
     ends_open_sentence,
+    is_enclosed,
     is_heading_like,
     join_fragments,
     line_separator,
@@ -389,6 +390,18 @@ class SameLineFragmentTests(unittest.TestCase):
         fragments = build_page_fragments(block, {1: PageNumber(1, None)}, Counter(), set(), set())
 
         self.assertEqual(join_fragments(fragments).text, 'a well-known fact\nof interest')
+
+
+class EnclosedFractionPartTests(unittest.TestCase):
+    def test_parts_enclosed_as_a_whole_need_no_parentheses(self) -> None:
+        for text in ('|System Annotations|', '(a + b)', '[x, (y)]', '‖v‖'):
+            with self.subTest(text=text):
+                self.assertTrue(is_enclosed(text))
+
+    def test_parts_closed_before_their_end_are_not_enclosed(self) -> None:
+        for text in ('(a) + (b)', '|a| + |b|', '(a', 'a', '|'):
+            with self.subTest(text=text):
+                self.assertFalse(is_enclosed(text))
 
 
 if __name__ == '__main__':

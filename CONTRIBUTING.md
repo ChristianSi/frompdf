@@ -244,7 +244,8 @@ The implementation is split into focused modules under `src/frompdf`:
 - `emphasis.py` adjusts bold and italic ranges so their Markdown delimiters
   are valid and nested, and renders scripts and emphasis together.
 - `equations.py` recognizes display equations running over several lines,
-  set off from the text, with operators or relations at their line breaks.
+  set off from the text, with operators or relations at their line breaks,
+  or with the rows of cases beside a tall brace.
 - `escaping.py` escapes text that Markdown would otherwise read as syntax,
   checking inline characters everywhere and block syntax at line starts.
 - `figures.py` recognizes pictures from the regions of the drawings of a
@@ -258,9 +259,11 @@ The implementation is split into focused modules under `src/frompdf`:
 - `front_matter.py` renders subtitles, author names, and chapter labels near
   document titles as bold paragraphs and drops ornaments between them.
 - `glyph_repairs.py` reduces glyphs mapped to lists of alternative spaces or
-  dashes to one character, repairs detached diacritics, removes icon-font
-  glyphs, decodes glyphs of TeX math extension fonts and capitals of
-  blackboard bold fonts, and restores private-use bullets of symbol fonts.
+  dashes, or to a math symbol with a variation selector, to one character,
+  repairs detached diacritics, removes icon-font glyphs, decodes glyphs of
+  TeX math extension fonts and capitals of blackboard bold fonts, replaces
+  the stacked pieces of tall delimiters with the delimiter, and restores
+  private-use bullets of symbol fonts.
 - `glyph_weight.py` recognizes bold fonts whose names do not tell their
   style by the stroke widths of their glyph outlines, compared with those of
   the body font.
@@ -319,6 +322,9 @@ The implementation is split into focused modules under `src/frompdf`:
   and images with their size in pixels, leaving out fully transparent ones.
 - `segmentation.py` combines extracted block hints with page-local geometry
   and typography to find Markdown block boundaries.
+- `regrouping.py` regroups the extracted lines and blocks of each page where
+  display math sets pieces apart: stacked delimiter pieces, equation numbers,
+  and the pieces of display equations.
 - `scripts.py` slices and joins annotated plain text, preserving inline
   ranges through text repair, and renders `<sup>`/`<sub>` tags at serialization.
 - `tables.py` recognizes tables framed by connected rules, or ruled off around
@@ -328,7 +334,8 @@ The implementation is split into focused modules under `src/frompdf`:
 - `text_extraction.py` reads the characters of each page with pypdfium2,
   with their boxes, fonts, and rotations, and groups them into spans, lines,
   and blocks in a rough reading order. It is adapted from `pdftext`, whose
-  license is in `LICENSE-pdftext.txt`.
+  license is in `LICENSE-pdftext.txt`; keep changes to it minimal and add
+  new grouping rules elsewhere, as in `regrouping.py`.
 - `unhyphenation.py` repairs words, unspaced dashes, and URLs split across
   physical lines, using document-wide evidence where available. This
   includes the parts of hyphenated compounds, which decide on hyphens within
@@ -341,7 +348,10 @@ Important concepts:
   tells whether pieces of one visual line need a space between them, whether
   it is the denominator of an inline fraction ending the preceding record, and
   whether it belongs to the limits below the last word of the record before
-  them, as under `argmax`. It also records where the text after its first word
+  them, as under `argmax`. The numerator and denominator of a fraction
+  stacked within a line of a display equation have a slot: the box they take
+  up in that line, which decides whether they share a visual line with
+  other pieces. It also records where the text after its first word
   starts, which is where a list item's text follows its marker, and the
   horizontal extent of each word, which tells the table cells its pieces
   belong to.
@@ -384,10 +394,19 @@ The current pipeline is roughly:
    end where the font or rotation changes, after a line break or a line-end
    hyphen, and before a superscript; spans into lines, which end after such
    breaks and before a span starting below the line; and lines into blocks,
-   by the distances between their centers compared with the median
-   distances on the page. Blocks are sorted top to bottom, then left to
-   right. Mathematical italic letters of math italic fonts become plain
-   letters, as these fonts are rendered in italics.
+   by the distances between their centers compared with the median distances
+   on the page. Blocks are sorted top to bottom, then left to right. Then
+   lines and blocks are regrouped where display math sets pieces apart,
+   taking the lines of each page in the order of the PDF. The stacked
+   pieces of a tall delimiter form one line. An equation number set at least
+   a line's height beside a line, on a baseline shifted by 0.4 of it, as
+   beside a denominator, starts a line of its own. A block continues with a
+   block starting right of all of it, within 0.75 of its height, beside its
+   last line, as the pieces of a display equation, which pdfium reports as
+   lines of their own wherever the baseline changes; a numerator starts
+   where its wider denominator below it starts. An equation number beside a
+   block belongs to it. Mathematical italic letters of math italic fonts become plain letters,
+   as these fonts are rendered in italics.
 2. Take the geometry of hidden text over ink, as OCR places it over or
    below scanned pages, from the page rendered at 300 pixels per inch, as
    the OCR geometry is only estimated. Text is hidden if drawn invisibly, or
@@ -425,19 +444,22 @@ The current pipeline is roughly:
    hyphen ending the line. Glyphs of Advent's pi fonts, whose layouts are
    unknown, are decoded where they have been seen in documents. Reduce glyphs
    whose Unicode mapping lists alternative characters, all whitespace or all
-   dashes, to a space or their first dash. Repair detached, geometrically
-   positioned diacritics in the raw data, including the accents of these
-   fonts, keeping a combining accent where no precomposed letter exists,
-   remove glyphs from icon fonts, and decode TeX math extension glyphs that
-   the text extraction reports by their font codes. Capitals of blackboard
-   bold fonts become double-struck letters. Restore bullets of symbol fonts,
-   which the text extraction drops as private-use characters. Move scripts
-   that the text extraction set apart, in a block of their own or stacked
-   below or above another script, back into the line records they belong to; a
-   record mostly in script size is measured against its largest glyphs. Merge
-   touching records of small glyphs centered below a numerator into one
-   denominator, which starts with a radical sign reaching down beside it from
-   the numerator's record.
+   dashes, to a space or their first dash, and a math symbol followed by
+   VARIATION SELECTOR-1, as TeX's big operators are mapped, to the symbol.
+   Repair detached, geometrically positioned diacritics in the raw data,
+   including the accents of these fonts, keeping a combining accent where no
+   precomposed letter exists, remove glyphs from icon fonts, and decode TeX
+   math extension glyphs that the text extraction reports by their font codes.
+   Capitals of blackboard bold fonts become double-struck letters. The stacked
+   pieces of tall delimiters, such as a brace spanning the rows of cases,
+   become the delimiter. Restore bullets of symbol fonts, which the text
+   extraction drops as private-use characters. Move scripts that the text
+   extraction set apart, in a block of their own or stacked below or above
+   another script, back into the line records they belong to; a record mostly
+   in script size is measured against its largest glyphs. Merge touching
+   records of small glyphs centered below a numerator into one denominator,
+   which starts with a radical sign reaching down beside it from the
+   numerator's record.
 3. Flatten the result into line records with geometry, typography, and
    conservative character-level superscript/subscript annotations. When
    the text extraction puts small glyphs into a line record of their own,
@@ -453,7 +475,13 @@ The current pipeline is roughly:
    with the line continuing after the wider of numerator and denominator, are
    marked as fraction denominators, and so are records in full size centered
    below text ending the preceding record that lies entirely above them, with
-   a glyph in full size, as in display equations. Neither part of a small
+   a glyph in full size, as in display equations. In display equations, a
+   numerator may also be a record of its own, raised above the line of the
+   record before it, with the denominator lowered below that line, both
+   larger than scripts and centered on each other, the wider of them starting
+   right after the record before. Both then take up a slot within that line.
+   Tall delimiters spanning several lines join no line of running text when
+   scripts are judged. Neither part of a small
    fraction is a script of the text around it; a numerator in full size keeps
    its own scripts. Whitespace before a numerator centered over a wider
    denominator that starts right after the preceding text is dropped. Records
@@ -607,8 +635,10 @@ The current pipeline is roughly:
     short of the column's right edge, in one column. The first holds a
     relation, such as `=` or `≤`; each further line starts with an operator or
     relation, or follows a line ending with one, closely and in no larger
-    type. They are never block quotes or list items and are never joined with
-    other blocks.
+    type; the rows of cases starting beside a tall opening delimiter of the
+    lines before, within its height, continue it too. An equation number set
+    right of a line ends it. They are never block quotes or list items and are
+    never joined with other blocks.
 12. Join blocks continuing at the top of the next column or page. Similar
     typography, a full last line, a non-indented first line, and consistent
     block-quote classification are required. An open sentence, a lower-case
@@ -631,18 +661,21 @@ The current pipeline is roughly:
     with a space or nothing, depending on reported whitespace and the gap
     between them, unless they are too far apart to be running text, and append
     fraction denominators to their numerators after a slash, writing a radical
-    over a compound denominator as `√(…)`. Limits follow the word above them
-    as a subscript, with their rows separated by commas. Then repair words and
-    unspaced dashes split across physical lines within each block, preserving
-    script ranges and attributing words joined across pages to their starting
-    page. A word after an elided word and its apostrophe, as `l’ex-`, is
-    judged by itself. URLs and DOIs broken at a line end are joined first,
-    top-down, with the next line's first token if it has the structure of a
-    URL within it, or a value after a `=`, unless a change of script level, as
-    before a note marker, lies between them. A token starting another URL only
-    continues a URL ending in `/`. URLs without a scheme or `www.`, a domain
-    with a top-level domain of letters followed by a path, are only joined
-    where they end in `/`, `_`, `=`, or `&`.
+    over a compound denominator as `√(…)`. Compound denominators, and
+    numerators that are records of their own, are parenthesized unless
+    delimiters enclose them as a whole, as `|System Annotations|`. Limits
+    follow the word above them as a subscript, with their rows separated by
+    commas. Then repair words and unspaced dashes split across physical lines
+    within each block, preserving script ranges and attributing words joined
+    across pages to their starting page. A word after an elided word and its
+    apostrophe, as `l’ex-`, is judged by itself. URLs and DOIs broken at a
+    line end are joined first, top-down, with the next line's first token if
+    it has the structure of a URL within it, or a value after a `=`, unless a
+    change of script level, as before a note marker, lies between them. A
+    token starting another URL only continues a URL ending in `/`. URLs
+    without a scheme or `www.`, a domain with a top-level domain of letters
+    followed by a path, are only joined where they end in `/`, `_`, `=`, or
+    `&`.
 14. Reclassify heading-like paragraphs using size and confirmed title
     candidates, which take precedence over block quotes. Blocks without
     letters or digits never become headings. In the front matter following the

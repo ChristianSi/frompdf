@@ -12,6 +12,7 @@ from frompdf.line_features import (
     ends_sentence,
     is_prose_line,
     is_textual_line,
+    line_extent,
     same_physical_line,
     same_running_text_line,
     significant_style_change,
@@ -410,23 +411,48 @@ def line_separator(left: Line, right: Line) -> str:
     """
     if not same_running_text_line(left, right):
         return '\n'
-    assert left.x2 is not None
-    assert right.x1 is not None
+    left_x2, right_x1 = line_extent(left)[2], line_extent(right)[0]
+    assert left_x2 is not None
+    assert right_x1 is not None
     font_size = max(left.font_size or 0.0, right.font_size or 0.0, 1.0)
     if (
         left.space_after
         or right.space_before
-        or right.x1 - left.x2 >= font_size * SAME_LINE_SPACE_GAP_EM
+        or right_x1 - left_x2 >= font_size * SAME_LINE_SPACE_GAP_EM
     ):
         return ' '
     return ''
 
 
-def fraction_part(value: AnnotatedText) -> AnnotatedText:
-    """Return the denominator of an inline fraction, parenthesized if it is compound.
+# Delimiters enclosing a part of a fraction as a whole, such as the bars of
+# `|System Annotations|` in ceur-semtab-2024-results, by their closing ones.
+ENCLOSING_DELIMITERS = {'(': ')', '[': ']', '{': '}', '|': '|', '‖': '‖', '⟨': '⟩'}
 
-    A radical starting the denominator covers all of it, as in `√(s²−f²)`.
+
+def is_enclosed(text: str) -> bool:
+    """Return whether a text is enclosed as a whole by a pair of delimiters."""
+    opening = text[:1]
+    closing = ENCLOSING_DELIMITERS.get(opening)
+    if len(text) < 2 or closing is None or not text.endswith(closing):
+        return False
+    if opening == closing:
+        return closing not in text[1:-1]
+    depth = 0
+    for index, char in enumerate(text):
+        depth += (char == opening) - (char == closing)
+        if depth == 0 and index < len(text) - 1:
+            return False
+    return True
+
+
+def fraction_part(value: AnnotatedText) -> AnnotatedText:
+    """Return a part of an inline fraction, parenthesized if it is compound.
+
+    A radical starting it covers all of it, as in `√(s²−f²)`. A part enclosed
+    as a whole by delimiters needs no parentheses.
     """
+    if is_enclosed(value.text):
+        return value
     if value.text.startswith('√') and len(value.text) > 2:
         return value.slice(0, 1) + AnnotatedText('(') + value.slice(1) + AnnotatedText(')')
     if any(char.isspace() or char in FRACTION_OPERATORS for char in value.text):
@@ -450,6 +476,8 @@ def physical_line_texts(line_list: list[Line], hard_break_ids: set[int]) -> list
     # Limits below the last word of the previous line, and their last record.
     limits: AnnotatedText | None = None
     last_limit: Line | None = None
+    # Where the text of the previous line starts in the last visual line.
+    previous_start = 0
     for line in line_list:
         text = AnnotatedText(line.text, line.ranges) + AnnotatedText(
             HARD_LINE_BREAK if id(line) in hard_break_ids else ''
@@ -482,7 +510,12 @@ def physical_line_texts(line_list: list[Line], hard_break_ids: set[int]) -> list
             and previous.line_no_on_page == line.line_no_on_page - 1
         ):
             # The text after the fraction continues the numerator's line, if
-            # need be after a denominator wider than the numerator.
+            # need be after a denominator wider than the numerator. A
+            # numerator stacked within the line is a record of its own.
+            if previous.slot is not None:
+                texts[-1] = texts[-1].slice(0, previous_start) + fraction_part(
+                    texts[-1].slice(previous_start)
+                )
             texts[-1] = texts[-1] + AnnotatedText('/') + fraction_part(text)
             if previous.x2 is not None and line.x2 is not None:
                 widened = replace(
@@ -510,8 +543,11 @@ def physical_line_texts(line_list: list[Line], hard_break_ids: set[int]) -> list
         after_fraction = False
         if separator == '\n':
             texts.append(text)
+            previous_start = 0
         else:
-            texts[-1] = texts[-1] + AnnotatedText(separator) + text
+            texts[-1] = texts[-1] + AnnotatedText(separator)
+            previous_start = len(texts[-1].text)
+            texts[-1] = texts[-1] + text
         previous = line
     if limits is not None:
         texts[-1] = texts[-1] + subscript(limits)

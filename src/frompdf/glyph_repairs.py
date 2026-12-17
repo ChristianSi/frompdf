@@ -1,15 +1,15 @@
 import re
 from collections import defaultdict
 from collections.abc import Sequence
+from typing import cast
 from unicodedata import category, name, normalize
 
-from frompdf.lines import get_bbox, is_math_italic_span, span_char_text_ranges
+from frompdf.lines import Box, get_bbox, is_math_italic_span, span_char_text_ranges, union_box
+from frompdf.regrouping import DELIMITER_PIECES
 from frompdf.text_extraction import (
     Char as PdfTextChar,
 )
-from frompdf.text_extraction import (
-    Page,
-)
+from frompdf.text_extraction import Page
 from frompdf.text_extraction import (
     Span as PdfTextSpan,
 )
@@ -319,15 +319,29 @@ def normalize_detached_diacritics(page_list: Sequence[Page]) -> None:
                         char_dict['char'] = replacement
 
 
+# TeX's math extension fonts map their big operators to the operator followed
+# by VARIATION SELECTOR-1, as `∑︀` in ceur-semtab-2024-results, which adds
+# nothing to the text.
+VARIATION_SELECTOR_1 = '\ufe00'
+
+
 def alternative_mapping(chars: Sequence[str]) -> str | None:
     """Return the character a glyph's alternative Unicode mappings stand for, if they are.
 
     Distinct whitespace characters stand for a space, distinct dashes, among
-    which a soft hyphen may be listed, for the first of them. Other sequences,
+    which a soft hyphen may be listed, for the first of them. A math symbol
+    followed by VARIATION SELECTOR-1 stands for the symbol. Other sequences,
     such as the letters of ligatures, are real text.
     """
     if len(chars) < 2 or len(set(chars)) != len(chars):
         return None
+    if (
+        len(chars) == 2
+        and chars[1] == VARIATION_SELECTOR_1
+        and len(chars[0]) == 1
+        and category(chars[0]) == 'Sm'
+    ):
+        return chars[0]
     if all(char.isspace() for char in chars):
         return ' '
     dashes = [char for char in chars if char != SOFT_HYPHEN]
@@ -365,9 +379,18 @@ def collapse_span_alternative_mappings(span_dict: PdfTextSpan) -> None:
         if replacement is not None and x1 is not None and x2 is not None and x2 > x1:
             groups.append((start, end, replacement))
         start = end
+    replace_char_runs(span_dict, groups)
+
+
+def replace_char_runs(span_dict: PdfTextSpan, groups: Sequence[tuple[int, int, str]]) -> None:
+    """Replace runs of a span's characters with one character each, in place.
+
+    groups holds the start and end index of each run and its replacement,
+    which takes the box covering the run. The span's text changes alike.
+    """
     if not groups:
         return
-
+    chars = span_dict.get('chars', [])
     text = span_dict.get('text', '')
     text_ranges = span_char_text_ranges(span_dict)
     for start, end, replacement in reversed(groups):
@@ -377,9 +400,66 @@ def collapse_span_alternative_mappings(span_dict: PdfTextSpan) -> None:
         text_start = min(range_start for range_start, _ in ranges)
         text_end = max(range_end for _, range_end in ranges)
         text = text[:text_start] + replacement + text[text_end:]
+        boxes = [get_bbox(char) for char in chars[start:end]]
+        if all(None not in box for box in boxes):
+            chars[start]['bbox'] = list(union_box(cast(list[Box], boxes)))
         chars[start]['char'] = replacement
         del chars[start + 1 : end]
     span_dict['text'] = text
+
+
+# The pieces of tall delimiters and other signs that TeX stacks, which the
+# text extraction joins into one line, by the character they build. The
+# extension of braces belongs to both, so it decides on neither.
+DELIMITER_PIECE_FAMILIES = {
+    '{': '⎧⎨⎩',
+    '}': '⎫⎬⎭',
+    '(': '⎛⎜⎝',
+    ')': '⎞⎟⎠',
+    '[': '⎡⎢⎣',
+    ']': '⎤⎥⎦',
+    '∫': '⌠⎮⌡',
+    '∑': '⎲⎳',
+}
+BRACE_EXTENSION = '⎪'
+
+
+def stacked_delimiter(pieces: str) -> str | None:
+    """Return the character that stacked pieces build, if they all belong to one."""
+    family = set(pieces) - {BRACE_EXTENSION}
+    return next(
+        (
+            character
+            for character, members in DELIMITER_PIECE_FAMILIES.items()
+            if family and family <= set(members)
+        ),
+        None,
+    )
+
+
+def collapse_delimiter_pieces(page_list: Sequence[Page]) -> None:
+    """Replace the stacked pieces of tall delimiters with the delimiter they build, in place.
+
+    A brace spanning the rows of cases, as in ceur-semtab-2024-results,
+    becomes `{`.
+    """
+    for page_dict in page_list:
+        for block_dict in page_dict.get('blocks', []):
+            for line_dict in block_dict.get('lines', []):
+                for span_dict in line_dict.get('spans', []):
+                    chars = span_dict.get('chars', [])
+                    groups: list[tuple[int, int, str]] = []
+                    start = 0
+                    while start < len(chars):
+                        end = start
+                        while end < len(chars) and chars[end].get('char') in DELIMITER_PIECES:
+                            end += 1
+                        pieces = ''.join(char.get('char', '') for char in chars[start:end])
+                        replacement = stacked_delimiter(pieces) if end - start > 1 else None
+                        if replacement is not None:
+                            groups.append((start, end, replacement))
+                        start = max(end, start + 1)
+                    replace_char_runs(span_dict, groups)
 
 
 def is_icon_span(span_dict: PdfTextSpan) -> bool:

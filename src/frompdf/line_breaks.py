@@ -102,7 +102,8 @@ def may_break_between(
     """Return whether nothing rules out a deliberate break between two lines.
 
     Hyphenated words are never broken, nor are fragments with few letters or
-    digits, such as pieces of mathematical notation. Neither are sentences
+    digits, such as pieces of mathematical notation, nor fractions before their
+    denominators, which belong to the line of the numerator. Neither are sentences
     continuing in lower case, unless the lines are known to be set line by
     line, as in verse. With lone_address_starts_line, an e-mail address or
     URL on a line of its own does not count as a continuation.
@@ -110,6 +111,7 @@ def may_break_between(
     return (
         left.page_no == right.page_no
         and not same_physical_line(left, right)
+        and not right.fraction_denominator
         and has_line_content(left)
         and has_line_content(right)
         and not ends_word_break_hyphen(left.text)

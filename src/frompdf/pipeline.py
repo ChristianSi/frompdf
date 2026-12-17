@@ -12,6 +12,7 @@ from frompdf.figures import find_figures
 from frompdf.font_sizes import restore_font_sizes
 from frompdf.glyph_repairs import (
     collapse_alternative_mappings,
+    collapse_delimiter_pieces,
     decode_double_struck_letters,
     decode_math_extension_glyphs,
     normalize_detached_diacritics,
@@ -37,6 +38,7 @@ from frompdf.page_edges import (
     remove_headers_and_footers,
 )
 from frompdf.reading_order import order_lines_for_reading
+from frompdf.regrouping import regroup_pages
 from frompdf.rules import extract_drawings, extract_rules
 from frompdf.tables import find_tables
 from frompdf.text_extraction import extract_pages
@@ -58,6 +60,7 @@ def extract_markdown(
     """
     input_path = Path(input_file_name)
     page_list = extract_pages(input_path)
+    regroup_pages(page_list)
     plain_math_italic_letters(page_list)
     restore_font_sizes(input_path, page_list)
     ocr_layout = repair_ocr_text_layers(input_path, page_list)
@@ -67,6 +70,7 @@ def extract_markdown(
     insert_missing_word_spaces(page_list, ocr_layout.pages)
     remove_icon_glyphs(page_list)
     decode_math_extension_glyphs(page_list)
+    collapse_delimiter_pieces(page_list)
     decode_double_struck_letters(page_list)
     restore_private_use_bullets(page_list)
     attach_stray_scripts(page_list)

@@ -98,6 +98,38 @@ class DisplayEquationTests(unittest.TestCase):
             [[numerator, denominator, after], [below]],
         )
 
+    def test_rows_beside_a_tall_brace_continue_its_equation(self) -> None:
+        brace = line('{', TOP, 160, size=10.0)
+        brace = replace(brace, x2=165.0, y2=TOP + 34)
+        rows = [line('0.8, if a', TOP, 165), line('0.7, if b', TOP + 12, 165)]
+        last = line('0, otherwise;', TOP + 24, 165)
+        lines = page([line('f(x) =', TOP + 12, 120), brace, *rows, last])
+
+        self.assertEqual(
+            equation_texts(lines), [['f(x) =', '{', '0.8, if a', '0.7, if b', '0, otherwise;']]
+        )
+
+    def test_rows_below_a_brace_of_one_row_do_not_continue_it(self) -> None:
+        brace = replace(line('{', TOP, 160), x2=165.0)
+        lines = page(
+            [
+                line('f(x) =', TOP, 120),
+                brace,
+                line('0.8, if a', TOP, 165),
+                line('0.7, if b', TOP + 12, 165),
+            ]
+        )
+
+        self.assertEqual(equation_texts(lines), [])
+
+    def test_equation_number_right_of_a_line_ends_it(self) -> None:
+        row = line('0, otherwise;', 130, 165)
+        number = line('(2)', 118, 380)
+        prose_number = line('(2)', 118, 100)
+
+        self.assertEqual(logical_lines([row, number]), [[row, number]])
+        self.assertEqual(logical_lines([row, prose_number]), [[row], [prose_number]])
+
 
 class EquationBlockTests(unittest.TestCase):
     def test_equation_forms_one_paragraph_breaking_after_each_line(self) -> None:

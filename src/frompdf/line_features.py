@@ -122,24 +122,29 @@ def has_alphanumeric(text: str) -> bool:
     return any(character.isalnum() for character in text)
 
 
+def line_extent(line: Line) -> tuple[float | None, float | None, float | None, float | None]:
+    """Return the box a record takes up within its line of text.
+
+    This is the record's own box unless it is stacked within the line.
+    """
+    return line.slot if line.slot is not None else (line.x1, line.y1, line.x2, line.y2)
+
+
 def same_physical_line(left: Line, right: Line) -> bool:
     """Return whether pdftext emitted adjacent fragments from one visual line."""
-    if None in {left.x1, left.y1, left.x2, right.x1, right.y1}:
+    _, left_top, left_x2, left_bottom = line_extent(left)
+    right_x1, right_top, _, right_bottom = line_extent(right)
+    if left_x2 is None or right_x1 is None or left_top is None or right_top is None:
         return False
-    assert left.x1 is not None
-    assert left.y1 is not None
-    assert left.x2 is not None
-    assert right.x1 is not None
-    assert right.y1 is not None
     font_size = max(left.font_size or 0.0, right.font_size or 0.0, 1.0)
     tolerance = font_size * 0.35
     # Tops differ at tall delimiters, which are centered on the text instead.
-    same_band = abs(right.y1 - left.y1) <= tolerance or (
-        left.y2 is not None
-        and right.y2 is not None
-        and abs((right.y1 + right.y2) - (left.y1 + left.y2)) / 2 <= tolerance
+    same_band = abs(right_top - left_top) <= tolerance or (
+        left_bottom is not None
+        and right_bottom is not None
+        and abs((right_top + right_bottom) - (left_top + left_bottom)) / 2 <= tolerance
     )
-    return same_band and right.x1 >= left.x2 - font_size * 0.25
+    return same_band and right_x1 >= left_x2 - font_size * 0.25
 
 
 # Pieces of one visual line further apart than this, relative to the larger
@@ -162,10 +167,11 @@ def same_running_text_line(left: Line, right: Line) -> bool:
     """Return whether adjacent fragments of one visual line belong to the same running text."""
     if not same_physical_line(left, right):
         return False
-    assert left.x2 is not None
-    assert right.x1 is not None
+    left_x2, right_x1 = line_extent(left)[2], line_extent(right)[0]
+    assert left_x2 is not None
+    assert right_x1 is not None
     font_size = max(left.font_size or 0.0, right.font_size or 0.0, 1.0)
-    return right.x1 - left.x2 < font_size * RUNNING_TEXT_MAX_GAP_EM
+    return right_x1 - left_x2 < font_size * RUNNING_TEXT_MAX_GAP_EM
 
 
 # A short piece of a visual line in script-sized type, such as a formula

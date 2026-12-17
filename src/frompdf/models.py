@@ -79,6 +79,11 @@ class Line:
     # Whether the text is the denominator of an inline fraction whose numerator
     # ends the preceding line record.
     fraction_denominator: bool = field(default=False, kw_only=True)
+    # The box that a record stacked within a line of text takes up in it, as
+    # the numerator and denominator of a display fraction set above and below
+    # the line: the horizontal extent of the stacked records, and the top and
+    # bottom of the line. None for other records.
+    slot: tuple[float, float, float, float] | None = field(default=None, kw_only=True)
     # Whether the text is set below the last word of the line record before
     # the first of its kind, as the limits under `argmax`, with the line
     # continuing after them.

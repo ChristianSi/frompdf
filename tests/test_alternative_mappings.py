@@ -51,6 +51,10 @@ class AlternativeMappingTests(unittest.TestCase):
     def test_alternative_dashes_stand_for_the_first_dash(self) -> None:
         self.assertEqual(alternative_mapping(list('-\xad‐')), '-')
 
+    def test_math_symbol_with_variation_selector_stands_for_the_symbol(self) -> None:
+        self.assertEqual(alternative_mapping(['∑', '\ufe00']), '∑')
+        self.assertIsNone(alternative_mapping(['a', '\ufe00']))
+
     def test_ligature_letters_are_text(self) -> None:
         self.assertIsNone(alternative_mapping(list('ffi')))
 
