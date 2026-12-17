@@ -1,5 +1,7 @@
-[[PAGE:1]]REVISTA CIENTÍFICA INTER E
-TRANSDISCIPLINAR
+[[PAGE:1]]![](intertrans-espacologia-img/p01-1.png)
+
+*REVISTA CIENTÍFICA INTER E
+TRANSDISCIPLINAR*
 
 **Wallace Lopes**
 
@@ -50,7 +52,8 @@ das totalidades em movimento.
 > *A Natureza ama esconder-se*\
 > Heráclito de Éfeso (550-480 a.C.)
 >
-> *Tudo que é sólido desmancha no ar...*\
+> *Tudo que é sólido desmancha no ar...*
+>
 > Karl Marx e Friedrich Engels (Manifesto Comunista -1848)
 
 A relação introdutória entre espaço e filosofias sempre existiu; desde o Ocidente clássico
