@@ -25,6 +25,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   layers, ordinary text no longer becomes headings or block quotes, and
   paragraphs are no longer split in the middle. Words in lines of scanned
   text are no longer run together at wide sentence spaces.
+- Lines of scanned text no longer seem to end at dark borders along the
+  edge of the scan, or where their text layer sets the spaces after them,
+  which broke lines and paragraphs. Specks along the edge of a scan that OCR
+  read as text are dropped.
+- Running headers with page numbers misread by OCR, as `l6` or `ig`, are
+  removed, and so are page numbers standing alone at the foot of pages
+  without running headers, as on the first pages of chapters.
 
 ## 0.2.0 - 2026-12-05
 

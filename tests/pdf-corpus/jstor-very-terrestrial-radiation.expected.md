@@ -733,7 +733,44 @@ radiation to the sky applied to the
 meteorological data under clear, and cloudy,
 nocturnal conditions, respectively.
 
-sion of the earth's radiation, because the emissivity
+The equation rests upon the observed fact
+that AT1: AT2 5: 2, which holds good for
+both tropical and temperate regions; also upon
+the fact that there is no difference between the
+mean temperature of clear and cloudy days;
+and the numerical coefficients are chosen on
+the assumption that the average air transmission
+is the same for either day or' night. This
+I find to be justified so far as the radiation of
+the measuring instrument to the sky is concerned,
+but it does not hold, in general, for the
+surface of the ground. Hence there arises a
+discrepancy. For example, if we let T = the
+mean day temperature, 292? Abs. C., and take
+the average transmission of instrumental radiation
+as 40 per cent. for clear sky, we have the
+effective transmission of a unit of energy with
+a cloudy sky 2/5 X 0.40 = 0.16, and the
+average transmission for day sky, assuming
+that there are as many clear days as cloudy, is
+0.28. The mean transmission for an average
+day and a clear night becomes
+
+a = -1 (0.28 + 0.40) = 0.34;
+and the mean effective transmission for an
+average day and a cloudy night is
+
+b =. i(0.28 + 0.16) = 0.22.
+For mean temperate values,
+T-AT, 292 - 10
+T
+\-
+AT 292- = .9792,
+
+# 1 1 - - .34e .34e = (.9792)4 = .9196, l - .22e e = .585.
+
+But this is practically the effective transmission
+of the earth's radiation, because the emissivity
 of the earth is nearly that of a black
 body. Nevertheless, e by the computation is
 nearly 50 per cent. larger than the transmission
@@ -754,14 +791,6 @@ convection remains in the circulation of the
 air so long that it does not affect the diurnal
 changes on which the equation is based.
 
-The equation rests upon the observed fact
-that AT1: AT2 5: 2, which holds good for
-both tropical and temperate regions; also upon
-the fact that there is no difference between the
-mean temperature of clear and cloudy days;
-and the numerical coefficients are chosen on
-the assumption that the average air transmis-
-
 A similar computation for the tropics gave
 the result that e has only about one third of
 the value derived from measures in the temperate
@@ -774,22 +803,6 @@ the relations between radiation and convection.
 Evidently there may be some ambiguity
 about the term "terrestrial radiation,"
 unless we limit our definitions very carefully.
-
-sion is the same for either day or' night. This
-I find to be justified so far as the radiation of
-the measuring instrument to the sky is concerned,
-but it does not hold, in general, for the
-surface of the ground. Hence there arises a
-discrepancy. For example, if we let T = the
-mean day temperature, 292? Abs. C., and take
-the average transmission of instrumental radiation
-as 40 per cent. for clear sky, we have the
-effective transmission of a unit of energy with
-a cloudy sky 2/5 X 0.40 = 0.16, and the
-average transmission for day sky, assuming
-that there are as many clear days as cloudy, is
-0.28. The mean transmission for an average
-day and a clear night becomes
 
 As a check upon these measures I have used
 my determination of the transmission of the
@@ -804,26 +817,9 @@ its radiation invades regions of the spectrum
 where the atmospheric absorption is
 especially large.9 FRANK W. VERY
 
-WESTWOOD ASTROPHYSICAL OBSERVATORY,
-December, 1913
+> WESTWOOD ASTROPHYSICAL OBSERVATORY,
+> December, 1913
 
-a = -1 (0.28 + 0.40) = 0.34;
-and the mean effective transmission for an
-average day and a cloudy night is
-
-b =. i(0.28 + 0.16) = 0.22.
-For mean temperate values,
-T-AT, 292 - 10
-T
-\-
-AT 292- = .9792,
-
-# 1 1 - - .34e .34e = (.9792)4 = .9196, l - .22e e = .585.
-
-But this is practically the effective transmis-
-
-## Notes
-
-9. See F. W. Very, "Sky Radiation and the Isothermal
-   Layer," I American Journal of Scietnce, Vol.
-   XXXV., p. 379, April, 1913.
+9 See F. W. Very, "Sky Radiation and the Isothermal
+Layer," I American Journal of Scietnce, Vol.
+XXXV., p. 379, April, 1913.

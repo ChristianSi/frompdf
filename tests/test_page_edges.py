@@ -16,8 +16,10 @@ from frompdf.page_edges import (
     matches_repeated_footer_text,
     normalize_header_footer_text,
     parse_visible_page_label,
+    reads_as_arabic_label,
+    recover_lone_folios,
     recover_ocr_footer_numbers,
-    recover_ocr_roman_running_labels,
+    recover_ocr_running_labels,
     remove_headers_and_footers,
     repeated_footer_text_bases,
     repeated_header_footer_keys,
@@ -320,7 +322,7 @@ class RomanRunningLabelOCRTests(unittest.TestCase):
 
     def recover(self, texts: dict[int, str], visible: dict[int, str]) -> set[int]:
         candidates = [candidate(raw, text, 'header') for raw, text in texts.items()]
-        return recover_ocr_roman_running_labels(candidates, set(texts), self.REPEATED_KEYS, visible)
+        return recover_ocr_running_labels(candidates, set(texts), self.REPEATED_KEYS, visible)
 
     def test_recovers_misread_numerals_predicted_by_the_sequence(self) -> None:
         for text, expected in [
@@ -373,6 +375,75 @@ class RomanRunningLabelOCRTests(unittest.TestCase):
         texts = {7: 'VU INTRODUCTION', 13: 'XIU INTRODUCTION'}
         self.assertEqual(self.recover(texts, visible), {7})
         self.assertNotIn(13, visible)
+
+
+class ArabicRunningLabelOCRTests(unittest.TestCase):
+    REPEATED_KEYS = {
+        ('header', '$NUM cannibalism and human sacrifice'),
+        ('header', 'introduction $NUM'),
+    }
+
+    def recover(self, texts: dict[int, str], visible: dict[int, str]) -> set[int]:
+        candidates = [candidate(raw, text, 'header') for raw, text in texts.items()]
+        return recover_ocr_running_labels(candidates, set(texts), self.REPEATED_KEYS, visible)
+
+    def test_reads_letters_and_specks_as_the_digits_of_a_label(self) -> None:
+        self.assertTrue(reads_as_arabic_label('l6', '16'))
+        self.assertTrue(reads_as_arabic_label('ig', '19'))
+        self.assertTrue(reads_as_arabic_label('4-0', '40'))
+        self.assertTrue(reads_as_arabic_label('IOl', '101'))
+        self.assertFalse(reads_as_arabic_label('l6', '17'))
+        self.assertFalse(reads_as_arabic_label('is', '15'))
+        self.assertFalse(reads_as_arabic_label('-40', '40'))
+
+    def test_recovers_misread_folios_predicted_by_the_sequence(self) -> None:
+        visible = {13: '15', 15: '17', 16: '18', 18: '20'}
+        self.assertEqual(
+            self.recover(
+                {14: 'l6 CANNIBALISM AND HUMAN SACRIFICE', 17: 'INTRODUCTION ig'}, visible
+            ),
+            {14, 17},
+        )
+        self.assertEqual(visible[14], '16')
+        self.assertEqual(visible[17], '19')
+
+    def test_rejects_readings_the_sequence_does_not_predict(self) -> None:
+        visible = {13: '15', 15: '17'}
+        self.assertEqual(self.recover({14: 'l8 CANNIBALISM AND HUMAN SACRIFICE'}, visible), set())
+        self.assertEqual(visible, {13: '15', 15: '17'})
+
+    def test_requires_the_rest_of_the_line_to_be_running_text(self) -> None:
+        visible = {13: '15', 15: '17'}
+        self.assertEqual(self.recover({14: 'l6 CANNIBALS OF THE AMAZON'}, visible), set())
+
+
+class LoneFolioTests(unittest.TestCase):
+    def recover(
+        self, texts: dict[int, str], visible: dict[int, str], separated: set[int] | None = None
+    ) -> set[int]:
+        candidates = [candidate(raw, text) for raw, text in texts.items()]
+        return recover_lone_folios(
+            candidates, set(texts) if separated is None else separated, visible, 20
+        )
+
+    def test_recovers_folios_that_the_other_labels_predict(self) -> None:
+        visible = {10: '12', 11: '13', 13: '15', 14: '16'}
+        self.assertEqual(self.recover({9: '11', 12: '14'}, visible), {9, 12})
+        self.assertEqual(visible[9], '11')
+        self.assertEqual(visible[12], '14')
+
+    def test_recovers_misread_folios(self) -> None:
+        visible = {10: '12', 11: '13'}
+        self.assertEqual(self.recover({9: 'l1'}, visible), {9})
+
+    def test_keeps_other_numbers_and_lines(self) -> None:
+        visible = {10: '12', 11: '13'}
+        self.assertEqual(self.recover({9: '12', 12: '14 men', 13: '1959'}, visible), set())
+        self.assertEqual(visible, {10: '12', 11: '13'})
+
+    def test_requires_a_folio_set_apart_from_the_text(self) -> None:
+        visible = {10: '12', 11: '13'}
+        self.assertEqual(self.recover({9: '11'}, visible, separated=set()), set())
 
 
 class HeaderFooterRemovalTests(unittest.TestCase):

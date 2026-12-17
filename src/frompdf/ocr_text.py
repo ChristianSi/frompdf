@@ -256,6 +256,20 @@ RAISED_MARK_CHARS = frozenset('ij\'"`´^~¨°*%')
 # An opaque image covering at least this share of a page, painted over text,
 # is a scan hiding a text layer below it.
 MIN_SCAN_PAGE_SHARE = 0.9
+# A dark band along an edge of a scan, the shadow of the edge of the leaf or
+# the frame of the scanner, is no ink of the page; lines whose ink runs into
+# it would seem to reach the edge. It starts within the first many points of
+# the edge, with a row or column of pixels inked along at least the second
+# share of the page, as a shadow along part of the edge, which text never
+# reaches that close to the edge. It takes in the rows or columns beside it
+# inked along at least the third share, its blurred fringe. Its width varies
+# along the edge, so in each row or column across it, the ink running on
+# from it is cleared, too. A band ends in a blank margin before the text of
+# the page within the fourth many points from the edge, or else is no band.
+MAX_SCAN_BORDER_START = 3.0
+MIN_SCAN_BORDER_SHARE = 0.1
+MIN_SCAN_BORDER_FRINGE_SHARE = 0.05
+MAX_SCAN_BORDER_WIDTH = 24.0
 # OCR engines often take small or heavily inked type for bold, setting it in a
 # bold font, as whole footnotes or single accented words. Text layers are set
 # in the regular faces of their fonts instead, of this weight.
@@ -1148,8 +1162,39 @@ def char_origin_y(text_page: pdfium.PdfTextPage, char: PdfTextChar, page: Page) 
     return page_height - (y.value - page_top)
 
 
+def clear_scan_border(ink: NDArray[np.bool_], scale: float) -> None:
+    """Clear a dark band along the first columns of a scan from its ink, in place.
+
+    The scan is given so that its columns run inwards from the edge, as a
+    view of the scan of a page turned or flipped.
+    """
+    limit = min(math.ceil(MAX_SCAN_BORDER_WIDTH * scale), ink.shape[1])
+    shares = ink[:, :limit].mean(axis=0, dtype=np.float64)
+    starts = np.nonzero(
+        shares[: math.ceil(MAX_SCAN_BORDER_START * scale)] >= MIN_SCAN_BORDER_SHARE
+    )[0]
+    if not len(starts):
+        return
+    width = int(starts[0])
+    while width < limit and shares[width] >= MIN_SCAN_BORDER_FRINGE_SHARE:
+        width += 1
+    if width >= limit:
+        return
+    ink[:, :width] = False
+    band = ink[:, width:limit]
+    band[np.logical_and.accumulate(band, axis=1)] = False
+
+
+def clear_scan_borders(ink: NDArray[np.bool_], scale: float) -> None:
+    """Clear dark bands along the edges of a scan from its ink, in place."""
+    if not ink.size:
+        return
+    for view in (ink, ink[:, ::-1], ink.T, ink[::-1, :].T):
+        clear_scan_border(view, scale)
+
+
 def render_scan(pdf_page: pdfium.PdfPage, page: Page) -> Scan:
-    """Render a page and return its ink."""
+    """Render a page and return its ink, without dark bands along its edges."""
     scale = SCAN_RESOLUTION / 72.0
     bitmap = pdf_page.render(
         # Annotated as int by pypdfium2, which accepts any number.
@@ -1158,7 +1203,9 @@ def render_scan(pdf_page: pdfium.PdfPage, page: Page) -> Scan:
     )
     pixels = np.asarray(bitmap.to_pil().convert('L'))
     height = pdf_page.get_size()[1]
-    return Scan(pixels < INK_LEVEL, scale, top=math.ceil(height) - height)
+    ink = pixels < INK_LEVEL
+    clear_scan_borders(ink, scale)
+    return Scan(ink, scale, top=math.ceil(height) - height)
 
 
 def overlap_share(box: Box, other: Box) -> float:
@@ -1238,6 +1285,29 @@ def drop_lines(page: Page, lines: Sequence[PdfTextLine]) -> None:
     for block in blocks:
         block['lines'] = [line for line in block.get('lines', []) if id(line) not in dropped]
     page['blocks'] = [block for block in blocks if block['lines']]
+
+
+def drop_lines_beyond_edges(page: Page) -> None:
+    """Remove lines reaching beyond the top, bottom, or left edge of a scanned page, in place.
+
+    OCR engines read stray marks along the edge of a scan as text, as specks
+    and the shadow of the leaf's edge. Printed text keeps a margin from the
+    edges of the leaf. The text layer may run past the right edge, as with the
+    widths of its substitute font, so that edge tells nothing.
+    """
+    width = float(page.get('width') or 0.0)
+    height = float(page.get('height') or 0.0)
+    if width <= 0 or height <= 0:
+        return
+    drop_lines(
+        page,
+        [
+            line
+            for block in page.get('blocks', [])
+            for line in block.get('lines', [])
+            if line['bbox'][0] < 0 or line['bbox'][1] < 0 or line['bbox'][3] > height
+        ],
+    )
 
 
 def joined_line_starts(
@@ -1598,8 +1668,11 @@ def rewrite_line(line: OcrLine) -> None:
     """Replace the geometry and size of a line of the text layer by its measurement.
 
     Characters keep their relative positions along the line, which spans
-    the ink, short of a hyphen that is added to the end of the line. The
-    line becomes upright, as its measurement is, even where the scan skews it.
+    the ink, short of a hyphen that is added to the end of the line. Spaces
+    and line ends stay within the ink, as the text layer may place those
+    ending the line far beyond its last word, where the words of its
+    substitute font would end. The line becomes upright, as its measurement
+    is, even where the scan skews it.
     """
     ink = line.ink
     size = line.size or ink.em
@@ -1613,12 +1686,16 @@ def rewrite_line(line: OcrLine) -> None:
     def moved(x: float) -> float:
         return ink.x1 + (x - old_x1) * factor
 
+    def moved_within_ink(x: float) -> float:
+        return min(max(moved(x), ink.x1), ink.x2)
+
     spans = line.line.get('spans', [])
     last_span: PdfTextSpan | None = None
     for span in spans:
         for char in span.get('chars', []):
             x1, _, x2, _ = char['bbox']
-            char['bbox'] = cast(Bbox, [moved(x1), y1, moved(x2), y2])
+            move = moved if char.get('char', '').strip() else moved_within_ink
+            char['bbox'] = cast(Bbox, [move(x1), y1, move(x2), y2])
             char['font'] = {**char.get('font', {}), 'size': size}
             char['rotation'] = 0.0
         span['font'] = {**span.get('font', {}), 'size': size}
@@ -1719,4 +1796,6 @@ def repair_ocr_text_layers(input_path: Path, page_list: Sequence[Page]) -> OcrLa
         if has_trusted_size(line):
             remove_chars(line.line, line.spurious_spaces)
         rewrite_line(line)
+    for page_no in layout.pages:
+        drop_lines_beyond_edges(page_list[page_no - 1])
     return layout

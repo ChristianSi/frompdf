@@ -29,6 +29,21 @@ OCR_ROMAN_READINGS = (
     str.maketrans({'l': 'I', '1': 'I', '|': 'I', 'U': 'II'}),
     str.maketrans({'l': 'I', '1': 'I', '|': 'I', 'U': 'II', 'L': 'I'}),
 )
+# OCR reads the digits of folios as similar letters, `1` as `l`, `I`, `i`, or
+# `|`, `0` as `O` or `o`, `9` as `g`, `5` as `S`, `8` as `B`, and `2` as `Z`, and
+# may read specks between or after them as marks, as in `4-0` or `4»`.
+OCR_ARABIC_LABEL_PATTERN = re.compile(r"[0-9lIi|OogSBZ][0-9lIi|OogSBZ\-.,'’»]*")
+OCR_ARABIC_READING = str.maketrans(
+    {
+        **dict.fromkeys('lIi|', '1'),
+        **dict.fromkeys('Oo', '0'),
+        'g': '9',
+        'S': '5',
+        'B': '8',
+        'Z': '2',
+        **dict.fromkeys("-.,'’»"),
+    }
+)
 NUMBERED_NOTE_PATTERN = re.compile(r'\s*\d+[.)](?:\s|$)')
 # Text running vertically along a page margin, such as download notices, keeps
 # at least this distance from the horizontal text of its page.
@@ -721,15 +736,17 @@ def recover_ocr_footer_numbers(
     return recovered
 
 
-def expected_roman_page_label(raw: int, visible_by_raw: dict[int, str]) -> str | None:
-    """Predict a Roman label from the nearest labels, if they form one sequence."""
+def expected_page_label(
+    raw: int, visible_by_raw: dict[int, str], numeral_system: Literal['arabic', 'roman']
+) -> str | None:
+    """Predict a label in a numeral system from the nearest labels, if they form one sequence."""
     nearby = []
     for other_raw, visible in visible_by_raw.items():
         parsed = parse_visible_page_label(visible)
         distance = abs(other_raw - raw)
         if (
             parsed is not None
-            and parsed.numeral_system == 'roman'
+            and parsed.numeral_system == numeral_system
             and not parsed.prefix
             and 0 < distance <= 8
         ):
@@ -748,13 +765,32 @@ def expected_roman_page_label(raw: int, visible_by_raw: dict[int, str]) -> str |
     return format_visible_page_label(anchor, anchor.number + raw - anchor_raw)
 
 
-def recover_ocr_roman_running_labels(
+def reads_as_roman_label(token: str, expected: str) -> bool:
+    """Return whether OCR may have misread a Roman page label as token."""
+    return bool(OCR_ROMAN_LABEL_PATTERN.fullmatch(token)) and any(
+        token.translate(table).casefold() == expected.casefold() for table in OCR_ROMAN_READINGS
+    )
+
+
+def reads_as_arabic_label(token: str, expected: str) -> bool:
+    """Return whether OCR may have misread an Arabic page label as token."""
+    return (
+        bool(OCR_ARABIC_LABEL_PATTERN.fullmatch(token))
+        and token.translate(OCR_ARABIC_READING) == expected
+    )
+
+
+def recover_ocr_running_labels(
     candidate_list: list[HeaderFooterCandidate],
     separated_indices: set[int],
     repeated_keys: set[tuple[str, str]],
     visible_by_raw: dict[int, str],
 ) -> set[int]:
-    """Recover misread Roman folios in repeated running text, as `XU INTRODUCTION`."""
+    """Recover misread folios in repeated running text, as `XU INTRODUCTION` or `INTRODUCTION ig`.
+
+    The folio must be the one that the nearest labels predict, and the rest
+    of the line repeated running text.
+    """
     anchors = dict(visible_by_raw)
     recovered: set[int] = set()
     for candidate in outermost_edge_candidates(candidate_list):
@@ -763,20 +799,23 @@ def recover_ocr_roman_running_labels(
         if candidate.index not in separated_indices or raw in anchors or len(words) < 2:
             continue
         # Use only labels read before this step, so guesses cannot chain.
-        expected = expected_roman_page_label(raw, anchors)
-        if expected is None:
-            continue
+        readings = [
+            (expected, reads_as)
+            for expected, reads_as in [
+                (expected_page_label(raw, anchors, 'roman'), reads_as_roman_label),
+                (expected_page_label(raw, anchors, 'arabic'), reads_as_arabic_label),
+            ]
+            if expected is not None
+        ]
 
         for position in [0, -1]:
             token = words[position]
-            if (
-                not OCR_ROMAN_LABEL_PATTERN.fullmatch(token)
-                or parse_visible_page_label(token) is not None
-                or not any(
-                    token.translate(table).casefold() == expected.casefold()
-                    for table in OCR_ROMAN_READINGS
-                )
-            ):
+            if parse_visible_page_label(token) is not None:
+                continue
+            expected = next(
+                (expected for expected, reads_as in readings if reads_as(token, expected)), None
+            )
+            if expected is None:
                 continue
             # The rest of the line must be repeated running text.
             corrected = [*words]
@@ -786,6 +825,47 @@ def recover_ocr_roman_running_labels(
                 recovered.add(candidate.index)
                 break
     return recovered
+
+
+def recover_lone_folios(
+    candidate_list: list[HeaderFooterCandidate],
+    separated_indices: set[int],
+    visible_by_raw: dict[int, str],
+    page_count: int,
+) -> set[int]:
+    """Recover folios standing alone at an edge of pages without running text.
+
+    Pages opening a chapter often show their folio alone, at the foot of the
+    page, while the other pages have it in their running headers. It is the
+    label that the labels of the other pages give its page, as OCR may have
+    misread it.
+    """
+    completed = {
+        page_number.raw: page_number.visible
+        for page_number in complete_page_numbers(
+            page_count,
+            [PageNumber(raw=raw, visible=visible) for raw, visible in visible_by_raw.items()],
+        )
+    }
+    recovered: dict[int, tuple[int, str]] = {}
+    for candidate in outermost_edge_candidates(candidate_list):
+        raw = candidate.line.page_no
+        expected = completed.get(raw)
+        text = candidate.line.text.strip()
+        if (
+            raw not in visible_by_raw
+            and expected is not None
+            and candidate.index in separated_indices
+            and (
+                text == expected
+                or reads_as_arabic_label(text, expected)
+                or reads_as_roman_label(text, expected)
+            )
+        ):
+            recovered[candidate.index] = (raw, expected)
+    # Labels are added only now, so that they cannot complete one another.
+    visible_by_raw.update(recovered.values())
+    return set(recovered)
 
 
 def add_same_baseline_footer_companions(
@@ -881,9 +961,7 @@ def remove_headers_and_footers(
     visible_by_raw = infer_repeated_page_numbers(separated_candidates, repeated_keys)
     visible_by_raw.update(infer_edge_page_numbers(candidate_list))
     excluded_indices.update(
-        recover_ocr_roman_running_labels(
-            candidate_list, separated_indices, repeated_keys, visible_by_raw
-        )
+        recover_ocr_running_labels(candidate_list, separated_indices, repeated_keys, visible_by_raw)
     )
     excluded_indices.update(recover_ocr_footer_numbers(candidate_list, visible_by_raw))
 
@@ -910,6 +988,9 @@ def remove_headers_and_footers(
         if explicit_visible is not None:
             visible_by_raw.setdefault(candidate.line.page_no, explicit_visible)
 
+    excluded_indices.update(
+        recover_lone_folios(candidate_list, separated_indices, visible_by_raw, len(page_list))
+    )
     add_same_baseline_footer_companions(excluded_indices, candidate_list)
 
     filtered_lines = [

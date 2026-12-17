@@ -3,6 +3,7 @@ import math
 import tempfile
 import unittest
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import cast
 
@@ -17,9 +18,11 @@ from frompdf.ocr_text import (
     Placement,
     Scan,
     assign_sizes,
+    clear_scan_borders,
     defer_closing_capital_heights,
     dense_band,
     drop_bold,
+    drop_lines_beyond_edges,
     ends_with_dash,
     estimate_size,
     find_scan_rules,
@@ -40,6 +43,7 @@ from frompdf.ocr_text import (
     remeasure,
     remove_chars,
     repair_ocr_text_layers,
+    rewrite_line,
     shows_raised_mark,
     split_joined_lines,
     text_units,
@@ -49,8 +53,8 @@ from frompdf.ocr_text import (
 )
 from frompdf.text_extraction import Char as PdfTextChar
 from frompdf.text_extraction import Line as PdfTextLine
+from frompdf.text_extraction import Page, extract_pages
 from frompdf.text_extraction import Span as PdfTextSpan
-from frompdf.text_extraction import extract_pages
 
 # Synthetic scans have 4 pixels per point.
 SCALE = 4.0
@@ -429,6 +433,93 @@ def chars_line(*words: tuple[str, float], size: float = 10.0) -> PdfTextLine:
 def ink_line(x1: float, x2: float, em: float = 10.0) -> InkLine:
     """Return the measurement of a lowercase line with its baseline at 50 points."""
     return InkLine(x1, x2, 50.0, em, em * 0.5, 'x', None)
+
+
+class ScanBorderTests(unittest.TestCase):
+    def test_clears_a_dark_band_along_the_edge_and_the_ink_running_on_from_it(self) -> None:
+        scan = blank()
+        line_end = write_word(scan, 20.0, 50.0, 'xxlxxlxx')
+        # A band along the right edge, a point wider at its foot.
+        ink(scan, 298.0, 0.0, 300.0, 100.0)
+        ink(scan, 297.0, 97.0, 298.0, 100.0)
+
+        clear_scan_borders(scan, SCALE)
+
+        self.assertFalse(scan[:, round(296.0 * SCALE) :].any())
+        self.assertTrue(scan[:, : round(line_end * SCALE)].any())
+
+    def test_clears_a_shadow_along_part_of_the_edge(self) -> None:
+        scan = blank()
+        ink(scan, 0.0, 10.0, 1.5, 25.0)
+
+        clear_scan_borders(scan, SCALE)
+
+        self.assertFalse(scan.any())
+
+    def test_keeps_text_near_the_edge_without_a_band(self) -> None:
+        scan = blank()
+        write_word(scan, 2.0, 50.0, 'xxlxx')
+        expected = scan.copy()
+
+        clear_scan_borders(scan, SCALE)
+
+        np.testing.assert_array_equal(scan, expected)
+
+    def test_keeps_a_band_running_into_the_text_without_a_margin(self) -> None:
+        # A picture reaching the edge, as a column of dark pixels as wide as
+        # a border may be, is no band.
+        scan = blank()
+        ink(scan, 0.0, 0.0, 40.0, 100.0)
+        expected = scan.copy()
+
+        clear_scan_borders(scan, SCALE)
+
+        np.testing.assert_array_equal(scan, expected)
+
+
+class EdgeLineTests(unittest.TestCase):
+    def test_drops_lines_beyond_the_top_bottom_or_left_edge(self) -> None:
+        def text_line(text: str, bbox: list[float]) -> PdfTextLine:
+            return cast(PdfTextLine, {'bbox': bbox, 'spans': [{'text': text, 'chars': []}]})
+
+        lines = [
+            text_line('—', [290.0, -15.0, 370.0, 4.0]),
+            text_line('!', [160.0, -1.0, 170.0, 1.0]),
+            text_line('I', [0.0, 580.0, 4.0, 590.0]),
+            text_line(':', [-2.0, 300.0, 3.0, 310.0]),
+            text_line('substitute font running past the right edge', [20.0, 100.0, 380.0, 110.0]),
+            text_line('ordinary text', [20.0, 120.0, 300.0, 130.0]),
+        ]
+        page = cast(Page, {'width': 357, 'height': 584, 'blocks': [{'lines': lines}]})
+
+        drop_lines_beyond_edges(page)
+
+        self.assertEqual(
+            [line['spans'][0]['text'] for line in page['blocks'][0]['lines']],
+            ['substitute font running past the right edge', 'ordinary text'],
+        )
+
+
+class RewriteLineTests(unittest.TestCase):
+    def test_keeps_spaces_and_line_ends_within_the_ink(self) -> None:
+        # The text layer sets two words from 20 to 80 points, with a space
+        # and a line end far beyond them, while the ink spans 20 to 140.
+        line = chars_line(('ancient', 20.0), ('Egypt', 50.0))
+        chars = line['spans'][0]['chars']
+        chars.append(cast(PdfTextChar, {'char': ' ', 'bbox': [80.0, 40.0, 95.0, 50.0]}))
+        chars.append(cast(PdfTextChar, {'char': '\n', 'bbox': [95.0, 40.0, 95.0, 50.0]}))
+        visible = [char for char in chars if char['char'].strip()]
+        ocr = replace(ocr_line(50.0, 50.0, em=10.0), line=line, chars=visible)
+        ocr.ink = ink_line(20.0, 140.0)
+
+        rewrite_line(ocr)
+
+        self.assertAlmostEqual(visible[0]['bbox'][0], 20.0)
+        self.assertAlmostEqual(visible[-1]['bbox'][2], 140.0)
+        # The space between the words keeps its place between them.
+        self.assertAlmostEqual(chars[7]['bbox'][0], visible[6]['bbox'][2])
+        self.assertEqual([char['bbox'][0] for char in chars[-2:]], [140.0, 140.0])
+        self.assertAlmostEqual(line['bbox'][2], 140.0)
 
 
 class SpuriousSpaceTests(unittest.TestCase):
