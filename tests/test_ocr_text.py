@@ -231,6 +231,22 @@ class MeasureLineTests(unittest.TestCase):
         self.assertAlmostEqual(bounded.x2, left_end - 1.0, delta=0.3)
         self.assertAlmostEqual(gutter.x2, left_end - 1.0, delta=0.3)
 
+    def test_continues_across_sentence_spaces_wider_than_its_ocr_size_allows(self) -> None:
+        # The text layer sets the line at the height of its letters, 7 points,
+        # while the ink shows 10 point type, with a sentence space of 12 points
+        # and a gap of 20 points before the next column.
+        scan = blank()
+        sentence_end = write_word(scan, 20.0, 50.0, 'xxlxx.')
+        line_end = write_word(scan, sentence_end - 1.0 + 12.0, 50.0, 'xlxx')
+        write_word(scan, line_end - 1.0 + 20.0, 50.0, 'xxlx')
+
+        line = measure_line(
+            Scan(scan, SCALE), 'than. The', (20.0, 43.0, 200.0, 52.0), 50.0, 7.0, 300.0
+        )
+
+        assert line is not None
+        self.assertAlmostEqual(line.x2, line_end - 1.0, delta=0.3)
+
     def test_without_ink_there_is_no_measurement(self) -> None:
         self.assertIsNone(
             measure_line(Scan(blank(), SCALE), 'text', (20.0, 41.0, 80.0, 54.0), 50.0, 9.0, 300.0)

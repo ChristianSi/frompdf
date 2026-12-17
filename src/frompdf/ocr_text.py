@@ -112,7 +112,11 @@ BASELINE_SEARCH_BELOW = 0.35
 LETTER_TOP_SEARCH = 1.2
 # The ink of a line starts at most this far left of its text, in units of the
 # OCR size, and continues across gaps up to the second size, such as the
-# spaces of justified text, but not a gap between columns.
+# spaces of justified text, but not a gap between columns. The gaps are in
+# units of the larger of the OCR size and the size that the ink roughly shows,
+# as text layers may set each word at the height of its own letters, so that
+# a line takes a size well below that of its type, which would leave
+# sentence spaces of justified lines wider than the gaps allowed.
 MAX_INK_LEAD = 1.0
 MAX_INK_GAP = 1.5
 # The x-height of lowercase text is where the ink of a line rises from a
@@ -640,7 +644,7 @@ def measure_line(
     band_top = rough[1] - INK_BAND_ASCENT_EM * rough_em
     band_bottom = rough[1] + INK_BAND_DESCENT_EM * rough_em
     columns = inked_columns(scan.region(left, band_top, right_bound, band_bottom))
-    runs = ink_runs(columns, math.floor(MAX_INK_GAP * ocr_size * scan.scale))
+    runs = ink_runs(columns, math.floor(MAX_INK_GAP * max(ocr_size, rough_em) * scan.scale))
     start_column = scan.column(x1) - scan.column(left)
     runs = [run for run in runs if run[1] >= start_column]
     if not runs:

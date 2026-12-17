@@ -18,6 +18,14 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   are written as `a/b`, the rows of cases each on a line of their own, and
   equation numbers follow their equation.
 
+### Fixed
+
+- Font sizes are read correctly from PDFs that set text at one size and
+  scale it to another, as some OCR text layers do. In scans with such text
+  layers, ordinary text no longer becomes headings or block quotes, and
+  paragraphs are no longer split in the middle. Words in lines of scanned
+  text are no longer run together at wide sentence spaces.
+
 ## 0.2.0 - 2026-12-05
 
 ### Added
