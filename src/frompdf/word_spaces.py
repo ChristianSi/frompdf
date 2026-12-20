@@ -113,21 +113,28 @@ def missing_space_gaps(
 
 
 def insert_line_word_spaces(line: PdfTextLine) -> None:
-    """Insert spaces where glyphs of a line lie a word gap apart, in place.
-
-    The space follows the glyph before the gap in its span, and spans the gap.
-    """
+    """Insert spaces where glyphs of a line lie a word gap apart, in place."""
     for span, left, right in missing_space_gaps(line):
-        text_range = span_char_text_ranges(span).get(id(left))
-        if text_range is None:
-            continue
-        chars = span['chars']
-        index = next(index for index, char in enumerate(chars) if char is left)
-        _, y1, x2, y2 = get_bbox(left)
-        space = cast(
-            PdfTextChar,
-            {**left, 'char': ' ', 'bbox': [x2, y1, get_bbox(right)[0], y2]},
-        )
-        chars.insert(index + 1, space)
-        text = span.get('text', '')
-        span['text'] = text[: text_range[1]] + ' ' + text[text_range[1] :]
+        insert_space(span, left, right)
+
+
+def insert_space(span: PdfTextSpan, left: PdfTextChar, right: PdfTextChar) -> None:
+    """Insert a space after a glyph of a span, before the glyph right, in place.
+
+    The space follows the glyph in its span and spans the gap to right, which
+    may start the next span. Glyphs whose place in the text of their span is
+    unknown get no space.
+    """
+    text_range = span_char_text_ranges(span).get(id(left))
+    if text_range is None:
+        return
+    chars = span['chars']
+    index = next(index for index, char in enumerate(chars) if char is left)
+    _, y1, x2, y2 = get_bbox(left)
+    space = cast(
+        PdfTextChar,
+        {**left, 'char': ' ', 'bbox': [x2, y1, get_bbox(right)[0], y2]},
+    )
+    chars.insert(index + 1, space)
+    text = span.get('text', '')
+    span['text'] = text[: text_range[1]] + ' ' + text[text_range[1] :]

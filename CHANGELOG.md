@@ -24,7 +24,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   scale it to another, as some OCR text layers do. In scans with such text
   layers, ordinary text no longer becomes headings or block quotes, and
   paragraphs are no longer split in the middle. Words in lines of scanned
-  text are no longer run together at wide sentence spaces.
+  text are no longer run together at wide sentence spaces, where the scan
+  shows a space that their text layer lacks, or where tight setting leaves
+  no gap between them, as in `of the`.
 - Lines of scanned text no longer seem to end at dark borders along the
   edge of the scan, or where their text layer sets the spaces after them,
   which broke lines and paragraphs. Specks along the edge of a scan that OCR

@@ -25,6 +25,7 @@ from frompdf.ocr_text import (
     drop_lines_beyond_edges,
     ends_with_dash,
     estimate_size,
+    find_missing_spaces,
     find_scan_rules,
     find_spurious_spaces,
     group_sizes,
@@ -32,11 +33,14 @@ from frompdf.ocr_text import (
     has_raised_mark,
     ink_runs,
     ink_words,
+    insert_spaces,
     is_misplaced,
+    is_note_reference,
     is_upright,
     letter_kind,
     line_end_hyphen,
     mark_soft_hyphen,
+    match_line_words,
     match_words,
     measure_line,
     regular_font_name,
@@ -44,6 +48,7 @@ from frompdf.ocr_text import (
     remove_chars,
     repair_ocr_text_layers,
     rewrite_line,
+    sets_letters_apart,
     shows_raised_mark,
     split_joined_lines,
     text_units,
@@ -570,6 +575,37 @@ class SpuriousSpaceTests(unittest.TestCase):
         spaces = [char for char in line['spans'][0]['chars'] if char['char'] == ' ']
         self.assertEqual([id(char) for char in spurious], [id(char) for char in spaces[:2]])
 
+    def test_finds_spaces_setting_letters_apart(self) -> None:
+        # `I t`, and `n u de`: a run of letters and the rest of their word.
+        self.assertTrue(sets_letters_apart([True, True], 0, 'It'))
+        self.assertTrue(sets_letters_apart([False, True, True, False], 2, 'ud'))
+        self.assertTrue(sets_letters_apart([False, True, True, False], 0, 'tn'))
+        self.assertTrue(sets_letters_apart([True, False], 0, 'd’'))
+        # `of a`, `of a man` and `of the` hold words of their own.
+        self.assertFalse(sets_letters_apart([False, True], 0, 'fa'))
+        self.assertFalse(sets_letters_apart([False, True, False], 1, 'am'))
+        self.assertFalse(sets_letters_apart([False, False], 0, 'ft'))
+
+    def test_tells_note_numbers_after_punctuation(self) -> None:
+        def word(text: str) -> list[PdfTextChar]:
+            return [cast(PdfTextChar, {'char': char}) for char in text]
+
+        self.assertTrue(is_note_reference(word('favorites.'), word('6')))
+        self.assertTrue(is_note_reference(word('Egypt,"'), word('12')))
+        self.assertFalse(is_note_reference(word('page'), word('6')))
+        self.assertFalse(is_note_reference(word('favorites.'), word('6a')))
+
+    def test_keeps_spaces_between_words_that_the_ink_runs_together(self) -> None:
+        scan = blank()
+        # Tightly set text, where `of the` shows no gap between the words.
+        end = write_word(scan, 20.0, 50.0, 'xlxxl')
+        write_word(scan, end + 3.0, 50.0, 'xxx')
+        line = chars_line(('of', 20.0), ('the', 30.0), ('end', end + 3.0))
+
+        self.assertEqual(
+            find_spurious_spaces(Scan(scan, SCALE), line, ink_line(20.0, end + 17.0)), []
+        )
+
     def test_keeps_a_space_that_the_ink_shows_as_an_apostrophe(self) -> None:
         scan = blank()
         end = write_word(scan, 20.0, 50.0, 'x')
@@ -612,6 +648,71 @@ class SpuriousSpaceTests(unittest.TestCase):
         self.assertEqual(line_text(line), 'uns')
         self.assertEqual(char_text(line), 'uns')
         self.assertEqual(len(line['spans']), 1)
+
+
+class MissingSpaceTests(unittest.TestCase):
+    def joined_line(
+        self, left: str, right: str, gap: float = 3.0, word_gap: float = 3.0
+    ) -> tuple[Scan, PdfTextLine, InkLine]:
+        """Return a scan and a text line joining two of its words into one.
+
+        The ink sets words apart by word_gap, and the two joined words by gap,
+        a point more each as the ink of letters leaves a point after them.
+        """
+        scan = blank()
+        end = write_word(scan, 20.0, 50.0, 'xx')
+        joined = end + word_gap
+        end = write_word(scan, joined, 50.0, 'x' * len(left))
+        end = write_word(scan, end + gap, 50.0, 'x' * len(right))
+        last = end + word_gap
+        end = write_word(scan, last, 50.0, 'xx')
+        line = chars_line(('ab', 20.0), (left + right, joined), ('cd', last))
+        return Scan(scan, SCALE), line, ink_line(20.0, end - 1.0)
+
+    def find(self, scan: Scan, line: PdfTextLine, ink: InkLine, start: int) -> list[str]:
+        """Return the text around the spaces found, with a text object from start."""
+        word = [char for char in line['spans'][0]['chars'] if char['char'] != ' '][2:-2]
+        matched = match_line_words(scan, line, ink)
+        assert matched is not None
+        missing = find_missing_spaces(matched, frozenset({id(word[start])}), ink.em)
+        return [left['char'] + right['char'] for left, right in missing]
+
+    def test_finds_a_space_between_text_objects_that_the_ink_shows(self) -> None:
+        scan, line, ink = self.joined_line('is', 'mine')
+
+        self.assertEqual(self.find(scan, line, ink, 2), ['sm'])
+
+    def test_needs_a_text_object_starting_where_the_ink_shows_a_space(self) -> None:
+        scan, line, ink = self.joined_line('is', 'mine')
+
+        self.assertEqual(self.find(scan, line, ink, 0), [])
+        # A text object starting a letter farther on is too far from the gap.
+        self.assertEqual(self.find(scan, line, ink, 3), [])
+
+    def test_needs_letters_or_digits_on_both_sides(self) -> None:
+        scan, line, ink = self.joined_line('..', 'mine')
+
+        self.assertEqual(self.find(scan, line, ink, 2), [])
+
+    def test_needs_a_gap_as_wide_as_half_the_spaces_between_words(self) -> None:
+        scan, line, ink = self.joined_line('is', 'mine', gap=1.5, word_gap=5.0)
+
+        self.assertEqual(self.find(scan, line, ink, 2), [])
+        scan, line, ink = self.joined_line('is', 'mine', gap=3.0, word_gap=5.0)
+        self.assertEqual(self.find(scan, line, ink, 2), ['sm'])
+
+    def test_inserts_spaces_into_spans_and_their_text(self) -> None:
+        line = chars_line(('ab', 20.0), ('ismine', 35.0))
+        chars = line['spans'][0]['chars']
+        left, right = chars[4], chars[5]
+
+        insert_spaces(line, [(left, right), (left, right)])
+
+        self.assertEqual(line_text(line), 'ab is mine')
+        self.assertEqual(char_text(line), 'ab is mine')
+        space = line['spans'][0]['chars'][5]
+        self.assertEqual(space['bbox'][0], left['bbox'][2])
+        self.assertEqual(space['bbox'][2], right['bbox'][0])
 
 
 def text_line(*words: str) -> PdfTextLine:

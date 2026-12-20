@@ -60,7 +60,7 @@ import ctypes
 import math
 import re
 from collections import Counter, defaultdict
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Sequence, Set
 from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from pathlib import Path
@@ -78,6 +78,7 @@ from frompdf.text_extraction import Bbox, Page
 from frompdf.text_extraction import Char as PdfTextChar
 from frompdf.text_extraction import Line as PdfTextLine
 from frompdf.text_extraction import Span as PdfTextSpan
+from frompdf.word_spaces import insert_space
 
 # Pages are rendered at this many pixels per inch to be measured, enough to
 # tell the height of letters to a few percent and the shape of a hyphen.
@@ -227,7 +228,10 @@ MAX_SCAN_RULE_MARGIN_INK = 0.1
 # alone, and so are lines whose words are wider or narrower than those of their
 # ink by more than the ninth ratio, where the scan shows something else. Only
 # the spaces between words of the text matched with a single word of the ink
-# are spurious, and only between words with letters or digits.
+# are spurious, and only where they set apart single letters or digits, as
+# OCR does with the letters of words: in tightly set text, the arm of an `f`
+# or a slanting letter closes the gaps between real words, too. Spaces before
+# note numbers set close to the punctuation before them are spurious, too.
 MIN_INK_WORD_GAP_EM = 0.15
 INK_WORD_BAND_BOTTOM_EM = 0.15
 INK_WORD_BAND_TOP_EM = 0.4
@@ -249,9 +253,24 @@ MARK_SEARCH_ABOVE_EM = 1.2
 MARK_SEARCH_BESIDE_EM = 0.3
 # Characters set above or below the band of words, which words of the text
 # made of them alone share with the word beside them, as in the ink.
+APOSTROPHE_CHARS = frozenset("'’")
+# Note numbers follow the punctuation ending a word, set close to it.
+NOTE_REFERENCE_AFTER = frozenset('.,;:!?)"”’\'')
 INK_WORD_MARK_CHARS = frozenset('.,\'"`´^°*…‘’“”¹²³')
 # Characters showing a mark above their letters, besides accented ones.
 RAISED_MARK_CHARS = frozenset('ij\'"`´^~¨°*%')
+# Text layers may set each word as a text object of its own, without spaces
+# between them, which pdfium runs together where the boxes of their
+# substitute font touch, as in `isvastly`. Two adjoining characters of a word
+# of the text that come from different text objects, with letters or digits
+# on both sides, are set apart by a space where the ink shows a gap between
+# words: a gap within the ink matched with the word of at least the first
+# share of the median gap between the matched words of the line, at most the
+# second many ems from where the boundary falls in the ink. Lines with fewer
+# than the third many gaps between matched words give no measure of them.
+MIN_MISSING_SPACE_GAP_SHARE = 0.5
+MAX_MISSING_SPACE_SHIFT_EM = 0.25
+MIN_MISSING_SPACE_WORD_GAPS = 2
 
 # An opaque image covering at least this share of a page, painted over text,
 # is a scan hiding a text layer below it.
@@ -350,7 +369,9 @@ class OcrLine:
     ink of the next line on the same visual line may start. estimated tells
     that the size of the ink is estimated from the OCR size, as the scan
     does not tell it plausibly. spurious_spaces are the space characters of
-    its text where the scan shows no space.
+    its text where the scan shows no space, missing_spaces the adjoining
+    characters where it shows one that the text lacks, and object_starts
+    the ids of the characters starting a text object.
     """
 
     page_index: int
@@ -368,6 +389,8 @@ class OcrLine:
     hyphen: float | None = None
     estimated: bool = False
     spurious_spaces: list[PdfTextChar] = field(default_factory=list)
+    missing_spaces: list[tuple[PdfTextChar, PdfTextChar]] = field(default_factory=list)
+    object_starts: Set[int] = frozenset()
 
 
 @dataclass
@@ -957,16 +980,28 @@ def text_units(words: Sequence[Sequence[PdfTextChar]]) -> list[tuple[int, int]]:
     return [(first, last) for first, last in units]
 
 
-def find_spurious_spaces(scan: Scan, line: PdfTextLine, ink: InkLine) -> list[PdfTextChar]:
-    """Return the space characters of a line's text where its ink shows no space.
+@dataclass(frozen=True)
+class WordMatch:
+    """The words of a line's text matched with those of its ink.
 
-    A space is spurious between words with letters or digits that are matched
-    with a single word of the ink, unless the ink shows a mark above the
-    letters there that the OCR engine read as a space.
+    units are the words of the text as matched, as ranges of word indices,
+    text_bounds and ink_bounds the left and right ends of the units and of
+    the words of the ink, and matches those of match_words.
     """
+
+    words: list[list[PdfTextChar]]
+    spaces: list[list[PdfTextChar]]
+    units: list[tuple[int, int]]
+    text_bounds: list[tuple[float, float]]
+    ink_bounds: list[tuple[float, float]]
+    matches: list[tuple[int, int, int, int]]
+
+
+def match_line_words(scan: Scan, line: PdfTextLine, ink: InkLine) -> WordMatch | None:
+    """Match the words of a line's text with those of its ink, if they match closely."""
     words, spaces = text_words(line)
-    if len(words) < 2:
-        return []
+    if not words:
+        return None
     units = text_units(words)
     text_bounds = [
         (word_bounds(words[first])[0], word_bounds(words[last - 1])[1]) for first, last in units
@@ -974,24 +1009,49 @@ def find_spurious_spaces(scan: Scan, line: PdfTextLine, ink: InkLine) -> list[Pd
     ink_bounds = ink_words(scan, ink)
     matches = match_words(text_bounds, ink_bounds, ink.em)
     if matches is None:
+        return None
+    return WordMatch(words, spaces, units, text_bounds, ink_bounds, matches)
+
+
+def find_spurious_spaces(
+    scan: Scan, line: PdfTextLine, ink: InkLine, matched: WordMatch | None = None
+) -> list[PdfTextChar]:
+    """Return the space characters of a line's text where its ink shows no space.
+
+    A space is spurious between words that are matched with a single word of
+    the ink where it sets letters of a word apart, see sets_letters_apart,
+    or a note number apart from the punctuation before it, unless the ink shows a mark above the
+    letters there that the OCR engine read as a space. The words of the line
+    are matched with its ink unless matched gives that.
+    """
+    if len(text_words(line)[0]) < 2:
         return []
+    if matched is None:
+        matched = match_line_words(scan, line, ink)
+    if matched is None:
+        return []
+    words, spaces, units = matched.words, matched.spaces, matched.units
+    text_bounds, ink_bounds = matched.text_bounds, matched.ink_bounds
     reach = MARK_REACH_EM * ink.em
+    unit_chars = [[char for word in words[slice(*unit)] for char in word] for unit in units]
     spurious: list[PdfTextChar] = []
-    for first, last, ink_first, ink_last in matches:
+    for first, last, ink_first, ink_last in matched.matches:
         text_x1, text_x2 = text_bounds[first][0], text_bounds[last - 1][1]
         if last - first < 2 or ink_last - ink_first > 1 or text_x2 <= text_x1:
             continue
         ink_x1, ink_x2 = ink_bounds[ink_first]
         factor = (ink_x2 - ink_x1) / (text_x2 - text_x1)
+        single = [is_single_letter(unit_chars[unit]) for unit in range(first, last)]
         for unit in range(first, last - 1):
-            before_unit, after_unit = units[unit], units[unit + 1]
-            if not any(has_alphanumeric(words[index]) for index in range(*before_unit)) or not any(
-                has_alphanumeric(words[index]) for index in range(*after_unit)
-            ):
+            if not has_alphanumeric(unit_chars[unit]) or not has_alphanumeric(unit_chars[unit + 1]):
                 continue
             # The space between two units follows the last word of the first.
-            index = before_unit[1] - 1
+            index = units[unit][1] - 1
             before, after = words[index], words[index + 1]
+            if not sets_letters_apart(
+                single, unit - first, before[-1]['char'] + after[0]['char']
+            ) and not is_note_reference(unit_chars[unit], unit_chars[unit + 1]):
+                continue
             x = ink_x1 + ((before[-1]['bbox'][2] + after[0]['bbox'][0]) / 2 - text_x1) * factor
             if not shows_raised_mark(before[-1]['char'] + after[0]['char']) and has_raised_mark(
                 scan, ink, x - reach, x + reach
@@ -999,6 +1059,93 @@ def find_spurious_spaces(scan: Scan, line: PdfTextLine, ink: InkLine) -> list[Pd
                 continue
             spurious.extend(spaces[index])
     return spurious
+
+
+def find_missing_spaces(
+    matched: WordMatch, object_starts: Set[int], em: float
+) -> list[tuple[PdfTextChar, PdfTextChar]]:
+    """Return the adjoining characters of words of a line's text where its ink shows a space.
+
+    The characters come from different text objects, where object_starts
+    holds the ids of characters starting a text object, and the word of the
+    text that they are in is matched with several words of the ink, a gap
+    between which lies where the boundary between them falls.
+    """
+    ink_bounds = matched.ink_bounds
+    word_gaps = [
+        ink_bounds[after[2]][0] - ink_bounds[before[3] - 1][1]
+        for before, after in pairwise(matched.matches)
+    ]
+    if len(word_gaps) < MIN_MISSING_SPACE_WORD_GAPS:
+        return []
+    min_gap = MIN_MISSING_SPACE_GAP_SHARE * float(np.median(word_gaps))
+    missing: list[tuple[PdfTextChar, PdfTextChar]] = []
+    for first, last, ink_first, ink_last in matched.matches:
+        text_x1, text_x2 = matched.text_bounds[first][0], matched.text_bounds[last - 1][1]
+        if ink_last - ink_first < 2 or text_x2 <= text_x1:
+            continue
+        ink_x1 = ink_bounds[ink_first][0]
+        factor = (ink_bounds[ink_last - 1][1] - ink_x1) / (text_x2 - text_x1)
+        boundaries = [
+            (ink_x1 + ((left['bbox'][2] + right['bbox'][0]) / 2 - text_x1) * factor, left, right)
+            for unit in matched.units[first:last]
+            for word in matched.words[slice(*unit)]
+            for index, (left, right) in enumerate(pairwise(word))
+            if id(right) in object_starts
+            and has_alphanumeric(word[: index + 1])
+            and has_alphanumeric(word[index + 1 :])
+        ]
+        for before, after in pairwise(ink_bounds[ink_first:ink_last]):
+            if after[0] - before[1] < min_gap:
+                continue
+            center = (before[1] + after[0]) / 2
+            nearest = min(boundaries, key=lambda item: abs(item[0] - center), default=None)
+            if nearest is not None and abs(nearest[0] - center) <= MAX_MISSING_SPACE_SHIFT_EM * em:
+                missing.append((nearest[1], nearest[2]))
+    return missing
+
+
+def insert_spaces(line: PdfTextLine, pairs: Sequence[tuple[PdfTextChar, PdfTextChar]]) -> None:
+    """Insert a space between each pair of adjoining characters of a line, in place."""
+    spans_of = {id(char): span for span in line.get('spans', []) for char in span.get('chars', [])}
+    done: set[int] = set()
+    for left, right in pairs:
+        if id(left) in done or id(left) not in spans_of:
+            continue
+        done.add(id(left))
+        insert_space(spans_of[id(left)], left, right)
+
+
+def sets_letters_apart(single: Sequence[bool], index: int, chars: str) -> bool:
+    """Return whether a space sets apart letters of a word, as OCR does.
+
+    single tells for the words around the space whether they are single
+    letters or digits, the space following the one at index, and chars are
+    the characters beside it. Such a space lies between single letters, or
+    between a run of them and the rest of their word, or beside a single
+    letter at an apostrophe, as in `d ’un`. A single letter between longer
+    words, as in `of a`, is a word of its own.
+    """
+    before, after = single[index], single[index + 1]
+    if before and after:
+        return True
+    if before and index > 0 and single[index - 1]:
+        return True
+    if after and index + 2 < len(single) and single[index + 2]:
+        return True
+    return (before or after) and any(char in APOSTROPHE_CHARS for char in chars)
+
+
+def is_note_reference(before: Sequence[PdfTextChar], after: Sequence[PdfTextChar]) -> bool:
+    """Return whether a word of digits right after punctuation ending a word is a note number."""
+    text = ''.join(char.get('char', '') for char in after)
+    last = before[-1].get('char', '') if before else ''
+    return text.isdigit() and last in NOTE_REFERENCE_AFTER
+
+
+def is_single_letter(word: Sequence[PdfTextChar]) -> bool:
+    """Return whether a word of the text holds a single letter or digit, besides marks."""
+    return sum(char.isalnum() for item in word for char in item.get('char', '')) == 1
 
 
 def has_alphanumeric(word: Sequence[PdfTextChar]) -> bool:
@@ -1487,23 +1634,45 @@ def measure_page(
         ink = measure_line(scan, text, box, origin_y, size, right_bound)
         if ink is None:
             continue
-        measured.append(
-            OcrLine(
-                page_index,
-                block_index,
-                line,
-                chars,
-                len(chars),
-                ink,
-                text,
-                box,
-                origin_y,
-                size,
-                right_bound,
-                spurious_spaces=find_spurious_spaces(scan, line, ink),
-            )
+        ocr_line = OcrLine(
+            page_index,
+            block_index,
+            line,
+            chars,
+            len(chars),
+            ink,
+            text,
+            box,
+            origin_y,
+            size,
+            right_bound,
+            object_starts=text_object_starts(text_page, chars),
         )
+        find_space_changes(scan, ocr_line)
+        measured.append(ocr_line)
     return measured
+
+
+def text_object_starts(text_page: pdfium.PdfTextPage, chars: Sequence[PdfTextChar]) -> Set[int]:
+    """Return the ids of the characters starting a text object other than the one before."""
+    objects = [
+        object_address(pdfium_c.FPDFText_GetTextObject(text_page.raw, char['char_idx']))
+        for char in chars
+    ]
+    return frozenset(
+        id(char)
+        for char, (before, current) in zip(chars[1:], pairwise(objects), strict=True)
+        if current is not None and current != before
+    )
+
+
+def find_space_changes(scan: Scan, line: OcrLine) -> None:
+    """Find the spaces of a line's text that its measured ink does not show, and those it lacks."""
+    matched = match_line_words(scan, line.line, line.ink)
+    line.spurious_spaces = find_spurious_spaces(scan, line.line, line.ink, matched)
+    line.missing_spaces = (
+        find_missing_spaces(matched, line.object_starts, line.ink.em) if matched else []
+    )
 
 
 def baseline_offset(line: OcrLine) -> float:
@@ -1570,9 +1739,10 @@ def remeasure(scan: Scan, line: OcrLine, placement: Placement) -> None:
         )
         line.estimated = placement.scale is not None
         line.spurious_spaces = []
+        line.missing_spaces = []
         return
     line.ink = ink
-    line.spurious_spaces = find_spurious_spaces(scan, line.line, ink)
+    find_space_changes(scan, line)
 
 
 def estimate_size(line: OcrLine, placement: Placement) -> None:
@@ -1795,6 +1965,7 @@ def repair_ocr_text_layers(input_path: Path, page_list: Sequence[Page]) -> OcrLa
             )
         if has_trusted_size(line):
             remove_chars(line.line, line.spurious_spaces)
+            insert_spaces(line.line, line.missing_spaces)
         rewrite_line(line)
     for page_no in layout.pages:
         drop_lines_beyond_edges(page_list[page_no - 1])
