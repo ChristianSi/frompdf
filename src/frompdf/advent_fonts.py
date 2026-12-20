@@ -31,7 +31,7 @@ from frompdf.glyph_repairs import (
     MATH_EXTENSION_CHARS,
     overlaps_horizontally,
 )
-from frompdf.lines import Box, union_box
+from frompdf.line_typography import Box, union_box
 from frompdf.text_extraction import Bbox, Page
 from frompdf.text_extraction import Block as PdfTextBlock
 from frompdf.text_extraction import Char as PdfTextChar

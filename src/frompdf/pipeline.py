@@ -22,7 +22,8 @@ from frompdf.glyph_repairs import (
 )
 from frompdf.glyph_weight import find_heavy_fonts
 from frompdf.images import write_images
-from frompdf.lines import drop_dominant_emphasis, iter_lines
+from frompdf.line_typography import drop_dominant_emphasis
+from frompdf.lines import iter_lines
 from frompdf.links import extract_links
 from frompdf.models import Block
 from frompdf.ocr_text import repair_ocr_text_layers

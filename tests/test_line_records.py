@@ -1,13 +1,8 @@
 import unittest
 from typing import cast
 
-from frompdf.lines import (
-    effective_span_font_size,
-    glyph_font_size,
-    iter_lines,
-    line_words,
-    second_word_x1,
-)
+from frompdf.line_typography import effective_span_font_size, glyph_font_size
+from frompdf.lines import iter_lines, line_words, second_word_x1
 from frompdf.models import Word
 from frompdf.text_extraction import Char as PdfTextChar
 from frompdf.text_extraction import Line as PdfTextLine

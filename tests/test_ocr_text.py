@@ -12,49 +12,52 @@ import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 from PIL import Image, ImageDraw, ImageFont
 
-from frompdf.ocr_text import (
-    InkLine,
-    OcrLine,
-    Placement,
-    Scan,
-    assign_sizes,
+from frompdf.ocr_models import InkLine, OcrLine, Placement, Scan
+from frompdf.ocr_scan import (
     clear_scan_borders,
-    defer_closing_capital_heights,
     dense_band,
-    drop_bold,
-    drop_lines_beyond_edges,
     ends_with_dash,
-    estimate_size,
-    find_missing_spaces,
     find_scan_rules,
-    find_spurious_spaces,
-    group_sizes,
-    has_implausible_size,
-    has_raised_mark,
     ink_runs,
-    ink_words,
-    insert_spaces,
-    is_misplaced,
-    is_note_reference,
-    is_upright,
     letter_kind,
     line_end_hyphen,
-    mark_soft_hyphen,
-    match_line_words,
-    match_words,
     measure_line,
-    regular_font_name,
+)
+from frompdf.ocr_sizes import (
+    assign_sizes,
+    defer_closing_capital_heights,
+    estimate_size,
+    group_sizes,
+    has_implausible_size,
+    is_misplaced,
     remeasure,
-    remove_chars,
+    typical_placements,
+)
+from frompdf.ocr_text import (
+    drop_bold,
+    drop_lines_beyond_edges,
+    is_upright,
+    mark_soft_hyphen,
+    regular_font_name,
     repair_ocr_text_layers,
     rewrite_line,
+    split_joined_lines,
+    typical_char,
+    visible_line_chars,
+)
+from frompdf.ocr_words import (
+    find_missing_spaces,
+    find_spurious_spaces,
+    has_raised_mark,
+    ink_words,
+    insert_spaces,
+    is_note_reference,
+    match_line_words,
+    match_words,
+    remove_chars,
     sets_letters_apart,
     shows_raised_mark,
-    split_joined_lines,
     text_units,
-    typical_char,
-    typical_placements,
-    visible_line_chars,
 )
 from frompdf.text_extraction import Char as PdfTextChar
 from frompdf.text_extraction import Line as PdfTextLine

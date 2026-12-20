@@ -9,7 +9,7 @@ from frompdf.blocks import (
     lines_to_markdown_blocks,
     should_boost_heading_font_size,
 )
-from frompdf.lines import average_font_weight, dominant_font_name
+from frompdf.line_typography import average_font_weight, dominant_font_name
 from frompdf.models import BlockQuote, Line, PageNumber, Paragraph
 from frompdf.page_context import ColumnContext
 from frompdf.text_extraction import Line as PdfTextLine

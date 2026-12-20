@@ -287,8 +287,14 @@ The implementation is split into focused modules under `src/frompdf`:
   tells whether pieces lie on the same physical line or line of running text,
   along with other line-level traits such as sentence ends and vertical
   setting.
-- `lines.py` flattens the extracted page data and extracts line geometry,
-  typography, inline script ranges, bold, italic, and link ranges, and
+- `line_scripts.py` recognizes the superscript and subscript ranges of a line,
+  judged against the other pieces of its visual line, and marks fraction
+  denominators, stacked fractions, and limits stacked below a line.
+- `line_typography.py` reads the font sizes, names, weights, and faces of the
+  extracted spans, finds bold and italic ranges, and provides the shared box
+  and character helpers used by the line modules.
+- `lines.py` flattens the extracted page data into line records with geometry,
+  typography, words, and inline script, bold, italic, and link ranges, marking
   fraction denominators and limits stacked below a line.
 - `links.py` reads the areas of link annotations leading to absolute URIs
   with pypdfium2, and resolves link ranges for serialization: it merges the
@@ -299,11 +305,23 @@ The implementation is split into focused modules under `src/frompdf`:
   paragraphs, at the margin, using marker alignment, consecutive numbering,
   and deliberate breaks before weakly marked lists.
 - `models.py` defines line, page-number, and Markdown block records.
-- `ocr_text.py` measures the lines of OCR text layers, invisible or covered
-  by their scans, against the scans and replaces their line boxes, font
-  sizes, and missing line-end hyphens by what the scan shows. It drops the
-  spaces within words that the scan shows as one, and sets the text layers
-  in regular faces.
+- `ocr_models.py` defines the records of the ink of rendered pages and of the
+  lines measured from the OCR text layers over them.
+- `ocr_scan.py` measures the lines of OCR text layers against the ink of their
+  rendered pages, finding their ends, baselines, heights, and line-end
+  hyphens, as well as printed rules and dark borders along the edges of a
+  scan.
+- `ocr_sizes.py` groups the measured sizes of a document around their most
+  common values, and remeasures or estimates lines that the text layer
+  places far from its typical placement.
+- `ocr_text.py` coordinates the repair of OCR text layers, invisible or
+  covered by their scans: it replaces their line boxes, font sizes, and
+  missing line-end hyphens by what the scan shows, drops the spaces within
+  words that the scan shows as one, and sets the text layers in regular
+  faces.
+- `ocr_words.py` matches the words of a line's text with those of its ink,
+  drops spaces within words that the scan shows as one, and inserts spaces
+  that it shows between them.
 - `output.py` writes diagnostic line and page-number CSV files and serializes
   Markdown output.
 - `page_context.py` collects the columns, hanging-indent regions, and line

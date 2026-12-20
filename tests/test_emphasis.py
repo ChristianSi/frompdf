@@ -3,12 +3,12 @@ import unittest
 from typing import cast
 
 from frompdf.emphasis import render_inline, resolve_emphasis
-from frompdf.lines import (
+from frompdf.line_typography import (
     drop_dominant_emphasis,
-    iter_lines,
     line_emphasis_ranges,
     span_emphasis_kinds,
 )
+from frompdf.lines import iter_lines
 from frompdf.models import (
     HARD_LINE_BREAK,
     Block,

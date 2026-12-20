@@ -16,7 +16,11 @@ from frompdf.glyph_weight import (
     has_opaque_name,
     has_unnamed_style,
 )
-from frompdf.lines import average_font_weight, line_emphasis_ranges, span_emphasis_kinds
+from frompdf.line_typography import (
+    average_font_weight,
+    line_emphasis_ranges,
+    span_emphasis_kinds,
+)
 from frompdf.models import InlineRange
 from frompdf.text_extraction import Line as PdfTextLine
 from frompdf.text_extraction import Page

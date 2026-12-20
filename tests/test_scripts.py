@@ -6,7 +6,8 @@ from typing import cast
 from frompdf.blocks import detect_headings
 from frompdf.emphasis import render_inline
 from frompdf.footnotes import DetectedNote, build_footnote, numbered_line
-from frompdf.lines import iter_lines, line_script_ranges
+from frompdf.line_scripts import line_script_ranges
+from frompdf.lines import iter_lines
 from frompdf.models import BlockQuote, Heading, InlineRange, Line, PageNumber, Paragraph
 from frompdf.output import markdown_to_text
 from frompdf.scripts import AnnotatedText, collapse_annotated_whitespace, render_scripts

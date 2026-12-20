@@ -1,16 +1,18 @@
 from collections.abc import Sequence
 from typing import Literal, cast
 
-from frompdf.lines import (
+from frompdf.line_scripts import (
     SCRIPT_MAX_SIZE_RATIO,
     STACKED_ALIGNMENT_TOLERANCE_EM,
+    script_kind,
+    trailing_small_glyph_box,
+)
+from frompdf.line_typography import (
     Box,
     dominant_font_size,
     glyph_font_size,
     positioned_box,
     positioned_char_box,
-    script_kind,
-    trailing_small_glyph_box,
     union_box,
     visible_chars,
 )

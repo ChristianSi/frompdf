@@ -44,7 +44,7 @@ from frompdf.models import (
     TableCell,
     TextFragment,
 )
-from frompdf.ocr_text import OcrLayout
+from frompdf.ocr_models import OcrLayout
 from frompdf.page_context import (
     ColumnContext,
     margin_left_edges,

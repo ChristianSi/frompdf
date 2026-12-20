@@ -14,7 +14,7 @@ from itertools import pairwise
 from statistics import median
 from typing import cast
 
-from frompdf.lines import get_bbox, span_char_text_ranges
+from frompdf.line_typography import get_bbox, span_char_text_ranges
 from frompdf.text_extraction import Char as PdfTextChar
 from frompdf.text_extraction import Line as PdfTextLine
 from frompdf.text_extraction import Page

@@ -4,7 +4,13 @@ from collections.abc import Sequence
 from typing import cast
 from unicodedata import category, name, normalize
 
-from frompdf.lines import Box, get_bbox, is_math_italic_span, span_char_text_ranges, union_box
+from frompdf.line_typography import (
+    Box,
+    get_bbox,
+    is_math_italic_span,
+    span_char_text_ranges,
+    union_box,
+)
 from frompdf.regrouping import DELIMITER_PIECES
 from frompdf.text_extraction import (
     Char as PdfTextChar,
