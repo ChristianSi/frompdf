@@ -20,6 +20,7 @@ from frompdf.page_context import (
     FIT_SLACK_EM,
     MAX_FIRST_LINE_INDENT_EM,
     MIN_FIRST_LINE_INDENT_EM,
+    ColumnContext,
     PageContext,
     column_for_line,
     first_word_width,
@@ -217,6 +218,24 @@ def physical_line_extents(line_list: list[Line]) -> list[tuple[float, float]] | 
     return extents
 
 
+def centered_layout_column(
+    extents: list[tuple[float, float]], context: PageContext
+) -> ColumnContext | None:
+    """Return the widest established column spanning centered lines.
+
+    Short centered lines can establish a narrow column from their own left
+    edges. Their width has to be judged against the body column holding them,
+    or they look like prose filling that narrow column.
+    """
+    left = min(extent[0] for extent in extents)
+    right = max(extent[1] for extent in extents)
+    return max(
+        (column for column in context.columns if column.left <= left and column.right >= right),
+        key=lambda column: column.width,
+        default=None,
+    )
+
+
 def is_centered_line_layout(line_list: list[Line], layout: PageLayout) -> bool:
     """Return whether a block consists of short lines centered on a common axis.
 
@@ -228,8 +247,14 @@ def is_centered_line_layout(line_list: list[Line], layout: PageLayout) -> bool:
     if len({line_obj.page_no for line_obj in line_list}) != 1:
         return False
     extents = physical_line_extents(line_list)
-    column = column_for_line(line_list[0], layout.context)
-    if extents is None or len(extents) < MIN_CENTERED_LINES or column is None:
+    if extents is None or len(extents) < MIN_CENTERED_LINES:
+        return False
+    column = centered_layout_column(extents, layout.context)
+    if column is None:
+        # Centered front matter can straddle two body columns, where no single
+        # column spans all its lines. Fall back to the column of its first line.
+        column = column_for_line(line_list[0], layout.context)
+    if column is None:
         return False
 
     font_size = max(line_obj.font_size or layout.context.font_size for line_obj in line_list)
@@ -292,8 +317,8 @@ def hard_line_break_ids(
 ) -> set[int]:
     """Return the IDs of a block's lines that are followed by a deliberate line break.
 
-    Once a centered, line-by-line block shows one deliberate break, its other
-    line ends are assumed to be deliberate too, unless they are ruled out.
+    A block of short centered lines is set line by line: once that layout is
+    recognized, every line end is deliberate unless it is ruled out.
     item_text_x1 is where the text of a list item starts after its marker.
     Lines starting right of it follow a break if the line before them left
     room for their first word, as wrapped lines never do; the continuation
@@ -332,7 +357,7 @@ def hard_line_break_ids(
     }
     if line_list:
         hard_break_ids |= labeled_record_break_ids(line_list, layouts[line_list[0].page_no].context)
-    if hard_break_ids and is_centered_line_layout(line_list, layouts[line_list[0].page_no]):
+    if line_list and is_centered_line_layout(line_list, layouts[line_list[0].page_no]):
         hard_break_ids.update(
             id(left)
             for left, right in pairwise(line_list)

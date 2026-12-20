@@ -4,8 +4,14 @@ from collections import Counter
 from dataclasses import replace
 from itertools import pairwise
 
-from frompdf.continuations import build_page_fragments, build_page_layouts, join_fragments
+from frompdf.continuations import (
+    PageLayout,
+    build_page_fragments,
+    build_page_layouts,
+    join_fragments,
+)
 from frompdf.line_breaks import (
+    centered_layout_column,
     first_word_width,
     hard_line_break_ids,
     is_centered_line_layout,
@@ -22,6 +28,7 @@ from frompdf.models import (
     Paragraph,
 )
 from frompdf.output import markdown_to_text
+from frompdf.page_context import ColumnContext, PageContext
 from frompdf.scripts import AnnotatedText, collapse_annotated_whitespace
 from frompdf.segmentation import segment_lines
 
@@ -86,6 +93,36 @@ def card(name_size: float = 12.0) -> list[Line]:
         centered('12345 London', 136),
         centered('ada@example.org', 148, font_size=name_size),
     ]
+
+
+def front_matter_page() -> tuple[list[Line], list[Line]]:
+    """Return a page of body prose and centered front matter, and its affiliations.
+
+    The short centered lines establish a narrow column of their own, as the
+    title and affiliations of ceur-open-source-licensing-addition do.
+    """
+    body = [
+        line(
+            'A full line of body prose reaching the right margin.',
+            20 + index * 12,
+            x1=149.4,
+            x2=445.9,
+            font_size=9.0,
+        )
+        for index in range(6)
+    ]
+    card_lines = [
+        ('A Proposed Addition to Open-Source Licensing for', 100, 166.2, 428.5),
+        ('Improving Freedom of Use', 112, 228.2, 366.5),
+        ('Short paper', 124, 269.4, 315.6),
+        ('Juhani Naskali', 136, 233.5, 361.3),
+        ('Information Systems Science,', 148, 244.0, 351.3),
+        ('Turku School of Economics, University of Turku', 160, 209.7, 385.6),
+        ('Turku, Finland', 172, 270.9, 324.3),
+        ('juhani.naskali@utu.fi', 184, 258.5, 336.1),
+    ]
+    front_matter = [line(text, y1, x1=x1, x2=x2, font_size=9.0) for text, y1, x1, x2 in card_lines]
+    return body + front_matter, front_matter[4:7]
 
 
 def breaks(block: list[Line], page: list[Line]) -> list[bool]:
@@ -406,11 +443,72 @@ class CenteredLineLayoutTests(unittest.TestCase):
             hard_line_break_ids(block, layouts), {id(block[0]), id(block[2]), id(block[3])}
         )
 
-    def test_centered_block_without_a_deliberate_break_stays_joined(self) -> None:
+    def test_centered_layout_alone_extends_breaks_to_other_line_ends(self) -> None:
         block = card(name_size=10.0)
         layouts = build_page_layouts(card_page(block))
 
+        # The lower-case continuation stays joined. The lone e-mail address
+        # does not count as one.
+        self.assertEqual(
+            hard_line_break_ids(block, layouts), {id(block[0]), id(block[2]), id(block[3])}
+        )
+
+    def test_blocks_not_set_line_by_line_still_need_a_deliberate_break(self) -> None:
+        block = [centered('Same width line', 100 + index * 12) for index in range(3)]
+        layouts = build_page_layouts(card_page(block))
+
+        self.assertFalse(is_centered_line_layout(block, layouts[1]))
         self.assertEqual(hard_line_break_ids(block, layouts), set())
+
+    def test_centered_front_matter_measured_against_its_body_column(self) -> None:
+        page, affiliations = front_matter_page()
+        layouts = build_page_layouts(page)
+        context = layouts[1].context
+        extents = [(item.x1, item.x2) for item in affiliations]
+
+        self.assertEqual(len(context.columns), 2)
+        self.assertEqual(centered_layout_column(extents, context), context.columns[0])
+        self.assertTrue(is_centered_line_layout(affiliations, layouts[1]))
+
+    def test_centered_front_matter_keeps_its_line_breaks(self) -> None:
+        page, affiliations = front_matter_page()
+        layouts = build_page_layouts(page)
+
+        self.assertEqual(
+            hard_line_break_ids(affiliations, layouts),
+            {id(affiliations[0]), id(affiliations[1])},
+        )
+
+    def test_no_column_spanning_centered_lines_gives_no_layout(self) -> None:
+        page, affiliations = front_matter_page()
+        context = PageContext(9.0, None, 0, (ColumnContext(20.0, 100.0, 6),), ())
+        layout = PageLayout(context, tuple(page))
+        extents = [(item.x1, item.x2) for item in affiliations]
+
+        self.assertIsNone(centered_layout_column(extents, context))
+        self.assertFalse(is_centered_line_layout(affiliations, layout))
+
+    def test_centered_card_straddling_two_columns_keeps_its_layout(self) -> None:
+        # The middle author card of ceur-elearning-system-datenbanken.
+        card_lines = [
+            line('Pia-Katharina Habekost', 100, x1=241.8, x2=368.0, font_size=12.0),
+            line('Hochschule Harz', 112, x1=266.9, x2=342.8, font_size=10.0),
+            line('Friedrichstraße 57-59', 124, x1=257.4, x2=352.3, font_size=10.0),
+            line('38855 Wernigerode', 136, x1=261.1, x2=348.6, font_size=10.0),
+            line('u36775@hs-harz.de', 148, x1=250.6, x2=359.1, font_size=12.0),
+        ]
+        context = PageContext(
+            9.0,
+            None,
+            0,
+            (ColumnContext(53.8, 292.9, 44), ColumnContext(316.8, 555.9, 55)),
+            (),
+        )
+        layout = PageLayout(context, tuple(card_lines))
+        extents = [(item.x1, item.x2) for item in card_lines]
+
+        self.assertIsNone(centered_layout_column(extents, context))
+        self.assertTrue(is_centered_line_layout(card_lines, layout))
 
 
 VERSE = [

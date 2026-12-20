@@ -4,8 +4,8 @@ Short paper
 
 Juhani Naskali 0000-0002-7559-2595
 
-Information Systems Science,
-Turku School of Economics, University of Turku
+Information Systems Science,\
+Turku School of Economics, University of Turku\
 Turku, Finland
 
 juhani.naskali@utu.fi
