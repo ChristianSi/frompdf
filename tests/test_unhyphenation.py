@@ -418,6 +418,15 @@ class BrokenUrlTests(unittest.TestCase):
                 'PMLR, April 2023. URL: https://proceedings.mlr.press/v206/x.html.',
             ),
             (
+                'after the scheme colon',
+                [
+                    '[1] D. Becher. DB-Normalizer. TU München, 2021. https:',
+                    '//db.in.tum.de/teaching/ws2021/grundlagen/.',
+                ],
+                '[1] D. Becher. DB-Normalizer. TU München, 2021. '
+                'https://db.in.tum.de/teaching/ws2021/grundlagen/.',
+            ),
+            (
                 'after doi:',
                 ['June 2024. doi:', '10.1137/23M1592420.'],
                 'June 2024. doi:10.1137/23M1592420.',
@@ -493,6 +502,9 @@ class BrokenUrlTests(unittest.TestCase):
             ('abbreviation', ['see https://example.org/.', 'e.g. this text']),
             ('word after a slash', ['see https://example.org/', 'for details']),
             ('no URL', ['the ratio is 3:', '1.5 and more']),
+            ('scheme colon before a single slash', ['see https:', '/example.org/path']),
+            ('scheme colon before a plain token', ['see https:', 'example.org/path']),
+            ('ordinary colon before slashes', ['Note:', '//not-a-url']),
             ('hard line break', ['https://example.org/a/\u2028', 'b/c.html']),
         ):
             with self.subTest(name):

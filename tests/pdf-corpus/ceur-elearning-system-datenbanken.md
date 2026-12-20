@@ -651,8 +651,7 @@ weiter verbessert werden.
 
 ## Literatur
 
-[1] D. Becher. DB-Normalizer. TU München, 2021. https:
-//db.in.tum.de/teaching/ws2021/grundlagen/.
+[1] D. Becher. DB-Normalizer. TU München, 2021. https://db.in.tum.de/teaching/ws2021/grundlagen/.
 
 [2] P. Chen. The-Entity-Relationship-Model. *ACM transactions
 on database systems (TODS)*, 1976.

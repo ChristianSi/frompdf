@@ -20,6 +20,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- URLs broken after their scheme at a line end, as in `https:` before
+  `//example.org/`, are joined without a space.
 - Font sizes are read correctly from PDFs that set text at one size and
   scale it to another, as some OCR text layers do. In scans with such text
   layers, ordinary text no longer becomes headings or block quotes, and

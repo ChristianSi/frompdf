@@ -26,6 +26,9 @@ ELISION_APOSTROPHES = {"'", '’'}
 # `doi:` before `10.1137/…`. The next line's first token continues it if it
 # has the structure of a URL within it, or gives the value after a `=`.
 URL_START_PATTERN = re.compile(r'https?://|www\.|doi:', re.IGNORECASE)
+# A network scheme alone at a line end, as in `https:` before
+# `//db.in.tum.de/…`, continues only with a following token starting in `//`.
+URL_SCHEME_PATTERN = re.compile(r'(?:https?|ftp):', re.IGNORECASE)
 # A URL without a scheme, as cc-style-guide's `flickr.com/photos/` before
 # `creativecommons/…`, starts with a domain ending in a top-level domain of
 # letters and continues with a path. It is only known to continue on the
@@ -386,8 +389,10 @@ def url_continuation_token(left_line: str, right_line: str) -> tuple[str, str] |
     if not left_line or left_line[-1].isspace():
         return None
     left_token = left_line.rsplit(maxsplit=1)[-1]
+    scheme_at_end = URL_SCHEME_PATTERN.fullmatch(left_token) is not None
     if (
-        URL_START_PATTERN.search(left_token) is None
+        not scheme_at_end
+        and URL_START_PATTERN.search(left_token) is None
         and BARE_URL_PATTERN.fullmatch(left_token) is None
     ):
         return None
@@ -398,7 +403,9 @@ def url_continuation_token(left_line: str, right_line: str) -> tuple[str, str] |
     core = first_token.rstrip(URL_TRAILING_PUNCTUATION)
     if not core or ABBREVIATION_PATTERN.fullmatch(core):
         return None
-    if URL_START_PATTERN.search(core):
+    if scheme_at_end:
+        continues = core.startswith('//')
+    elif URL_START_PATTERN.search(core):
         continues = left_token.endswith('/')
     else:
         continues = any(char in URL_STRUCTURE_CHARS for char in core) or left_token.endswith('=')
