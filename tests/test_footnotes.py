@@ -7,18 +7,30 @@ from frompdf.footnotes import (
     DetectedNote,
     build_footnote,
     extract_footnotes,
+    numbered_line,
     page_body_sizes,
     place_footnotes,
     scan_note_sizes,
     scan_note_starts,
+    scripted_note_label,
 )
-from frompdf.models import Footnote, Heading, Line, PageNumber, Paragraph, TextFragment
+from frompdf.models import Footnote, Heading, InlineRange, Line, PageNumber, Paragraph, TextFragment
 from frompdf.output import markdown_to_text
 from frompdf.rules import Rule
 
 
-def line(text: str, y: float, *, page: int = 1, size: float = 8, block: int = 2) -> Line:
-    return Line(text, page, block, int(y), size, 20, y, 220, y + size, None, None, 400)
+def line(
+    text: str,
+    y: float,
+    *,
+    page: int = 1,
+    size: float = 8,
+    block: int = 2,
+    ranges: tuple[InlineRange, ...] = (),
+) -> Line:
+    return Line(
+        text, page, block, int(y), size, 20, y, 220, y + size, None, None, 400, ranges=ranges
+    )
 
 
 def body(page: int = 1) -> list[Line]:
@@ -55,6 +67,32 @@ class FootnoteDetectionTests(unittest.TestCase):
         self.assertEqual(remaining, lines[:2])
         self.assertEqual([n.label for n in notes], ['7', '9'])
         self.assertEqual(len(notes[0].paragraphs[0]), 2)
+
+    def test_extracts_notes_with_superscript_labels_fused_to_their_text(self) -> None:
+        notes = [
+            line('1https://ethicalsource.dev/licenses/', 100, ranges=(InlineRange(0, 1, 'sup'),)),
+            line(
+                '2https://github.com/EthicalSource/ethicalsource.dev',
+                110,
+                ranges=(InlineRange(0, 1, 'sup'),),
+            ),
+        ]
+        remaining, detected = extract_footnotes(body() + notes, 10)
+        self.assertEqual(remaining, body())
+        self.assertEqual([item.label for item in detected], ['1', '2'])
+        self.assertEqual(
+            [item.paragraphs[0][0].text for item in detected],
+            [
+                'https://ethicalsource.dev/licenses/',
+                'https://github.com/EthicalSource/ethicalsource.dev',
+            ],
+        )
+        self.assertEqual([item.paragraphs[0][0].ranges for item in detected], [(), ()])
+
+    def test_leaves_unmarked_fused_numbers_alone(self) -> None:
+        note = line('3While Android allows the installation of apk files.', 100)
+        lines = body() + [note, line('be difficult to do without technical skills.', 110)]
+        self.assertEqual(extract_footnotes(lines, 10), (lines, []))
 
     def test_reconnects_detached_superscript_but_not_a_distant_number(self) -> None:
         label = replace(line('1', 100, size=5), x2=23)
@@ -139,6 +177,35 @@ class FootnoteDetectionTests(unittest.TestCase):
         remaining, notes = extract_footnotes(left + right, 10)
         self.assertEqual(len(remaining), 4)
         self.assertEqual([n.label for n in notes], ['1', '2'])
+
+
+class ScriptedNoteLabelTests(unittest.TestCase):
+    def test_reads_label_and_text_start_from_a_leading_superscript(self) -> None:
+        examples = [
+            ('3While Android allows it.', InlineRange(0, 1, 'sup'), '3', 1),
+            ('12 A longer note.', InlineRange(0, 2, 'sup'), '12', 3),
+            ('1 https://example.org/', InlineRange(0, 1, 'sup'), '1', 2),
+        ]
+        for text, run, label, start in examples:
+            with self.subTest(text=text):
+                self.assertEqual(
+                    scripted_note_label(line(text, 100, ranges=(run,))), (label, start)
+                )
+
+    def test_ignores_numbers_without_a_leading_superscript_range(self) -> None:
+        examples = [
+            ('3While Android allows it.', ()),
+            ('harm1 and their repository', (InlineRange(4, 5, 'sup'),)),
+            ('3While Android allows it.', (InlineRange(0, 1, 'sub'),)),
+            ('x3While Android allows it.', (InlineRange(0, 2, 'sup'),)),
+            ('1234While Android allows it.', (InlineRange(0, 4, 'sup'),)),
+            ('3', (InlineRange(0, 1, 'sup'),)),
+        ]
+        for text, ranges in examples:
+            with self.subTest(text=text, ranges=ranges):
+                candidate = line(text, 100, ranges=ranges)
+                self.assertIsNone(scripted_note_label(candidate))
+                self.assertIsNone(numbered_line([candidate], 0))
 
 
 def paragraph(text: str, page: int = 1, end_page: int | None = None) -> Paragraph:

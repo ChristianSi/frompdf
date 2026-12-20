@@ -424,6 +424,24 @@ class ScriptAnnotationTests(unittest.TestCase):
             output.getvalue(), '2. Formula GaV<sub>4</sub>S<sub>8</sub> and text<sup>3</sup>.\n'
         )
 
+    def test_fused_note_label_loses_annotation_but_note_body_keeps_scripts(self) -> None:
+        line = source_line(
+            '3While Android2 allows it.',
+            (InlineRange(0, 1, 'sup'), InlineRange(14, 15, 'sup')),
+        )
+        result = numbered_line([line], 0)
+        self.assertIsNotNone(result)
+        assert result is not None
+        label, body, consumed = result
+        self.assertEqual((label, body.text, consumed), ('3', 'While Android2 allows it.', 1))
+        self.assertEqual(body.ranges, (InlineRange(13, 14, 'sup'),))
+        note = build_footnote(
+            DetectedNote(label, [[body]]), {1: PageNumber(1, None)}, Counter(), set(), set()
+        )
+        output = io.StringIO()
+        markdown_to_text([note], output)
+        self.assertEqual(output.getvalue(), '3. While Android<sup>2</sup> allows it.\n')
+
     def test_cross_page_note_moves_annotations_with_joined_token_and_keeps_page_marker(
         self,
     ) -> None:

@@ -10,7 +10,7 @@ from frompdf.blocks import (
     should_boost_heading_font_size,
 )
 from frompdf.line_typography import average_font_weight, dominant_font_name
-from frompdf.models import BlockQuote, Line, PageNumber, Paragraph
+from frompdf.models import BlockQuote, InlineRange, Line, PageNumber, Paragraph
 from frompdf.page_context import ColumnContext
 from frompdf.text_extraction import Line as PdfTextLine
 
@@ -117,6 +117,19 @@ class BlockQuoteDetectionTests(unittest.TestCase):
                 body_columns_by_page=BODY_COLUMNS,
                 follows_blockquote=True,
             )
+        )
+
+    def test_indented_block_with_fused_superscript_note_label_is_not_quoted(self) -> None:
+        notes = [
+            replace(
+                positioned_line('4https://github.com/raisely/NoHarm/', 60.0),
+                ranges=(InlineRange(0, 1, 'sup'),),
+            ),
+            positioned_line('5https://www.gnu.org/philosophy/selling.html', 60.0, y1=20.0),
+        ]
+
+        self.assertFalse(
+            is_blockquote_block(notes, default_font_size=10.5, body_columns_by_page=BODY_COLUMNS)
         )
 
     def test_single_indented_line_without_preceding_blockquote_is_not_quoted(self) -> None:

@@ -217,11 +217,6 @@ for the public, securing more rights for the licensers (i.e. limiting what other
 
 GNU GPL is founded on the four basic freedoms listed in the introduction. The license
 has been formulated to secure these freedoms through the sharing of source code.
-
-<sup>1</sup>https://ethicalsource.dev/licenses/
-
-<sup>2</sup>https://github.com/EthicalSource/ethicalsource.dev
-
 [[PAGE:6|VISIBLE:137]]Distribution agreements have been consciously left outside this license, presumably because
 user freedom is secured through the availability of the code, even in the case of
 closed or paid binary distribution.
@@ -320,10 +315,6 @@ not secured for all users without additions such as the ones proposed.
 
 In comparison, the proposed changes would be clearly in conflict with the values
 of some other ethics-based licenses that explicitly restrict the use of software, e.g. the
-
-<sup>3</sup>While Android allows the installation of apk files outside Play Store, the option is off by default and can
-be difficult to do without technical skills.
-
 [[PAGE:8|VISIBLE:139]]NoHarm license<sup>4</sup> that forbids use related to things such as slavery, gambling, tobacco,
 hate speech or discrimination. This is not a problem, as a wider selection of licenses
 ensures that people can choose how their software is shared and used. The proposed
@@ -370,10 +361,6 @@ The proposed changes should be scrutinized by the open-source community and, spe
 legal experts, to make sure that their scope is as-intended. Without sufficient legal
 expertise, it is possible that there are large unintended consequences, and these should
 be found out and eliminated before releasing a full license.
-
-> <sup>4</sup>https://github.com/raisely/NoHarm/
-> <sup>5</sup>https://www.gnu.org/philosophy/selling.html
-> <sup>6</sup>https://www.gnu.org/licenses/gpl-faq.htmlDRMProhibited
 
 [[PAGE:9|VISIBLE:140]]The proposed changes do limit the freedoms of contributors significantly. It might
 be possible to limit these freedoms less, while still protecting the public freedom of
@@ -457,3 +444,13 @@ Retrieved from https://github.com/tuskyapp/Tusky/pull/1303/
 
 Van Dijk, J. A. (2006). Digital divide research, achievements and shortcomings. *Poetics*,
 *34*(4-5), 221–235.
+
+## [[PAGE:5|VISIBLE:136]]Notes
+
+1. https://ethicalsource.dev/licenses/
+2. https://github.com/EthicalSource/ethicalsource.dev
+3. [[PAGE:7|VISIBLE:138]]While Android allows the installation of apk files outside Play Store, the option is off by default and can
+   be difficult to do without technical skills.
+4. [[PAGE:8|VISIBLE:139]]https://github.com/raisely/NoHarm/
+5. https://www.gnu.org/philosophy/selling.html
+6. https://www.gnu.org/licenses/gpl-faq.htmlDRMProhibited

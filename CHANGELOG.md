@@ -20,6 +20,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- Bottom notes whose superscript labels are fused with their text, as in
+  `3While ...` or `1https://...`, are collected into Notes sections instead
+  of staying in the body or becoming block quotes.
 - URLs broken after their scheme at a line end, as in `https:` before
   `//example.org/`, are joined without a space.
 - Font sizes are read correctly from PDFs that set text at one size and

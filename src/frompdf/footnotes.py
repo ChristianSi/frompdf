@@ -30,6 +30,11 @@ from frompdf.scripts import AnnotatedText
 NOTE_FONT_RATIO = 0.90
 NOTE_MIN_PAGE_FRACTION = 0.45
 NOTE_LABEL = re.compile(r'^\s*(\d+)[.)]?\s+(\S.*)$')
+# Word's PDFMaker writes a note's superscript label fused with its first word,
+# as `3While ...`. The superscript range at the start of the line then shows
+# where the label ends, where NOTE_LABEL needs whitespace. Note labels are
+# short, so longer superscript runs stay ordinary text.
+SCRIPTED_NOTE_LABEL = re.compile(r'\d{1,3}')
 # Symbols marking notes, in the order of their use on a page. They are only
 # taken for labels on scans: born-digital PDFs may map icons such as `✉`,
 # marking an author's address, to `*`.
@@ -160,8 +165,32 @@ def is_note_region(page: list[Line], start: int, end: int, body_size: float) -> 
     )
 
 
+def scripted_note_label(line: Line) -> tuple[str, int] | None:
+    """Return a superscript label fused with its note text, and where the text starts.
+
+    A label written without whitespace after it, as `3While ...`, is still
+    delimited by the superscript range at the start of the line.
+    """
+    label_range = next(
+        (run for run in line.ranges if run.kind == 'sup' and run.start == 0),
+        None,
+    )
+    if label_range is None:
+        return None
+    label = line.text[: label_range.end]
+    if not SCRIPTED_NOTE_LABEL.fullmatch(label):
+        return None
+    text_start = label_range.end
+    while text_start < len(line.text) and line.text[text_start].isspace():
+        text_start += 1
+    return (label, text_start) if text_start < len(line.text) else None
+
+
 def numbered_line(region: list[Line], index: int) -> tuple[str, Line, int] | None:
-    """Read an attached label or reconnect a detached superscript beside prose."""
+    """Read an attached label or reconnect a detached superscript beside prose.
+
+    A label fused with its text is delimited by its leading superscript range.
+    """
     line = region[index]
     match = NOTE_LABEL.match(line.text)
     if match and sum(c.isalpha() for c in match[2]) >= 3:
@@ -180,6 +209,12 @@ def numbered_line(region: list[Line], index: int) -> tuple[str, Line, int] | Non
         # in the note body retain their positions after this slice.
         annotated = AnnotatedText(line.text, line.ranges).slice(match.start(2))
         return match[1], replace(line, text=annotated.text, ranges=annotated.ranges), 1
+    fused_label = scripted_note_label(line)
+    if fused_label and sum(c.isalpha() for c in line.text[fused_label[1] :]) >= 3:
+        # A scripted label is stronger evidence than a bare leading number, so
+        # the wrapped-date check for plain labels does not apply.
+        annotated = AnnotatedText(line.text, line.ranges).slice(fused_label[1])
+        return fused_label[0], replace(line, text=annotated.text, ranges=annotated.ranges), 1
     if not line.text.strip().isdecimal() or index + 1 >= len(region):
         return None
     following = region[index + 1]

@@ -19,7 +19,12 @@ from frompdf.continuations import (
 )
 from frompdf.equations import display_equations, equation_break_ids
 from frompdf.figures import FigureLayout, reading_position
-from frompdf.footnotes import build_footnote, extract_footnotes, place_footnotes
+from frompdf.footnotes import (
+    build_footnote,
+    extract_footnotes,
+    place_footnotes,
+    scripted_note_label,
+)
 from frompdf.front_matter import format_front_matter, unquote_blocks_above_title
 from frompdf.heading_candidates import find_typographic_heading_lines
 from frompdf.line_breaks import hard_line_break_ids, line_by_line_passages
@@ -204,7 +209,9 @@ def is_footnote_like_block(line_list: list[Line]) -> bool:
         return False
 
     first_line = line_list[0]
-    return bool(re.match(r'\s*\d+\s+', first_line.text))
+    return (
+        bool(re.match(r'\s*\d+\s+', first_line.text)) or scripted_note_label(first_line) is not None
+    )
 
 
 def indent_threshold(font_size: float | None) -> float:
