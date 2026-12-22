@@ -181,17 +181,12 @@ def decode_glyph(
 def span_glyphs(span_dict: PdfTextSpan) -> list[list[PdfTextChar]]:
     """Return the characters of a span grouped by glyph.
 
-    pdftext gives each character of a glyph mapped to several, as `ffi`, the
-    glyph's box.
+    The characters of a glyph mapped to several, as `ffi`, share its index.
     """
     glyphs: list[list[PdfTextChar]] = []
     for char in span_dict.get('chars', []):
-        if (
-            glyphs
-            and char.get('bbox') == glyphs[-1][0].get('bbox')
-            and char.get('char', '').strip()
-            and glyphs[-1][0].get('char', '').strip()
-        ):
+        glyph_index = char.get('glyph_idx')
+        if glyphs and glyph_index is not None and glyph_index == glyphs[-1][0].get('glyph_idx'):
             glyphs[-1].append(char)
         else:
             glyphs.append([char])

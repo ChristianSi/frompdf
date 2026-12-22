@@ -9,9 +9,7 @@ from frompdf.detached_scripts import (
     merge_split_denominators,
 )
 from frompdf.figures import find_figures
-from frompdf.font_sizes import restore_font_sizes
 from frompdf.glyph_repairs import (
-    collapse_alternative_mappings,
     collapse_delimiter_pieces,
     decode_double_struck_letters,
     decode_math_extension_glyphs,
@@ -62,10 +60,8 @@ def extract_markdown(
     page_list = extract_pages(input_path)
     regroup_pages(page_list)
     plain_math_italic_letters(page_list)
-    restore_font_sizes(input_path, page_list)
     ocr_layout = repair_ocr_text_layers(input_path, page_list)
     decode_advent_math_glyphs(page_list, input_path)
-    collapse_alternative_mappings(page_list)
     normalize_detached_diacritics(page_list)
     insert_missing_word_spaces(page_list, ocr_layout.pages)
     remove_icon_glyphs(page_list)

@@ -23,7 +23,8 @@ def span(
 ) -> dict:
     """Build a span of glyphs side by side, with the text read for them.
 
-    A glyph given as several characters, as `ffi`, gives each of them its box.
+    A glyph given as several characters, as `ffi`, gives each of them its box
+    and index.
     A glyph given as a control character stands for the font code of a glyph
     without a Unicode mapping.
     """
@@ -34,6 +35,8 @@ def span(
             char_dict = {'char': char, 'bbox': [x1, 0.0, x1 + width, 10.0], 'rotation': 0}
             if char < ' ':
                 char_dict['code'] = ord(char)
+            if len(glyph) > 1:
+                char_dict['glyph_idx'] = index
             char_dicts.append(char_dict)
     return {
         'text': ''.join(char for char in ''.join(chars) if char >= ' ') if text is None else text,

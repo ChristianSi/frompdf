@@ -3,11 +3,13 @@ import unittest
 from frompdf.pdf_chars import (
     REPLACEMENT_CHARACTER,
     RawChar,
+    alternative_mapping,
     char_record,
     combine_code_units,
     display_box,
     ends_line,
     ends_word,
+    join_glyphs,
     record_ends_line,
 )
 
@@ -17,6 +19,20 @@ ITALIC_P = (0xD835, 0xDC43)
 
 def raw_char(char: str, unmapped: bool = False) -> RawChar:
     return RawChar(char, ord(char), 0.0, [0.0, 0.0, 5.0, 10.0], 0, 7, unmapped)
+
+
+def glyph_chars(glyphs: list[str]) -> list[RawChar]:
+    """Return the characters of glyphs set side by side, as pdfium reports them.
+
+    The characters of a glyph share its text object, origin, and box.
+    """
+    chars: list[RawChar] = []
+    for number, glyph in enumerate(glyphs):
+        box = [5.0 * number, 0.0, 5.0 * number + 5.0, 10.0]
+        for char in glyph:
+            key = (1, box[0], 8.0)
+            chars.append(RawChar(char, ord(char), 0.0, list(box), 0, len(chars), glyph=key))
+    return chars
 
 
 class CombineCodeUnitsTests(unittest.TestCase):
@@ -63,6 +79,54 @@ class UnmappedGlyphTests(unittest.TestCase):
     def test_records_of_unmapped_glyphs_keep_their_font_code(self) -> None:
         self.assertEqual(char_record(raw_char('\x03', unmapped=True), [{}]).get('code'), 3)
         self.assertNotIn('code', char_record(raw_char('a'), [{}]))
+
+
+class AlternativeMappingTests(unittest.TestCase):
+    def test_alternative_whitespace_stands_for_a_space(self) -> None:
+        self.assertEqual(alternative_mapping(list('\t\r \xa0')), ' ')
+
+    def test_alternative_dashes_stand_for_the_first_dash(self) -> None:
+        self.assertEqual(alternative_mapping(list('-\xad‐')), '-')
+
+    def test_math_symbol_with_variation_selector_stands_for_the_symbol(self) -> None:
+        self.assertEqual(alternative_mapping(['∑', '\ufe00']), '∑')
+        self.assertIsNone(alternative_mapping(['a', '\ufe00']))
+
+    def test_ligature_letters_are_text(self) -> None:
+        self.assertIsNone(alternative_mapping(list('ffi')))
+
+    def test_repeated_dashes_are_text(self) -> None:
+        self.assertIsNone(alternative_mapping(list('--')))
+
+    def test_single_characters_are_text(self) -> None:
+        self.assertIsNone(alternative_mapping([' ']))
+        self.assertIsNone(alternative_mapping(['\xad']))
+
+
+class JoinGlyphsTests(unittest.TestCase):
+    def test_alternative_spaces_and_hyphens_become_one_character(self) -> None:
+        chars = join_glyphs(glyph_chars(['n', 'o', 'n', '-\xad‐', 'c', '\t\r \xa0', 'o', 'k']))
+
+        self.assertEqual(''.join(char.char for char in chars), 'non-c ok')
+        self.assertEqual([char.box[0] for char in chars], [5.0 * n for n in range(8)])
+        self.assertTrue(all(char.glyph_index is None for char in chars))
+
+    def test_characters_of_ligatures_share_the_index_of_the_first(self) -> None:
+        chars = join_glyphs(glyph_chars(['ffi', 'x']))
+
+        self.assertEqual(''.join(char.char for char in chars), 'ffix')
+        self.assertEqual([char.glyph_index for char in chars], [0, 0, 0, None])
+
+    def test_characters_of_other_glyphs_or_added_by_pdfium_stay_apart(self) -> None:
+        chars = glyph_chars([' ', '1'])
+        # A space of no width at the origin of the next glyph.
+        chars[1].glyph = chars[0].glyph
+        chars.extend(RawChar(char, ord(char), 0.0, [10.0, 0.0, 10.0, 0.0], 0, 2) for char in '\r\n')
+
+        joined = join_glyphs(chars)
+
+        self.assertEqual(''.join(char.char for char in joined), ' 1\r\n')
+        self.assertTrue(all(char.glyph_index is None for char in joined))
 
 
 if __name__ == '__main__':

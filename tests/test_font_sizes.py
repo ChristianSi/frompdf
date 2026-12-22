@@ -7,9 +7,8 @@ from typing import cast
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 
-from frompdf.font_sizes import fits_better, plausible_size, restore_font_sizes
-from frompdf.page_records import Char as PdfTextChar
-from frompdf.page_records import Page
+from frompdf.page_records import Page, Span
+from frompdf.pdf_chars import span_font
 from frompdf.text_extraction import extract_pages
 
 
@@ -65,16 +64,12 @@ def spans(page_list: list[Page]) -> list[dict]:
     ]
 
 
-class RestoreFontSizesTests(unittest.TestCase):
-    def test_sizes_scaled_by_the_text_matrix_are_restored(self) -> None:
+class DrawnFontSizeTests(unittest.TestCase):
+    def test_sizes_scaled_by_the_text_matrix_are_drawn_sizes(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / 'scaled.pdf'
             write_pdf(path)
             page_list = extract_pages(path)
-            # pdftext reports the font size of the text objects only.
-            self.assertTrue(all(span['font']['size'] <= 1.0 for span in spans(page_list)))
-
-            restore_font_sizes(path, page_list)
 
         sizes = {span['text'].strip(): span['font']['size'] for span in spans(page_list)}
         self.assertAlmostEqual(sizes['Chapter'], 12.0, places=1)
@@ -82,35 +77,36 @@ class RestoreFontSizesTests(unittest.TestCase):
         char_sizes = {char['font']['size'] for span in spans(page_list) for char in span['chars']}
         self.assertEqual({round(size) for size in char_sizes}, {12, 30})
 
-    def test_real_sizes_scaled_by_the_text_matrix_are_restored(self) -> None:
+    def test_sizes_scaled_down_by_the_text_matrix_are_drawn_sizes(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / 'scaled-down.pdf'
             write_scaled_down_pdf(path)
             page_list = extract_pages(path)
-            sizes = {span['text'].strip(): span['font']['size'] for span in spans(page_list)}
-            self.assertAlmostEqual(sizes['scanned'], 60.0, places=1)
-
-            restore_font_sizes(path, page_list)
 
         sizes = {span['text'].strip(): span['font']['size'] for span in spans(page_list)}
         self.assertAlmostEqual(sizes['scanned'], 9.0, places=1)
         # Text that its matrix does not scale keeps its size.
         self.assertAlmostEqual(sizes['plain'], 12.0, places=1)
 
-    def test_real_size_must_fit_the_glyphs_better_than_the_reported_one(self) -> None:
-        self.assertTrue(fits_better(10.0, 9.0, 60.0))
-        self.assertFalse(fits_better(10.0, 30.0, 12.0))
-        # Even a better fit must be plausible.
-        self.assertFalse(fits_better(10.0, 30.0, 100.0))
 
-    def test_size_must_fit_the_box_of_its_glyph(self) -> None:
-        char = cast(PdfTextChar, {'char': 'a', 'bbox': [0, 0, 5, 12], 'rotation': 0})
-        space = cast(PdfTextChar, {'char': ' ', 'bbox': [0, 0, 5, 0], 'rotation': 0})
+class SpanFontTests(unittest.TestCase):
+    def span(self, sizes: list[tuple[str, float]]) -> Span:
+        font = {'name': 'Helvetica', 'size': 1.0}
+        chars = [
+            {'char': char, 'font': {**font, 'size': size}, 'bbox': [0, 0, 1, 1], 'rotation': 0}
+            for char, size in sizes
+        ]
+        return cast(Span, {'text': '', 'font': font, 'chars': chars, 'bbox': [], 'rotation': 0})
 
-        self.assertTrue(plausible_size(char, 10.0))
-        self.assertFalse(plausible_size(char, 30.0))
-        self.assertFalse(plausible_size(char, 5.0))
-        self.assertTrue(plausible_size(space, 30.0))
+    def test_span_takes_the_largest_size_of_its_visible_characters(self) -> None:
+        span = self.span([('C', 11.0), (' ', 40.0), ('1', 30.0), ('0', 30.0)])
+
+        self.assertEqual(span_font(span), {'name': 'Helvetica', 'size': 30.0})
+
+    def test_span_without_visible_characters_keeps_its_font(self) -> None:
+        span = self.span([(' ', 11.0)])
+
+        self.assertIs(span_font(span), span['font'])
 
 
 if __name__ == '__main__':

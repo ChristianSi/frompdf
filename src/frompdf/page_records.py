@@ -20,6 +20,9 @@ class Char(TypedDict):
     # The font code of a glyph without a Unicode mapping, which char then
     # holds as a character, as the `\x03` of an unnamed math symbol.
     code: NotRequired[int]
+    # The pdfium index of the first character of a glyph mapped to several
+    # characters, as `ffi`, which all of them share.
+    glyph_idx: NotRequired[int]
 
 
 class Span(TypedDict):

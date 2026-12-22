@@ -26,6 +26,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   of TeX math extension fonts are decoded even where their codes look like
   parentheses or brackets. Bullets of Symbol and Wingdings fonts are kept
   even where they share a span with other text.
+- Text drawn scaled within a form, as tables placed as scaled figures, is
+  measured at the font size it is drawn at, rather than the size it was set
+  at.
 - Bottom notes whose superscript labels are fused with their text, as in
   `3While ...` or `1https://...`, are collected into Notes sections instead
   of staying in the body or becoming block quotes.

@@ -3,17 +3,29 @@
 Each character comes with its box in points from the top left of the page as
 displayed, its rotation, its font, and its pdfium index. Glyphs without a
 Unicode mapping are marked, as pdfium reports their font codes in place of
-characters.
+characters. pdfium reports each character of a glyph mapped to several, as
+`ffi`, on its own; these are marked as one glyph, or reduced to one character
+where they are alternatives.
+
+Font sizes are the sizes text is drawn at. Some PDFs, as those typeset by
+Advent 3B2, set all text at font size 1 and scale it up by the text matrix;
+others, as OCR text layers, set it far larger or smaller than drawn. The
+size a glyph is drawn at is its font size times the vertical scale of its
+matrix, which includes the matrices of the form XObjects drawing it. Spans
+are still formed by the font sizes set, so that a span may hold glyphs drawn
+at several sizes, and takes the largest of them.
 """
 
 import math
-from ctypes import byref, c_double, c_int, create_string_buffer
+from collections.abc import Sequence
+from ctypes import byref, c_double, c_int, c_void_p, cast, create_string_buffer
 from typing import Any
+from unicodedata import category
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 
-from frompdf.page_records import Bbox, Char, Font
+from frompdf.page_records import Bbox, Char, Font, Span
 
 REPLACEMENT_CHARACTER = 0xFFFD
 HIGH_SURROGATES = range(0xD800, 0xDC00)
@@ -27,14 +39,47 @@ SPACE = 32
 # as for the left parenthesis of lipics-51's math extension font.
 NULL = 0
 
+# Some producers map a glyph to a list of alternative characters, of which
+# only one is meant, as a space glyph to `\t\r \xa0` or a hyphen to `-\xad‐`.
+SOFT_HYPHEN = '\xad'
+# TeX's math extension fonts map their big operators to the operator followed
+# by VARIATION SELECTOR-1, as `∑︀` in ceur-semtab-2024-results, which adds
+# nothing to the text.
+VARIATION_SELECTOR_1 = '\ufe00'
+
+# Matrices that scale font sizes by less than this ratio leave them unchanged,
+# as their scale is rounding. Scaled sizes are rounded to this many digits, so
+# that text drawn at one size reads as one size.
+SAME_SIZE_RATIO = 1.02
+SIZE_DIGITS = 2
+
+# The text object and origin of a glyph, which the characters it is mapped to
+# share.
+GlyphKey = tuple[int, float, float]
+
 
 class RawChar:
     """A character as read from pdfium, with its box in display coordinates.
 
     code is the Unicode code point, or the font code of an unmapped glyph.
+    glyph identifies the glyph of a character drawn from a text object, and
+    glyph_index is the index of the first character of a glyph mapped to
+    several. font_id numbers the font with the size it is set at, size is the
+    size the character is drawn at.
     """
 
-    __slots__ = ('box', 'char', 'code', 'font_id', 'index', 'rotation', 'unmapped')
+    __slots__ = (
+        'box',
+        'char',
+        'code',
+        'font_id',
+        'glyph',
+        'glyph_index',
+        'index',
+        'rotation',
+        'size',
+        'unmapped',
+    )
 
     def __init__(
         self,
@@ -45,6 +90,8 @@ class RawChar:
         font_id: int,
         index: int,
         unmapped: bool = False,
+        glyph: GlyphKey | None = None,
+        size: float | None = None,
     ) -> None:
         self.char = char
         self.code = code
@@ -53,6 +100,9 @@ class RawChar:
         self.font_id = font_id
         self.index = index
         self.unmapped = unmapped
+        self.glyph = glyph
+        self.size = size
+        self.glyph_index: int | None = None
 
 
 def ends_line(char: RawChar) -> bool:
@@ -74,17 +124,101 @@ def record_ends_line(char: Char) -> bool:
 
 
 def char_record(char: RawChar, fonts: list[Font]) -> Char:
-    """Return the record of a character, with the font code of an unmapped glyph."""
+    """Return the record of a character, with the font code of an unmapped glyph.
+
+    Its font has the size the character is drawn at.
+    """
+    font = fonts[char.font_id]
+    if char.size is not None and char.size != font.get('size'):
+        font = {**font, 'size': char.size}
     record: Char = {
         'bbox': list(char.box),
         'char': char.char,
         'rotation': char.rotation,
-        'font': fonts[char.font_id],
+        'font': font,
         'char_idx': char.index,
     }
     if char.unmapped:
         record['code'] = char.code
+    if char.glyph_index is not None:
+        record['glyph_idx'] = char.glyph_index
     return record
+
+
+def span_font(span: Span) -> Font:
+    """Return the font of a span at the largest size its visible characters are drawn at.
+
+    A span set at one size may hold glyphs drawn at several, as the large
+    number of a chapter label, or subscripts.
+    """
+    sizes = [
+        float(char['font'].get('size') or 0.0) for char in span['chars'] if char['char'].strip()
+    ]
+    size = max(sizes, default=None)
+    if size is None or size == span['font'].get('size'):
+        return span['font']
+    return {**span['font'], 'size': size}
+
+
+def alternative_mapping(chars: Sequence[str]) -> str | None:
+    """Return the character a glyph's alternative Unicode mappings stand for, if they are.
+
+    Distinct whitespace characters stand for a space, distinct dashes, among
+    which a soft hyphen may be listed, for the first of them. A math symbol
+    followed by VARIATION SELECTOR-1 stands for the symbol. Other sequences,
+    such as the letters of ligatures, are real text.
+    """
+    if len(chars) < 2 or len(set(chars)) != len(chars):
+        return None
+    if len(chars) == 2 and chars[1] == VARIATION_SELECTOR_1 and category(chars[0]) == 'Sm':
+        return chars[0]
+    if all(char.isspace() for char in chars):
+        return ' '
+    dashes = [char for char in chars if char != SOFT_HYPHEN]
+    if dashes and all(category(char) == 'Pd' for char in dashes):
+        return dashes[0]
+    return None
+
+
+def continues_glyph(char: RawChar, first: RawChar) -> bool:
+    """Return whether a character belongs to the glyph of an earlier one.
+
+    The characters of a glyph share its text object, origin, and box. A
+    character set at the same origin with a box of its own, as a space of no
+    width, is another glyph.
+    """
+    return char.glyph is not None and char.glyph == first.glyph and char.box == first.box
+
+
+def join_glyphs(chars: list[RawChar]) -> list[RawChar]:
+    """Return characters with those of each glyph mapped to several joined.
+
+    Alternative mappings are reduced to the character they stand for. The
+    characters of other glyphs mapped to several, as `ffi`, are kept and
+    given the index of the glyph's first character.
+    """
+    joined: list[RawChar] = []
+    start = 0
+    while start < len(chars):
+        first = chars[start]
+        end = start + 1
+        while end < len(chars) and continues_glyph(chars[end], first):
+            end += 1
+        glyph = chars[start:end]
+        start = end
+        if len(glyph) == 1:
+            joined.append(first)
+            continue
+        replacement = alternative_mapping([char.char for char in glyph])
+        if replacement is not None:
+            first.char = replacement
+            first.code = ord(replacement)
+            joined.append(first)
+            continue
+        for char in glyph:
+            char.glyph_index = first.index
+        joined.extend(glyph)
+    return joined
 
 
 def combine_code_units(code: int, next_code: int | None) -> tuple[int, int]:
@@ -157,6 +291,17 @@ class FontReader:
             )
         return self.name_buffer.value.decode('utf-8', errors='replace'), self.flags.value
 
+    def drawn_size(self, index: int) -> float:
+        """Return the size a character is drawn at."""
+        size = pdfium_c.FPDFText_GetFontSize(self.text_page_raw, index)
+        matrix = pdfium_c.FS_MATRIX()
+        if size <= 0 or not pdfium_c.FPDFText_GetMatrix(self.text_page_raw, index, matrix):
+            return size
+        scale = math.hypot(matrix.c, matrix.d)
+        if scale <= 0 or abs(math.log(scale)) <= math.log(SAME_SIZE_RATIO):
+            return size
+        return round(size * scale, SIZE_DIGITS)
+
     def font_id(self, index: int) -> int:
         """Return the number of the font of a character."""
         name, flags = self.name_and_flags(index)
@@ -194,6 +339,20 @@ def pdf_char_box(
     return box
 
 
+def glyph_key(text_page_raw: Any, index: int) -> GlyphKey | None:
+    """Return the text object and origin of a character's glyph.
+
+    Characters that pdfium adds, as spaces and line ends, have no glyph.
+    """
+    if pdfium_c.FPDFText_IsGenerated(text_page_raw, index) == 1:
+        return None
+    text_object = cast(pdfium_c.FPDFText_GetTextObject(text_page_raw, index), c_void_p).value
+    x, y = c_double(), c_double()
+    if not text_object or not pdfium_c.FPDFText_GetCharOrigin(text_page_raw, index, x, y):
+        return None
+    return text_object, x.value, y.value
+
+
 def read_chars(
     text_page: pdfium.PdfTextPage, page_bbox: Bbox, page_rotation: int
 ) -> tuple[list[RawChar], list[Font]]:
@@ -201,7 +360,7 @@ def read_chars(
 
     A character outside the Basic Multilingual Plane, which pdfium reports as
     the two halves of a UTF-16 surrogate pair, takes the box, font, and index
-    of its first half.
+    of its first half. The characters of glyphs mapped to several are joined.
     """
     text_page_raw = text_page.raw
     page_width = math.ceil(abs(page_bbox[2] - page_bbox[0]))
@@ -230,7 +389,9 @@ def read_chars(
                 fonts.font_id(index),
                 index,
                 unmapped,
+                glyph_key(text_page_raw, index),
+                fonts.drawn_size(index),
             )
         )
         index += units
-    return chars, fonts.fonts
+    return join_glyphs(chars), fonts.fonts

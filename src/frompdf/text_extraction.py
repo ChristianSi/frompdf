@@ -30,6 +30,7 @@ from frompdf.pdf_chars import (
     ends_word,
     read_chars,
     record_ends_line,
+    span_font,
 )
 from frompdf.span_text import span_text
 
@@ -274,6 +275,7 @@ def read_page(pdf: pdfium.PdfDocument, page_no: int) -> Page:
         for line in block['lines']:
             for span in line['spans']:
                 span['text'] = span_text(span)
+                span['font'] = span_font(span)
     width = math.ceil(abs(page_bbox[2] - page_bbox[0]))
     height = math.ceil(abs(page_bbox[1] - page_bbox[3]))
     if rotation in (90, 270):
