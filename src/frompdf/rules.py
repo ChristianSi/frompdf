@@ -17,7 +17,7 @@ from typing import Any, Literal
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 
-from frompdf.text_extraction import Page
+from frompdf.page_records import Page
 
 # pdfium handles of page objects and path segments. Their ctypes pointer
 # types are runtime values, which type checkers do not accept as annotations.

@@ -1,5 +1,6 @@
 import unittest
 
+from frompdf.page_records import Block, Char, Line, Span
 from frompdf.regrouping import (
     continues_beside,
     is_beside_on_other_baseline,
@@ -8,7 +9,6 @@ from frompdf.regrouping import (
     regroup_blocks,
     split_equation_numbers,
 )
-from frompdf.text_extraction import Block, Char, Line, Span
 
 
 def char(text: str, box: list[float], index: int = 0) -> Char:

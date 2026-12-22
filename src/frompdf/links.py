@@ -22,8 +22,8 @@ import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 
 from frompdf.models import LinkRange
+from frompdf.page_records import Page
 from frompdf.scripts import AnnotatedText, merged_script_runs
-from frompdf.text_extraction import Page
 
 # A box (left, top, right, bottom) in `pdftext` coordinates.
 LinkBox = tuple[float, float, float, float]

@@ -8,7 +8,7 @@ from typing import Literal
 
 from frompdf.line_features import is_vertical
 from frompdf.models import Line, PageNumber
-from frompdf.text_extraction import Page
+from frompdf.page_records import Page
 
 ROMAN_NUMERAL_PATTERN = r'[IVXLCDMivxlcdm]+'
 PLAIN_VISIBLE_PAGE_LABEL_PATTERN = rf'(?:\d+|{ROMAN_NUMERAL_PATTERN})'

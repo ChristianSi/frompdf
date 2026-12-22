@@ -10,9 +10,9 @@ from frompdf.line_scripts import line_script_ranges
 from frompdf.lines import iter_lines
 from frompdf.models import BlockQuote, Heading, InlineRange, Line, PageNumber, Paragraph
 from frompdf.output import markdown_to_text
+from frompdf.page_records import Line as PdfTextLine
+from frompdf.page_records import Page
 from frompdf.scripts import AnnotatedText, collapse_annotated_whitespace, render_scripts
-from frompdf.text_extraction import Line as PdfTextLine
-from frompdf.text_extraction import Page
 from frompdf.unhyphenation import unhyphenate_annotated_lines
 
 

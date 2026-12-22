@@ -1,0 +1,236 @@
+"""Read the characters of PDF pages from pdfium.
+
+Each character comes with its box in points from the top left of the page as
+displayed, its rotation, its font, and its pdfium index. Glyphs without a
+Unicode mapping are marked, as pdfium reports their font codes in place of
+characters.
+"""
+
+import math
+from ctypes import byref, c_double, c_int, create_string_buffer
+from typing import Any
+
+import pypdfium2 as pdfium
+import pypdfium2.raw as pdfium_c
+
+from frompdf.page_records import Bbox, Char, Font
+
+REPLACEMENT_CHARACTER = 0xFFFD
+HIGH_SURROGATES = range(0xD800, 0xDC00)
+LOW_SURROGATES = range(0xDC00, 0xE000)
+# pdfium marks a hyphen ending a line by code 2, and ends a line by a line
+# feed, after a carriage return of its own.
+HYPHEN_MARK = 2
+LINE_FEED = 10
+SPACE = 32
+# pdfium reports code 0 without a mapping error, though no mapping yields it,
+# as for the left parenthesis of lipics-51's math extension font.
+NULL = 0
+
+
+class RawChar:
+    """A character as read from pdfium, with its box in display coordinates.
+
+    code is the Unicode code point, or the font code of an unmapped glyph.
+    """
+
+    __slots__ = ('box', 'char', 'code', 'font_id', 'index', 'rotation', 'unmapped')
+
+    def __init__(
+        self,
+        char: str,
+        code: int,
+        rotation: float,
+        box: Bbox,
+        font_id: int,
+        index: int,
+        unmapped: bool = False,
+    ) -> None:
+        self.char = char
+        self.code = code
+        self.rotation = rotation
+        self.box = box
+        self.font_id = font_id
+        self.index = index
+        self.unmapped = unmapped
+
+
+def ends_line(char: RawChar) -> bool:
+    """Return whether a character is pdfium's line feed or line-end hyphen mark.
+
+    Glyphs without a Unicode mapping never are, whatever their font code.
+    """
+    return not char.unmapped and char.code in (HYPHEN_MARK, LINE_FEED)
+
+
+def ends_word(char: RawChar) -> bool:
+    """Return whether a character is a space or ends a line."""
+    return ends_line(char) or (not char.unmapped and char.code == SPACE)
+
+
+def record_ends_line(char: Char) -> bool:
+    """Return whether a character record is pdfium's line feed or line-end hyphen mark."""
+    return 'code' not in char and char['char'] in (chr(HYPHEN_MARK), chr(LINE_FEED))
+
+
+def char_record(char: RawChar, fonts: list[Font]) -> Char:
+    """Return the record of a character, with the font code of an unmapped glyph."""
+    record: Char = {
+        'bbox': list(char.box),
+        'char': char.char,
+        'rotation': char.rotation,
+        'font': fonts[char.font_id],
+        'char_idx': char.index,
+    }
+    if char.unmapped:
+        record['code'] = char.code
+    return record
+
+
+def combine_code_units(code: int, next_code: int | None) -> tuple[int, int]:
+    """Return the code point starting with a UTF-16 code unit and how many units it takes.
+
+    A high surrogate takes the low surrogate after it along. A surrogate
+    without its other half, as from a broken Unicode mapping, stands for a
+    replacement character.
+    """
+    if code in HIGH_SURROGATES and next_code is not None and next_code in LOW_SURROGATES:
+        high = code - HIGH_SURROGATES.start
+        low = next_code - LOW_SURROGATES.start
+        return 0x10000 + (high << 10) + low, 2
+    if code in HIGH_SURROGATES or code in LOW_SURROGATES:
+        return REPLACEMENT_CHARACTER, 1
+    return code, 1
+
+
+def display_box(
+    pdf_box: tuple[float, float, float, float],
+    page_bbox: Bbox,
+    page_width: int,
+    page_height: int,
+    page_rotation: int,
+) -> Bbox:
+    """Return a box given in PDF coordinates in points from the top left of the shown page.
+
+    pdf_box is given as left, bottom, right, top, with y growing upwards from
+    the page's origin; page_rotation turns the page clockwise in degrees.
+    """
+    left, bottom, right, top = pdf_box
+    x1 = min(left, right) - page_bbox[0]
+    x2 = max(left, right) - page_bbox[0]
+    y1 = page_height - (max(bottom, top) - page_bbox[1])
+    y2 = page_height - (min(bottom, top) - page_bbox[1])
+    if page_rotation == 90:
+        return [page_height - y2, x1, page_height - y1, x2]
+    if page_rotation == 180:
+        return [page_width - x2, page_height - y2, page_width - x1, page_height - y1]
+    if page_rotation == 270:
+        return [y1, page_width - x2, y2, page_width - x1]
+    return [x1, y1, x2, y2]
+
+
+class FontReader:
+    """Reads the fonts of a text page's characters and numbers them in order of appearance.
+
+    Characters with the same font name, flags, size, and weight share a font.
+    """
+
+    def __init__(self, text_page_raw: Any) -> None:
+        self.text_page_raw = text_page_raw
+        self.fonts: list[Font] = []
+        self.ids: dict[tuple[str, int, float, int], int] = {}
+        self.name_buffer = create_string_buffer(256)
+        self.flags = c_int()
+
+    def name_and_flags(self, index: int) -> tuple[str, int]:
+        """Return the font name and flags of a character."""
+        size = len(self.name_buffer)
+        length = pdfium_c.FPDFText_GetFontInfo(
+            self.text_page_raw, index, self.name_buffer, size, byref(self.flags)
+        )
+        if length <= 0:
+            return '', 0
+        if length > size:
+            self.name_buffer = create_string_buffer(length)
+            pdfium_c.FPDFText_GetFontInfo(
+                self.text_page_raw, index, self.name_buffer, length, byref(self.flags)
+            )
+        return self.name_buffer.value.decode('utf-8', errors='replace'), self.flags.value
+
+    def font_id(self, index: int) -> int:
+        """Return the number of the font of a character."""
+        name, flags = self.name_and_flags(index)
+        key = (
+            name,
+            flags,
+            pdfium_c.FPDFText_GetFontSize(self.text_page_raw, index),
+            pdfium_c.FPDFText_GetFontWeight(self.text_page_raw, index),
+        )
+        font_id = self.ids.get(key)
+        if font_id is None:
+            font_id = self.ids[key] = len(self.fonts)
+            self.fonts.append({'name': key[0], 'flags': key[1], 'size': key[2], 'weight': key[3]})
+        return font_id
+
+
+def pdf_char_box(
+    text_page_raw: Any, index: int, rotation: float
+) -> tuple[float, float, float, float]:
+    """Return the box of a character in PDF coordinates, as left, bottom, right, top.
+
+    Upright characters get pdfium's loose box, which spans the font's ascent
+    and descent; turned ones the tight box of their glyph.
+    """
+    if rotation == 0:
+        rect = pdfium_c.FS_RECTF()
+        ok = pdfium_c.FPDFText_GetLooseCharBox(text_page_raw, index, rect)
+        box = (rect.left, rect.bottom, rect.right, rect.top)
+    else:
+        left, right, bottom, top = c_double(), c_double(), c_double(), c_double()
+        ok = pdfium_c.FPDFText_GetCharBox(text_page_raw, index, left, right, bottom, top)
+        box = (left.value, bottom.value, right.value, top.value)
+    if not ok:
+        raise pdfium.PdfiumError('Failed to get charbox.')
+    return box
+
+
+def read_chars(
+    text_page: pdfium.PdfTextPage, page_bbox: Bbox, page_rotation: int
+) -> tuple[list[RawChar], list[Font]]:
+    """Return the characters of a text page and the fonts they use.
+
+    A character outside the Basic Multilingual Plane, which pdfium reports as
+    the two halves of a UTF-16 surrogate pair, takes the box, font, and index
+    of its first half.
+    """
+    text_page_raw = text_page.raw
+    page_width = math.ceil(abs(page_bbox[2] - page_bbox[0]))
+    page_height = math.ceil(abs(page_bbox[3] - page_bbox[1]))
+    fonts = FontReader(text_page_raw)
+    count = text_page.count_chars()
+    chars: list[RawChar] = []
+    index = 0
+    while index < count:
+        unit = pdfium_c.FPDFText_GetUnicode(text_page_raw, index)
+        next_unit = (
+            pdfium_c.FPDFText_GetUnicode(text_page_raw, index + 1)
+            if unit in HIGH_SURROGATES and index + 1 < count
+            else None
+        )
+        code, units = combine_code_units(unit, next_unit)
+        unmapped = code == NULL or pdfium_c.FPDFText_HasUnicodeMapError(text_page_raw, index) == 1
+        rotation = pdfium_c.FPDFText_GetCharAngle(text_page_raw, index)
+        box = pdf_char_box(text_page_raw, index, rotation)
+        chars.append(
+            RawChar(
+                chr(code),
+                code,
+                rotation,
+                display_box(box, page_bbox, page_width, page_height, page_rotation),
+                fonts.font_id(index),
+                index,
+                unmapped,
+            )
+        )
+        index += units
+    return chars, fonts.fonts

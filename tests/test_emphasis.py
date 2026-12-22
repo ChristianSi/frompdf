@@ -24,10 +24,10 @@ from frompdf.models import (
     TextFragment,
 )
 from frompdf.output import markdown_to_text
+from frompdf.page_records import Line as PdfTextLine
+from frompdf.page_records import Page
+from frompdf.page_records import Span as PdfTextSpan
 from frompdf.scripts import AnnotatedText
-from frompdf.text_extraction import Line as PdfTextLine
-from frompdf.text_extraction import Page
-from frompdf.text_extraction import Span as PdfTextSpan
 
 
 def font_span(text: str, name: str = 'Serif-Regular', flags: int = 4, x: float = 0) -> dict:

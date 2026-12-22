@@ -18,8 +18,8 @@ from numpy.typing import NDArray
 from frompdf.line_typography import span_char_text_ranges
 from frompdf.ocr_models import InkLine, OcrLine, Scan
 from frompdf.ocr_scan import INK_BAND_ASCENT_EM, INK_BAND_DESCENT_EM, ink_runs, inked_columns
-from frompdf.text_extraction import Char as PdfTextChar
-from frompdf.text_extraction import Line as PdfTextLine
+from frompdf.page_records import Char as PdfTextChar
+from frompdf.page_records import Line as PdfTextLine
 from frompdf.word_spaces import insert_space
 
 # OCR engines insert spaces within words, as between the letters of small

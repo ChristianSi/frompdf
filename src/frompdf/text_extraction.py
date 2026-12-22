@@ -9,71 +9,30 @@ Adapted from pdftext 0.7.0 (https://github.com/datalab-to/pdftext),
 Copyright 2024 Vikas Paruchuri, licensed under the Apache License 2.0; see
 LICENSE-pdftext.txt. Changes: rewritten without numpy, reduced to the
 dictionary output with characters that frompdf uses, without links, script
-flags, or parallel workers, and characters outside the Basic Multilingual
-Plane, which pdfium reports as the two halves of a UTF-16 surrogate pair,
-are combined instead of replaced half by half.
+flags, or parallel workers. Reading the characters and building the text of
+spans were replaced by frompdf's own code in `pdf_chars.py` and
+`span_text.py`, which no longer takes glyphs without a Unicode mapping for
+line ends.
 """
 
 import math
 import statistics
-import unicodedata
-from ctypes import byref, c_double, c_int, create_string_buffer
 from itertools import pairwise
 from pathlib import Path
-from typing import Any, TypedDict
 
 import pypdfium2 as pdfium
-import pypdfium2.raw as pdfium_c
 
-Bbox = list[float]
-Font = dict[str, Any]
+from frompdf.page_records import Bbox, Block, Font, Line, Page, Span
+from frompdf.pdf_chars import (
+    RawChar,
+    char_record,
+    ends_line,
+    ends_word,
+    read_chars,
+    record_ends_line,
+)
+from frompdf.span_text import span_text
 
-
-class Char(TypedDict):
-    bbox: Bbox
-    char: str
-    rotation: float
-    font: Font
-    # The pdfium index of the character; a combined surrogate pair has the
-    # index of its first half.
-    char_idx: int
-
-
-class Span(TypedDict):
-    bbox: Bbox
-    text: str
-    font: Font
-    chars: list[Char]
-    rotation: float
-
-
-class Line(TypedDict):
-    spans: list[Span]
-    bbox: Bbox
-
-
-class Block(TypedDict):
-    lines: list[Line]
-    bbox: Bbox
-
-
-class Page(TypedDict):
-    page: int
-    bbox: Bbox
-    width: int
-    height: int
-    blocks: list[Block]
-    rotation: int
-
-
-REPLACEMENT_CHARACTER = 0xFFFD
-HIGH_SURROGATES = range(0xD800, 0xDC00)
-LOW_SURROGATES = range(0xDC00, 0xE000)
-# pdfium reports a hyphen ending a line as code 2.
-HYPHEN_CODE = 2
-NEWLINE_CODE = 10
-# Words end after these codes when looking for words drawn twice.
-WORD_BREAK_CODES = frozenset({HYPHEN_CODE, NEWLINE_CODE, 32})
 # A character starts a new span as a superscript if its top lies above the
 # span by more than this share of the span's height, its bottom within this
 # share of the height from the span's top, and it follows the span.
@@ -84,165 +43,6 @@ SUPERSCRIPT_HEIGHT_THRESHOLD = 0.7
 BLOCK_GAP_TOLERANCE = 1.5
 # Blocks whose tops round to the same multiple of this are sorted left to right.
 SORT_TOLERANCE = 1.25
-
-LIGATURES = {
-    'ﬀ': 'ff',
-    'ﬃ': 'ffi',
-    'ﬄ': 'ffl',
-    'ﬁ': 'fi',
-    'ﬂ': 'fl',
-    'ﬆ': 'st',
-    'ﬅ': 'st',
-}
-TEXT_TRANSLATION = str.maketrans(
-    {
-        **{char: ' ' for char in (' ', '￾', '﻿', '\xa0')},
-        '\r': '\n',
-        **LIGATURES,
-    }
-)
-KEPT_CONTROL_CHARS = frozenset('\x02\n\r\f\t ')
-
-
-class RawChar:
-    """A character as read from pdfium, with its box in display coordinates."""
-
-    __slots__ = ('box', 'char', 'code', 'font_id', 'index', 'rotation')
-
-    def __init__(
-        self, char: str, code: int, rotation: float, box: Bbox, font_id: int, index: int
-    ) -> None:
-        self.char = char
-        self.code = code
-        self.rotation = rotation
-        self.box = box
-        self.font_id = font_id
-        self.index = index
-
-
-def font_info(text_page_raw: Any, index: int, buffer: Any, flags: c_int) -> tuple[str, int]:
-    """Return the font name and flags of a character, reusing the given buffers."""
-    buffer_size = len(buffer)
-    length = pdfium_c.FPDFText_GetFontInfo(text_page_raw, index, buffer, buffer_size, byref(flags))
-    if length > buffer_size:
-        buffer = create_string_buffer(length)
-        pdfium_c.FPDFText_GetFontInfo(text_page_raw, index, buffer, length, byref(flags))
-    if length <= 0:
-        return '', 0
-    return buffer.value.decode('utf-8', errors='replace'), flags.value
-
-
-def display_box(
-    box: tuple[float, float, float, float],
-    page_bbox: Bbox,
-    page_width: int,
-    page_height: int,
-    page_rotation: int,
-) -> Bbox:
-    """Return a box from PDF coordinates in points from the top left of the displayed page."""
-    left, bottom, right, top = box
-    x_start, y_start = page_bbox[0], page_bbox[1]
-    cx_start = left - x_start
-    cx_end = right - x_start
-    ty_start = page_height - (bottom - y_start)
-    ty_end = page_height - (top - y_start)
-    x0, x1 = min(cx_start, cx_end), max(cx_start, cx_end)
-    y0, y1 = min(ty_start, ty_end), max(ty_start, ty_end)
-    if page_rotation == 90:
-        x0, y0, x1, y1 = page_height - y1, x0, page_height - y0, x1
-    elif page_rotation == 180:
-        x0, y0, x1, y1 = page_width - x1, page_height - y1, page_width - x0, page_height - y0
-    elif page_rotation == 270:
-        x0, y0, x1, y1 = y0, page_width - x1, y1, page_width - x0
-    else:
-        return [x0, y0, x1, y1]
-    return [min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)]
-
-
-def decode_code_units(code: int, next_code: int | None) -> tuple[int, int]:
-    """Return the character starting with a UTF-16 code unit and the number of units it takes.
-
-    A high surrogate followed by a low one is combined with it. A surrogate
-    without its other half, as from a broken Unicode mapping, becomes a
-    replacement character.
-    """
-    if code in HIGH_SURROGATES and next_code is not None and next_code in LOW_SURROGATES:
-        return 0x10000 + ((code - HIGH_SURROGATES.start) << 10) + next_code - (
-            LOW_SURROGATES.start
-        ), 2
-    if code in HIGH_SURROGATES or code in LOW_SURROGATES:
-        return REPLACEMENT_CHARACTER, 1
-    return code, 1
-
-
-def read_chars(
-    text_page: pdfium.PdfTextPage, page_bbox: Bbox, page_rotation: int
-) -> tuple[list[RawChar], list[Font]]:
-    """Return the characters of a text page and the fonts they use.
-
-    Fonts are interned per page: characters with the same font name, flags,
-    size, and weight share one font dict. A character outside the Basic
-    Multilingual Plane, which pdfium reports as the two halves of a UTF-16
-    surrogate pair, takes the box, font, and index of its first half.
-    """
-    count = text_page.count_chars()
-    page_width = math.ceil(abs(page_bbox[2] - page_bbox[0]))
-    page_height = math.ceil(abs(page_bbox[3] - page_bbox[1]))
-    raw = text_page.raw
-    loose_rect = pdfium_c.FS_RECTF()
-    tight_left, tight_bottom, tight_right, tight_top = (
-        c_double(),
-        c_double(),
-        c_double(),
-        c_double(),
-    )
-    font_buffer = create_string_buffer(256)
-    font_flags = c_int()
-    fonts: list[Font] = []
-    font_ids: dict[tuple[str, int, float, int], int] = {}
-    chars: list[RawChar] = []
-
-    index = 0
-    while index < count:
-        code = pdfium_c.FPDFText_GetUnicode(raw, index)
-        next_code = None
-        if code in HIGH_SURROGATES and index + 1 < count:
-            next_code = pdfium_c.FPDFText_GetUnicode(raw, index + 1)
-        code, units = decode_code_units(code, next_code)
-
-        rotation = pdfium_c.FPDFText_GetCharAngle(raw, index)
-        if rotation == 0:
-            ok = pdfium_c.FPDFText_GetLooseCharBox(raw, index, loose_rect)
-            box = (loose_rect.left, loose_rect.bottom, loose_rect.right, loose_rect.top)
-        else:
-            ok = pdfium_c.FPDFText_GetCharBox(
-                raw, index, tight_left, tight_right, tight_bottom, tight_top
-            )
-            box = (tight_left.value, tight_bottom.value, tight_right.value, tight_top.value)
-        if not ok:
-            raise pdfium.PdfiumError('Failed to get charbox.')
-
-        font_name, flags = font_info(raw, index, font_buffer, font_flags)
-        size = pdfium_c.FPDFText_GetFontSize(raw, index)
-        weight = pdfium_c.FPDFText_GetFontWeight(raw, index)
-        font_key = (font_name, flags, size, weight)
-        font_id = font_ids.get(font_key)
-        if font_id is None:
-            font_id = font_ids[font_key] = len(fonts)
-            fonts.append({'name': font_name, 'flags': flags, 'size': size, 'weight': weight})
-
-        chars.append(
-            RawChar(
-                chr(code),
-                code,
-                rotation,
-                display_box(box, page_bbox, page_width, page_height, page_rotation),
-                font_id,
-                index,
-            )
-        )
-        index += units
-    return chars, fonts
 
 
 def deduplicate_chars(chars: list[RawChar]) -> list[RawChar]:
@@ -257,7 +57,7 @@ def deduplicate_chars(chars: list[RawChar]) -> list[RawChar]:
         previous = chars[index - 1] if index else None
         if (
             previous is None
-            or previous.code in WORD_BREAK_CODES
+            or ends_word(previous)
             or char.font_id != previous.font_id
             or char.rotation != previous.rotation
         ):
@@ -292,13 +92,13 @@ def group_spans(chars: list[RawChar], fonts: list[Font]) -> list[Span]:
     for char in chars:
         if groups:
             first = groups[-1][0]
-            previous_code = groups[-1][-1].code
+            previous = groups[-1][-1]
             x0, y0, x1, y1 = boxes[-1]
             height = y1 - y0
             if not (
                 char.font_id != first.font_id
                 or char.rotation != first.rotation
-                or previous_code in (HYPHEN_CODE, NEWLINE_CODE)
+                or ends_line(previous)
                 or (
                     char.box[1] < y0 - height * LINE_DISTANCE_THRESHOLD
                     and char.box[3] < height * SUPERSCRIPT_HEIGHT_THRESHOLD + y0
@@ -317,16 +117,7 @@ def group_spans(chars: list[RawChar], fonts: list[Font]) -> list[Span]:
             'text': ''.join(char.char for char in group),
             'font': fonts[group[0].font_id],
             'rotation': group[0].rotation,
-            'chars': [
-                {
-                    'bbox': list(char.box),
-                    'char': char.char,
-                    'rotation': char.rotation,
-                    'font': fonts[char.font_id],
-                    'char_idx': char.index,
-                }
-                for char in group
-            ],
+            'chars': [char_record(char, fonts) for char in group],
         }
         for group, box in zip(groups, boxes, strict=True)
     ]
@@ -368,7 +159,7 @@ def group_lines(spans: list[Span]) -> list[Line]:
         if lines:
             line = lines[-1]
             rotation = line_rotations[-1]
-            if line['spans'][-1]['text'].endswith(('\n', '\x02')):
+            if record_ends_line(line['spans'][-1]['chars'][-1]):
                 pass
             elif span['rotation'] != rotation and is_perpendicular(span['rotation'], rotation):
                 pass
@@ -446,26 +237,6 @@ def joins_block(block: Block, line: Line, allowed_x_gap: float, allowed_y_gap: f
     return boxes_overlap(block['bbox'], box)
 
 
-def keeps_char(char: str) -> bool:
-    """Return whether span text keeps a character, dropping other control characters.
-
-    Unicode's other categories, dropped here, include private-use and
-    unassigned characters.
-    """
-    return not unicodedata.category(char).startswith('C') or char in KEPT_CONTROL_CHARS
-
-
-def span_text(text: str) -> str:
-    """Return the text of a span from its characters.
-
-    Spaces are normalized, ligatures expanded, and control characters
-    dropped; a line-end hyphen becomes a hyphen and a line break.
-    """
-    text = text.replace('\r\n', '\n').translate(TEXT_TRANSLATION)
-    text = ''.join(char for char in text if keeps_char(char))
-    return text.replace('\x02', '-\n')
-
-
 def sort_blocks(blocks: list[Block]) -> list[Block]:
     """Sort blocks top to bottom, and left to right where their tops are close."""
     groups: dict[float, list[Block]] = {}
@@ -502,7 +273,7 @@ def read_page(pdf: pdfium.PdfDocument, page_no: int) -> Page:
     for block in blocks:
         for line in block['lines']:
             for span in line['spans']:
-                span['text'] = span_text(span['text'])
+                span['text'] = span_text(span)
     width = math.ceil(abs(page_bbox[2] - page_bbox[0]))
     height = math.ceil(abs(page_bbox[1] - page_bbox[3]))
     if rotation in (90, 270):

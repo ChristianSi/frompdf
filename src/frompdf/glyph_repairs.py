@@ -11,14 +11,10 @@ from frompdf.line_typography import (
     span_char_text_ranges,
     union_box,
 )
+from frompdf.page_records import Char as PdfTextChar
+from frompdf.page_records import Page
+from frompdf.page_records import Span as PdfTextSpan
 from frompdf.regrouping import DELIMITER_PIECES
-from frompdf.text_extraction import (
-    Char as PdfTextChar,
-)
-from frompdf.text_extraction import Page
-from frompdf.text_extraction import (
-    Span as PdfTextSpan,
-)
 
 # Spacing accents, including the modifier letters that TeX fonts map their
 # circumflex and tilde to, as for lipics-64's `v̂`.
@@ -45,14 +41,10 @@ ICON_FONT_NAME_PATTERN = re.compile(
 )
 
 # TeX math extension fonts (Computer Modern and Latin Modern) hold large
-# delimiters, operators, and accents. Without a Unicode mapping in the PDF,
-# pdftext reports their font codes in TeX's OMX encoding instead, such as
-# `\x00` and `\x01` for the parentheses in lipics-51's `Ω(n log …)`.
+# delimiters, operators, and accents. Glyphs without a Unicode mapping in the
+# PDF keep their font codes in TeX's OMX encoding, such as 0 and 1 for the
+# parentheses in lipics-51's `Ω(n log …)`.
 MATH_EXTENSION_FONT_NAME_PATTERN = re.compile(r'\b(?:cmex|lmex)\d|LMMathExtension', re.IGNORECASE)
-
-# Characters a Unicode mapping could produce for these glyphs, which are
-# therefore no evidence of a font code.
-AMBIGUOUS_MATH_EXTENSION_CHARS = frozenset(' ()[]{}|/\\^~<>')
 
 # OMX codes of glyphs standing for one character, from the glyph names in
 # cmex10.afm. Each delimiter comes in several sizes.
@@ -74,14 +66,6 @@ MATH_EXTENSION_ACCENTS: dict[int, tuple[str, str]] = {
     **dict.fromkeys(range(98, 101), ('̂', 'ˆ')),
     **dict.fromkeys(range(101, 104), ('̃', '˜')),
 }
-
-# Symbol and Wingdings fonts map their bullets to private-use code points,
-# such as U+F0B7 in schmueck's Literatur section. pdftext drops these from span
-# text as non-printable, but keeps them in its character data.
-SYMBOL_FONT_NAME_PATTERN = re.compile(r'symbol', flags=re.IGNORECASE)
-WINGDINGS_FONT_NAME_PATTERN = re.compile(r'wingdings', flags=re.IGNORECASE)
-SYMBOL_BULLETS = {'\uf0b7': '•'}
-WINGDINGS_BULLETS = {'\uf0a7': '▪', '\uf076': '❖', '\uf0d8': '➢', '\uf0fc': '✓'}
 
 
 def composed_diacritic(base_text: str, spacing_accent: str) -> str | None:
@@ -505,27 +489,19 @@ def is_math_extension_span(span_dict: PdfTextSpan) -> bool:
 def is_decodable_math_extension_span(span_dict: PdfTextSpan) -> bool:
     """Return whether a span uses a TeX math extension font and its text is made of its chars."""
     visible_chars = (
-        char.get('char', '')
-        for char in span_dict.get('chars', [])
-        if not is_omitted_control(char.get('char', ''))
+        char.get('char', '') for char in span_dict.get('chars', []) if not is_omitted_control(char)
     )
     return is_math_extension_span(span_dict) and span_dict.get('text', '') == ''.join(visible_chars)
 
 
-def raw_math_extension_code(char_text: str) -> int | None:
-    """Return the font code that pdftext reported in place of a math extension glyph.
-
-    Without a Unicode mapping, pdftext reports the font code as a character.
-    Characters that a mapping could also produce are ambiguous and skipped.
-    """
-    if len(char_text) != 1 or ord(char_text) >= 128 or char_text in AMBIGUOUS_MATH_EXTENSION_CHARS:
-        return None
-    return ord(char_text)
-
-
-def is_omitted_control(char_text: str) -> bool:
-    """Return whether pdftext omits a character from span text as a control character."""
-    return len(char_text) == 1 and char_text < ' ' and char_text not in '\r\n'
+def is_omitted_control(char: PdfTextChar) -> bool:
+    """Return whether span text omits a character as a control character."""
+    char_text = char.get('char', '')
+    if len(char_text) != 1:
+        return False
+    if 'code' in char:
+        return category(char_text).startswith('C')
+    return char_text < ' ' and char_text not in '\r\n'
 
 
 def overlaps_horizontally(accent_char: PdfTextChar, base_char: PdfTextChar) -> bool:
@@ -560,7 +536,7 @@ def decode_math_extension_glyphs(page_list: Sequence[Page]) -> None:
                     texts: list[str] = []
                     for char in chars:
                         char_text = char.get('char', '')
-                        code = raw_math_extension_code(char_text)
+                        code = char.get('code')
                         if code in MATH_EXTENSION_CHARS:
                             char_text = MATH_EXTENSION_CHARS[code]
                         elif code in MATH_EXTENSION_ACCENTS:
@@ -569,8 +545,11 @@ def decode_math_extension_glyphs(page_list: Sequence[Page]) -> None:
                                 char, previous_char
                             )
                             char_text = combining if attached else spacing
-                        elif is_omitted_control(char_text):
+                        elif is_omitted_control(char):
                             continue
+                        if char_text != char.get('char'):
+                            # The decoded glyph is no font code any longer.
+                            char.pop('code', None)
                         char['char'] = char_text
                         texts.append(char_text)
                         if char_text.strip():
@@ -641,36 +620,3 @@ def plain_math_italic_letters(page_list: Sequence[Page]) -> None:
                     span_dict['text'] = plain_letters(span_dict.get('text', ''))
                     for char in span_dict.get('chars', []):
                         char['char'] = plain_letters(char.get('char', ''))
-
-
-def private_use_bullets(span_dict: PdfTextSpan) -> dict[str, str]:
-    """Return the bullets that a span's font maps to private-use code points."""
-    font_name = span_dict.get('font', {}).get('name')
-    if not isinstance(font_name, str):
-        return {}
-    if SYMBOL_FONT_NAME_PATTERN.search(font_name):
-        return SYMBOL_BULLETS
-    if WINGDINGS_FONT_NAME_PATTERN.search(font_name):
-        return WINGDINGS_BULLETS
-    return {}
-
-
-def restore_private_use_bullets(page_list: Sequence[Page]) -> None:
-    """Restore bullets that pdftext dropped from the text of symbol-font spans, in place.
-
-    Only spans without other text are restored, so text that pdftext
-    normalized is never rebuilt from its character data.
-    """
-    for page_dict in page_list:
-        for block_dict in page_dict.get('blocks', []):
-            for line_dict in block_dict.get('lines', []):
-                for span_dict in line_dict.get('spans', []):
-                    bullets = private_use_bullets(span_dict)
-                    chars = [char.get('char', '') for char in span_dict.get('chars', [])]
-                    if (
-                        bullets
-                        and chars
-                        and not span_dict.get('text', '').strip()
-                        and all(char in bullets for char in chars)
-                    ):
-                        span_dict['text'] = ''.join(bullets[char] for char in chars)

@@ -6,8 +6,8 @@ from typing import cast
 
 from frompdf.glyph_repairs import normalize_detached_diacritics
 from frompdf.output import markdown_to_text
+from frompdf.page_records import Page
 from frompdf.pipeline import extract_markdown
-from frompdf.text_extraction import Page
 
 CORPUS_DIR = Path(__file__).parent / 'pdf-corpus'
 

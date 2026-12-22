@@ -4,10 +4,10 @@ from typing import cast
 from frompdf.line_typography import effective_span_font_size, glyph_font_size
 from frompdf.lines import iter_lines, line_words, second_word_x1
 from frompdf.models import Word
-from frompdf.text_extraction import Char as PdfTextChar
-from frompdf.text_extraction import Line as PdfTextLine
-from frompdf.text_extraction import Page
-from frompdf.text_extraction import Span as PdfTextSpan
+from frompdf.page_records import Char as PdfTextChar
+from frompdf.page_records import Line as PdfTextLine
+from frompdf.page_records import Page
+from frompdf.page_records import Span as PdfTextSpan
 
 
 def page_with_lines(texts: list[str]) -> Page:

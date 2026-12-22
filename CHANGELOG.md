@@ -20,6 +20,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- Glyphs without a Unicode mapping are told apart from text by the PDF
+  reader instead of guessed from their characters. A symbol whose font code
+  is 2 no longer reads as a hyphen ending the line, and the large delimiters
+  of TeX math extension fonts are decoded even where their codes look like
+  parentheses or brackets. Bullets of Symbol and Wingdings fonts are kept
+  even where they share a span with other text.
 - Bottom notes whose superscript labels are fused with their text, as in
   `3While ...` or `1https://...`, are collected into Notes sections instead
   of staying in the body or becoming block quotes.

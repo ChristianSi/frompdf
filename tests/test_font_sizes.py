@@ -8,8 +8,9 @@ import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 
 from frompdf.font_sizes import fits_better, plausible_size, restore_font_sizes
-from frompdf.text_extraction import Char as PdfTextChar
-from frompdf.text_extraction import Page, extract_pages
+from frompdf.page_records import Char as PdfTextChar
+from frompdf.page_records import Page
+from frompdf.text_extraction import extract_pages
 
 
 def add_text(

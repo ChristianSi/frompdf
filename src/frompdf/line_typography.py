@@ -14,9 +14,9 @@ from typing import Literal
 from unicodedata import category
 
 from frompdf.models import InlineRange, Line
-from frompdf.text_extraction import Char as PdfTextChar
-from frompdf.text_extraction import Line as PdfTextLine
-from frompdf.text_extraction import Span as PdfTextSpan
+from frompdf.page_records import Char as PdfTextChar
+from frompdf.page_records import Line as PdfTextLine
+from frompdf.page_records import Span as PdfTextSpan
 
 BOLD_FONT_NAME_PATTERN = re.compile(
     r'(?:bold|black|heavy|semi[- ]?bold|demi[- ]?bold|[.+_-](?:b|bd|sb)(?:it)?$)',

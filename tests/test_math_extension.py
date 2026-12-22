@@ -8,19 +8,32 @@ from frompdf.glyph_repairs import (
 )
 from frompdf.lines import iter_lines
 from frompdf.models import InlineRange
-from frompdf.text_extraction import Page
+from frompdf.page_records import Page
 
 MATH_EXTENSION = 'LMMathExtension10-Regular'
 
 
-def span(chars: list[tuple[str, float, float]], font_name: str, text: str | None = None) -> dict:
-    """Build a span from characters with horizontal extents, and pdftext's text for them."""
+def span(
+    chars: list[tuple[str, float, float]],
+    font_name: str,
+    text: str | None = None,
+    unmapped: bool = False,
+) -> dict:
+    """Build a span from characters with horizontal extents, and the text read for them.
+
+    The characters of an unmapped span stand for the font codes of glyphs
+    without a Unicode mapping.
+    """
+    char_dicts = []
+    for char, x1, x2 in chars:
+        char_dict = {'char': char, 'bbox': [x1, 0.0, x2, 10.0], 'rotation': 0}
+        if unmapped:
+            char_dict['code'] = ord(char)
+        char_dicts.append(char_dict)
     return {
         'text': ''.join(char for char, _, _ in chars if char >= ' ') if text is None else text,
         'font': {'name': font_name, 'size': 10.0},
-        'chars': [
-            {'char': char, 'bbox': [x1, 0.0, x2, 10.0], 'rotation': 0} for char, x1, x2 in chars
-        ],
+        'chars': char_dicts,
     }
 
 
@@ -36,36 +49,48 @@ class MathExtensionGlyphTests(unittest.TestCase):
         self.assertEqual(
             decoded_text(
                 span([('Ω', 0, 5)], 'LMRoman10-Regular'),
-                span([('\x00', 5, 9)], MATH_EXTENSION),
+                span([('\x00', 5, 9)], MATH_EXTENSION, unmapped=True),
                 span([('n', 9, 14)], 'LMMathItalic10-Regular'),
-                span([('\x01', 14, 18)], 'CMEX10'),
+                span([('\x01', 14, 18)], 'CMEX10', unmapped=True),
             ),
             'Ω(n)',
         )
 
     def test_letter_codes_become_delimiters_and_operators(self) -> None:
         self.assertEqual(
-            decoded_text(span([('l', 0, 5), ('X', 5, 10), ('m', 10, 15)], MATH_EXTENSION)),
+            decoded_text(
+                span([('l', 0, 5), ('X', 5, 10), ('m', 10, 15)], MATH_EXTENSION, unmapped=True)
+            ),
             '⌈∑⌉',
         )
 
     def test_wide_hat_combines_only_with_glyph_below_it(self) -> None:
         base = span([('P', 0, 8)], 'LMMathItalic10-Regular')
-        self.assertEqual(decoded_text(base, span([('b', 2, 8)], MATH_EXTENSION)), 'P̂')
+        hat = span([('b', 2, 8)], MATH_EXTENSION, unmapped=True)
+        self.assertEqual(decoded_text(base, hat), 'P̂')
         base = span([('P', 0, 8)], 'LMMathItalic10-Regular')
-        self.assertEqual(decoded_text(base, span([('b', 12, 18)], MATH_EXTENSION)), 'Pˆ')
+        hat = span([('b', 12, 18)], MATH_EXTENSION, unmapped=True)
+        self.assertEqual(decoded_text(base, hat), 'Pˆ')
 
-    def test_characters_a_unicode_mapping_could_produce_are_kept(self) -> None:
+    def test_mapped_characters_are_kept(self) -> None:
         # Code 0x28 is a large brace, but a mapped big parenthesis also reads `(`.
         self.assertEqual(decoded_text(span([('(', 0, 5), (')', 5, 10)], MATH_EXTENSION)), '()')
+        self.assertEqual(decoded_text(span([('l', 0, 5)], MATH_EXTENSION)), 'l')
+
+    def test_codes_of_characters_a_mapping_could_produce_are_decoded(self) -> None:
+        self.assertEqual(
+            decoded_text(span([('(', 0, 5), (')', 5, 10)], MATH_EXTENSION, unmapped=True)), '{}'
+        )
 
     def test_extensible_pieces_and_other_fonts_are_kept(self) -> None:
         # Code 0x30 is the top piece of a tall parenthesis.
-        self.assertEqual(decoded_text(span([('0', 0, 5)], MATH_EXTENSION)), '0')
+        self.assertEqual(decoded_text(span([('0', 0, 5)], MATH_EXTENSION, unmapped=True)), '0')
         self.assertEqual(decoded_text(span([('l', 0, 5)], 'LMRoman10-Regular')), 'l')
 
     def test_span_whose_text_differs_from_its_characters_is_kept(self) -> None:
-        self.assertEqual(decoded_text(span([('l', 0, 5)], MATH_EXTENSION, text='lm')), 'lm')
+        self.assertEqual(
+            decoded_text(span([('l', 0, 5)], MATH_EXTENSION, text='lm', unmapped=True)), 'lm'
+        )
 
     def test_decoded_wide_hat_is_emphasized_with_its_italic_letter(self) -> None:
         page = cast(
@@ -78,7 +103,7 @@ class MathExtensionGlyphTests(unittest.TestCase):
                                 'bbox': [0, 0, 100, 10],
                                 'spans': [
                                     span([('P', 0, 6)], 'LMMathItalic10-Regular'),
-                                    span([('b', 0, 6)], MATH_EXTENSION),
+                                    span([('b', 0, 6)], MATH_EXTENSION, unmapped=True),
                                     span([('(', 6, 9)], 'LMRoman10-Regular'),
                                 ],
                             }

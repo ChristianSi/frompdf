@@ -22,9 +22,9 @@ from frompdf.line_typography import (
     span_emphasis_kinds,
 )
 from frompdf.models import InlineRange
-from frompdf.text_extraction import Line as PdfTextLine
-from frompdf.text_extraction import Page
-from frompdf.text_extraction import Span as PdfTextSpan
+from frompdf.page_records import Line as PdfTextLine
+from frompdf.page_records import Page
+from frompdf.page_records import Span as PdfTextSpan
 
 STANDARD_FONTS = ('Helvetica', 'Helvetica-Bold', 'Times-Roman', 'Times-Bold')
 

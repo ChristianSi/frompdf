@@ -22,8 +22,8 @@ from frompdf.models import (
     TextFragment,
 )
 from frompdf.output import markdown_to_text
+from frompdf.page_records import Line as PdfTextLine
 from frompdf.scripts import AnnotatedText
-from frompdf.text_extraction import Line as PdfTextLine
 
 URI = 'https://example.org/page'
 

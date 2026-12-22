@@ -7,7 +7,7 @@ from typing import cast
 from frompdf.advent_fonts import advent_math_layout, decode_advent_math_glyphs
 from frompdf.font_encodings import base_font_name, read_font_differences
 from frompdf.lines import iter_lines
-from frompdf.text_extraction import Page
+from frompdf.page_records import Page
 
 SYMBOLS = 'AdvMacMthSyN'
 ITALIC = 'AdvP4C4E51'
@@ -21,16 +21,20 @@ SYMBOL_DIFFERENCES = (
 def span(
     chars: list[str], font_name: str, text: str | None = None, x: float = 0.0, width: float = 5.0
 ) -> dict:
-    """Build a span of glyphs side by side, with pdftext's text for them.
+    """Build a span of glyphs side by side, with the text read for them.
 
     A glyph given as several characters, as `ffi`, gives each of them its box.
+    A glyph given as a control character stands for the font code of a glyph
+    without a Unicode mapping.
     """
     char_dicts = []
     for index, glyph in enumerate(chars):
         x1 = x + index * width
-        char_dicts.extend(
-            {'char': char, 'bbox': [x1, 0.0, x1 + width, 10.0], 'rotation': 0} for char in glyph
-        )
+        for char in glyph:
+            char_dict = {'char': char, 'bbox': [x1, 0.0, x1 + width, 10.0], 'rotation': 0}
+            if char < ' ':
+                char_dict['code'] = ord(char)
+            char_dicts.append(char_dict)
     return {
         'text': ''.join(char for char in ''.join(chars) if char >= ' ') if text is None else text,
         'font': {'name': font_name, 'size': 10.0},
@@ -189,33 +193,6 @@ class AdventMathGlyphTests(unittest.TestCase):
             '=1',
         )
 
-    def lines_after_code_2(self, next_top: float) -> list:
-        """Decode a line ending in font code 2 and a next line record at next_top."""
-        # pdftext reads font code 2 as a hyphen ending a line, and starts a new
-        # line record after it.
-        first = {'bbox': [0, 0, 20, 10], 'spans': [span(['y'], 'AdvOT7d6df7ab.I')]}
-        first['spans'].append(span(['\x02'], SYMBOLS, text='-\n', x=10))
-        second = {
-            'bbox': [20, next_top, 60, next_top + 10],
-            'spans': [span(['b', 'i', 'n'], 'AdvOT1ef757c0', x=20)],
-        }
-        page = cast(Page, {'blocks': [{'lines': [first, second]}]})
-        with tempfile.TemporaryDirectory() as directory:
-            path = write_pdf(
-                directory,
-                {1: b'<< /BaseFont /AdvMacMthSyN /Encoding << /Differences [2 /C24] >> >>'},
-            )
-            decode_advent_math_glyphs([page], path)
-        return iter_lines([page])
-
-    def test_line_split_after_font_code_2_is_joined(self) -> None:
-        lines = self.lines_after_code_2(next_top=0.5)
-        self.assertEqual([line.text for line in lines], ['y∼bin'])
-
-    def test_line_end_after_font_code_2_is_kept_before_the_next_line(self) -> None:
-        lines = self.lines_after_code_2(next_top=12)
-        self.assertEqual([line.text for line in lines], ['y∼', 'bin'])
-
     def test_accents_of_the_roman_font_become_spacing_accents(self) -> None:
         # Code 2 is the acute accent (`C19`) of wiley's `Ravigné`, and the
         # dieresis of its `Tielbörger` is named `Euro`.
@@ -224,7 +201,7 @@ class AdventMathGlyphTests(unittest.TestCase):
                 directory,
                 {1: b'<< /BaseFont /AdvP4C4E59 /Encoding << /Differences [2 /C19] >> >>'},
             )
-            text = decoded_text(span(['\x02', '€'], 'AdvP4C4E59', text='-'), input_path=path)
+            text = decoded_text(span(['\x02', '€'], 'AdvP4C4E59'), input_path=path)
         self.assertEqual(text, '´¨')
 
     def test_radical_bar_drawn_as_ligature_is_dropped(self) -> None:

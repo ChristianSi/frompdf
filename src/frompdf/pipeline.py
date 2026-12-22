@@ -18,7 +18,6 @@ from frompdf.glyph_repairs import (
     normalize_detached_diacritics,
     plain_math_italic_letters,
     remove_icon_glyphs,
-    restore_private_use_bullets,
 )
 from frompdf.glyph_weight import find_heavy_fonts
 from frompdf.images import write_images
@@ -73,7 +72,6 @@ def extract_markdown(
     decode_math_extension_glyphs(page_list)
     collapse_delimiter_pieces(page_list)
     decode_double_struck_letters(page_list)
-    restore_private_use_bullets(page_list)
     attach_stray_scripts(page_list)
     attach_stacked_scripts(page_list)
     merge_split_denominators(page_list)

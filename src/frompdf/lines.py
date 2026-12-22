@@ -34,9 +34,9 @@ from frompdf.line_typography import (
 )
 from frompdf.links import LinkArea, link_at, runs_of_targets
 from frompdf.models import InlineRange, Line, Word
+from frompdf.page_records import Line as PdfTextLine
+from frompdf.page_records import Page
 from frompdf.scripts import AnnotatedText
-from frompdf.text_extraction import Line as PdfTextLine
-from frompdf.text_extraction import Page
 
 
 def second_word_x1(line_dict: PdfTextLine) -> float | None:

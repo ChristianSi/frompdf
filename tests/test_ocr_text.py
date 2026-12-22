@@ -59,10 +59,11 @@ from frompdf.ocr_words import (
     shows_raised_mark,
     text_units,
 )
-from frompdf.text_extraction import Char as PdfTextChar
-from frompdf.text_extraction import Line as PdfTextLine
-from frompdf.text_extraction import Page, extract_pages
-from frompdf.text_extraction import Span as PdfTextSpan
+from frompdf.page_records import Char as PdfTextChar
+from frompdf.page_records import Line as PdfTextLine
+from frompdf.page_records import Page
+from frompdf.page_records import Span as PdfTextSpan
+from frompdf.text_extraction import extract_pages
 
 # Synthetic scans have 4 pixels per point.
 SCALE = 4.0

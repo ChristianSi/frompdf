@@ -12,7 +12,7 @@ from frompdf.blocks import (
 from frompdf.line_typography import average_font_weight, dominant_font_name
 from frompdf.models import BlockQuote, InlineRange, Line, PageNumber, Paragraph
 from frompdf.page_context import ColumnContext
-from frompdf.text_extraction import Line as PdfTextLine
+from frompdf.page_records import Line as PdfTextLine
 
 # A body column whose lines run from 42.5 to 300.
 BODY_COLUMNS = {1: [ColumnContext(42.5, 300.0, 10)]}

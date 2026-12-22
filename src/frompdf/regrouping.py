@@ -13,18 +13,8 @@ set beside a block and equation numbers joining it.
 import re
 from collections.abc import Sequence
 
-from frompdf.text_extraction import (
-    Block,
-    Char,
-    Line,
-    Page,
-    Span,
-    box_center,
-    boxes_overlap,
-    group_blocks,
-    merge_box,
-    sort_blocks,
-)
+from frompdf.page_records import Block, Char, Line, Page, Span
+from frompdf.text_extraction import box_center, boxes_overlap, group_blocks, merge_box, sort_blocks
 
 # A span holding nothing but an equation number, as `(1)` or `(2.3a)`.
 EQUATION_NUMBER_PATTERN = re.compile(r'\(\d+(?:\.\d+)*[a-z]?\)')

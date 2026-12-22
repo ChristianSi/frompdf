@@ -3,8 +3,8 @@ from typing import cast
 
 from frompdf.detached_scripts import attach_stacked_scripts, attach_stray_scripts
 from frompdf.lines import iter_lines
+from frompdf.page_records import Page
 from frompdf.scripts import render_scripts
-from frompdf.text_extraction import Page
 
 
 def span(text: str, x: float, top: float, size: float, width: float = 5.0) -> dict:

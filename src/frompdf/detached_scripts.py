@@ -16,19 +16,10 @@ from frompdf.line_typography import (
     union_box,
     visible_chars,
 )
-from frompdf.text_extraction import (
-    Bbox,
-    Page,
-)
-from frompdf.text_extraction import (
-    Char as PdfTextChar,
-)
-from frompdf.text_extraction import (
-    Line as PdfTextLine,
-)
-from frompdf.text_extraction import (
-    Span as PdfTextSpan,
-)
+from frompdf.page_records import Bbox, Page
+from frompdf.page_records import Char as PdfTextChar
+from frompdf.page_records import Line as PdfTextLine
+from frompdf.page_records import Span as PdfTextSpan
 
 # pdftext occasionally puts a script into a block of its own, which reading
 # order then moves away from its line, as with the superscript `i` of `Fⁱ` in

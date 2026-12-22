@@ -28,9 +28,9 @@ from frompdf.line_typography import (
     union_box,
 )
 from frompdf.models import InlineRange, Line
+from frompdf.page_records import Char as PdfTextChar
+from frompdf.page_records import Line as PdfTextLine
 from frompdf.scripts import AnnotatedText
-from frompdf.text_extraction import Char as PdfTextChar
-from frompdf.text_extraction import Line as PdfTextLine
 
 # Require at least a 15% size reduction and a center shift of 15% of the
 # neighboring ordinary glyph height. Graf's raised markers shift by only 17%;

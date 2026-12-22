@@ -14,8 +14,8 @@ import pypdfium2 as pdfium
 from numpy.typing import NDArray
 
 from frompdf.ocr_models import Box, InkLine, Scan
+from frompdf.page_records import Page
 from frompdf.rules import Rule
-from frompdf.text_extraction import Page
 
 # Pages are rendered at this many pixels per inch to be measured, enough to
 # tell the height of letters to a few percent and the shape of a hyphen.

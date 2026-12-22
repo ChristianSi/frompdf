@@ -18,9 +18,9 @@ from statistics import median
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 
-from frompdf.text_extraction import Char as PdfTextChar
-from frompdf.text_extraction import Page
-from frompdf.text_extraction import Span as PdfTextSpan
+from frompdf.page_records import Char as PdfTextChar
+from frompdf.page_records import Page
+from frompdf.page_records import Span as PdfTextSpan
 
 # Sizes up to this are placeholders, not real sizes.
 PLACEHOLDER_SIZE = 1.0

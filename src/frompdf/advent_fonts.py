@@ -5,7 +5,7 @@ math in fonts named `Adv…` that clone the layouts of TeX's Computer Modern
 math fonts under wrong glyph names. Their Unicode mappings follow these names,
 so `=` reads as `¼`, `+` as `þ`, and `(x)` as `ðxÞ`, as in nature-spin's
 `κ = ∑ᵢ…`. Glyphs named after character positions, such as `C24`, have no
-Unicode mapping at all, and pdftext reports their font codes instead.
+Unicode mapping at all, and only their font codes are known.
 
 Each glyph's name gives its position in the TeX layout: the extra glyphs of
 the symbol fonts, such as `onequarter`, draw what roman type would; names
@@ -22,7 +22,6 @@ glyphs seen in documents are decoded.
 import re
 from collections.abc import Sequence
 from pathlib import Path
-from typing import cast
 from unicodedata import normalize
 
 from frompdf.font_encodings import base_font_name, read_font_differences
@@ -31,12 +30,9 @@ from frompdf.glyph_repairs import (
     MATH_EXTENSION_CHARS,
     overlaps_horizontally,
 )
-from frompdf.line_typography import Box, union_box
-from frompdf.text_extraction import Bbox, Page
-from frompdf.text_extraction import Block as PdfTextBlock
-from frompdf.text_extraction import Char as PdfTextChar
-from frompdf.text_extraction import Line as PdfTextLine
-from frompdf.text_extraction import Span as PdfTextSpan
+from frompdf.page_records import Char as PdfTextChar
+from frompdf.page_records import Page
+from frompdf.page_records import Span as PdfTextSpan
 
 # Base names of the clones by TeX layout. Not all of them have been seen in
 # PDFs; the others follow zotero-pdf-miner's list.
@@ -155,16 +151,17 @@ def advent_math_layout(font_name: str) -> str | None:
 
 
 def decode_glyph(
-    layout: str, text: str, differences: dict[int, str]
+    layout: str, text: str, code: int | None, differences: dict[int, str]
 ) -> tuple[int | None, str] | None:
-    """Return the TeX position and text of a glyph that pdftext decoded as text.
+    """Return the TeX position and text of a glyph.
 
-    Font codes reported for glyphs without a Unicode mapping are looked up in
-    the font's `/Differences`. Other text follows the glyph's name. Glyphs
-    outside the layout have no position. Return None for unknown glyphs.
+    The font code of a glyph without a Unicode mapping is looked up in the
+    font's `/Differences`. The text of other glyphs follows their names.
+    Glyphs outside the layout have no position. Return None for unknown
+    glyphs.
     """
-    if len(text) == 1 and text < ' ':
-        name = differences.get(ord(text))
+    if code is not None:
+        name = differences.get(code)
     else:
         name = SPECIAL_GLYPH_NAMES.get(text)
     if name is not None:
@@ -173,7 +170,7 @@ def decode_glyph(
             return None, special
         match = POSITION_NAME_PATTERN.fullmatch(name)
         position = int(match.group(1)) if match else None
-    elif len(text) == 1 and ' ' < text < '\x7f':
+    elif code is None and len(text) == 1 and ' ' < text < '\x7f':
         position = ord(text)
     else:
         position = None
@@ -215,11 +212,13 @@ def decode_span(
     negation = False
     for glyph in span_glyphs(span_dict):
         text = ''.join(char.get('char', '') for char in glyph)
-        result = decode_glyph(layout, text, differences) if text.strip() else None
+        code = glyph[0].get('code') if len(glyph) == 1 else None
+        visible = bool(text.strip()) or code is not None
+        result = decode_glyph(layout, text, code, differences) if visible else None
         position, decoded = result if result is not None else (None, None)
         if decoded is None:
-            # Font codes without a known glyph are dropped, as pdftext does.
-            decoded = '' if len(text) == 1 and text < ' ' and text not in '\r\n' else text
+            # Font codes without a known glyph are dropped.
+            decoded = '' if code is not None else text
         elif layout == 'cmex' and position in MATH_EXTENSION_ACCENTS:
             combining, spacing = MATH_EXTENSION_ACCENTS[position]
             above = previous_char is not None and overlaps_horizontally(glyph[0], previous_char)
@@ -232,6 +231,8 @@ def decode_span(
             decoded = normalize('NFC', decoded + NEGATION_SLASH)
             negation = False
         glyph[0]['char'] = decoded
+        # The decoded glyph is no font code any longer.
+        glyph[0].pop('code', None)
         for char in glyph[1:]:
             char['char'] = ''
         texts.append(decoded)
@@ -245,62 +246,6 @@ def decode_span(
     return previous_char
 
 
-# pdftext takes font code 2 for pdfium's mark of a hyphen ending a line, so it
-# reads such a glyph as `-` and a line end and starts a new line record after
-# it, as after the `∼` of nature-spin's `τ ∼ c/κ`. The next record continues
-# the same visual line if they overlap vertically by at least this share of
-# the lower one's height.
-HYPHEN_MARK_CODE = '\x02'
-SAME_LINE_MIN_OVERLAP = 0.5
-
-
-def ends_at_code_2(line_dict: PdfTextLine) -> bool:
-    """Return whether a line record ends at a glyph of an Advent math font with font code 2."""
-    spans = line_dict.get('spans', [])
-    if not spans:
-        return False
-    font_name = spans[-1].get('font', {}).get('name')
-    chars = spans[-1].get('chars', [])
-    return (
-        isinstance(font_name, str)
-        and is_advent_math_font(font_name)
-        and bool(chars)
-        and chars[-1].get('char') == HYPHEN_MARK_CODE
-    )
-
-
-def line_box(line_dict: PdfTextLine) -> Box:
-    """Return the box of a line record."""
-    x1, y1, x2, y2 = line_dict['bbox']
-    return x1, y1, x2, y2
-
-
-def continues_visual_line(line_dict: PdfTextLine, next_line: PdfTextLine) -> bool:
-    """Return whether a line record continues the visual line of the one before it."""
-    x1, y1, _, y2 = line_dict['bbox']
-    next_x1, next_y1, _, next_y2 = next_line['bbox']
-    overlap = min(y2, next_y2) - max(y1, next_y1)
-    height = min(y2 - y1, next_y2 - next_y1)
-    return next_x1 > x1 and height > 0 and overlap >= height * SAME_LINE_MIN_OVERLAP
-
-
-def join_lines_split_at_code_2(block_dict: PdfTextBlock) -> None:
-    """Join line records that pdftext split after a glyph with font code 2, in place."""
-    lines = block_dict.get('lines', [])
-    index = 0
-    while index + 1 < len(lines):
-        line_dict, next_line = lines[index], lines[index + 1]
-        if not ends_at_code_2(line_dict) or not continues_visual_line(line_dict, next_line):
-            index += 1
-            continue
-        last_span = line_dict['spans'][-1]
-        last_span['text'] = last_span.get('text', '').removesuffix('\n')
-        line_dict['spans'].extend(next_line.get('spans', []))
-        boxes = [line_box(line_dict), line_box(next_line)]
-        line_dict['bbox'] = cast(Bbox, list(union_box(boxes)))
-        del lines[index + 1]
-
-
 def is_advent_math_font(font_name: str) -> bool:
     """Return whether a font is an Advent math font."""
     return advent_math_layout(font_name) is not None
@@ -310,13 +255,11 @@ def decode_advent_math_glyphs(page_list: Sequence[Page], input_path: Path | None
     """Replace the misnamed glyphs of Advent math and pi fonts with the characters they show.
 
     The page data is changed in place. The font encodings are read from
-    input_path, if given, to decode glyphs without a Unicode mapping. Line
-    records that pdftext split after a glyph with font code 2 are joined.
+    input_path, if given, to decode glyphs without a Unicode mapping.
     """
     differences: dict[str, dict[int, str]] | None = None
     for page_dict in page_list:
         for block_dict in page_dict.get('blocks', []):
-            join_lines_split_at_code_2(block_dict)
             for line_dict in block_dict.get('lines', []):
                 previous_char: PdfTextChar | None = None
                 for span_dict in line_dict.get('spans', []):

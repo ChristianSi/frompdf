@@ -22,7 +22,7 @@ from typing import Any
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 
-from frompdf.text_extraction import Page
+from frompdf.page_records import Page
 
 # Raw pdfium handles, which carry no useful static types.
 Font = Any

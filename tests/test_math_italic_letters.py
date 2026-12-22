@@ -2,7 +2,7 @@ import unittest
 from typing import cast
 
 from frompdf.glyph_repairs import plain_math_italic_letters
-from frompdf.text_extraction import Page, Span
+from frompdf.page_records import Page, Span
 
 
 def span(font_name: str, text: str) -> Span:

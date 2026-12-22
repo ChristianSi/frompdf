@@ -95,10 +95,10 @@ from frompdf.ocr_sizes import (
     typical_placements,
 )
 from frompdf.ocr_words import find_space_changes, insert_spaces, remove_chars
-from frompdf.text_extraction import Bbox, Page
-from frompdf.text_extraction import Char as PdfTextChar
-from frompdf.text_extraction import Line as PdfTextLine
-from frompdf.text_extraction import Span as PdfTextSpan
+from frompdf.page_records import Bbox, Page
+from frompdf.page_records import Char as PdfTextChar
+from frompdf.page_records import Line as PdfTextLine
+from frompdf.page_records import Span as PdfTextSpan
 
 # `pdftext` joins printed lines whose boxes overlap into one line. The next
 # printed line starts at a character more than one font size left of the
