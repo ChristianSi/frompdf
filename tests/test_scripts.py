@@ -19,7 +19,7 @@ from frompdf.unhyphenation import unhyphenate_annotated_lines
 def pdf_line(
     text: str,
     positions: dict[int, tuple[float, float]],
-    size: float = 1,
+    size: float = 10,
     flagged_sup: bool = False,
     x: float = 0,
 ) -> PdfTextLine:
@@ -60,7 +60,7 @@ def repaired(*parts: AnnotatedText) -> AnnotatedText:
 
 
 class ScriptDetectionTests(unittest.TestCase):
-    def test_detects_formula_digits_inside_one_span_with_placeholder_font_sizes(self) -> None:
+    def test_detects_formula_digits_inside_one_span(self) -> None:
         line = pdf_line('GaV4S8', {3: (14.5, 6.7), 5: (14.5, 6.7)})
         self.assertEqual(
             render_scripts('GaV4S8', line_script_ranges(line)), 'GaV<sub>4</sub>S<sub>8</sub>'
@@ -87,7 +87,7 @@ class ScriptDetectionTests(unittest.TestCase):
                     render_scripts(text, line_script_ranges(pdf_line(text, positions))), expected
                 )
 
-    def test_real_font_sizes_and_multi_span_mathematical_subscript(self) -> None:
+    def test_detects_mathematical_subscript_over_several_spans(self) -> None:
         line = pdf_line('p j+1 text', {i: (14, 7) for i in (2, 3, 4)}, size=10)
         span = line['spans'][0]
         line['spans'] = [

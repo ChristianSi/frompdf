@@ -1,7 +1,7 @@
 import unittest
 from typing import cast
 
-from frompdf.line_typography import effective_span_font_size, glyph_font_size
+from frompdf.line_typography import glyph_font_size, span_font_size
 from frompdf.lines import iter_lines, line_words, second_word_x1
 from frompdf.models import Word
 from frompdf.page_records import Char as PdfTextChar
@@ -85,104 +85,14 @@ if __name__ == '__main__':
     unittest.main()
 
 
-def placeholder_span(bbox: list[float], rotation: float) -> PdfTextSpan:
-    """Build a span whose font reports the placeholder size 1.0."""
-    return cast(
-        PdfTextSpan,
-        {'text': '(mdeg.)', 'bbox': bbox, 'rotation': rotation, 'font': {'size': 1.0}},
-    )
+class SizeTests(unittest.TestCase):
+    def test_sizes_are_the_drawn_ones(self) -> None:
+        span = cast(PdfTextSpan, {'text': 'a', 'font': {'size': 7.5}})
+        char = cast(PdfTextChar, {'char': 'a', 'font': {'size': 7.5}})
 
+        self.assertEqual(span_font_size(span), 7.5)
+        self.assertEqual(glyph_font_size(char), 7.5)
 
-class PlaceholderFontSizeTests(unittest.TestCase):
-    def test_vertical_span_measures_its_bbox_width(self) -> None:
-        # An axis label read bottom to top, as in nature's figures.
-        span = placeholder_span([251.2, 544.0, 259.2, 572.6], 4.7124)
-
-        self.assertAlmostEqual(effective_span_font_size(span) or 0.0, 8.0, places=1)
-
-    def test_span_turned_the_other_way_measures_its_bbox_width(self) -> None:
-        span = placeholder_span([251.2, 544.0, 259.2, 572.6], 1.5708)
-
-        self.assertAlmostEqual(effective_span_font_size(span) or 0.0, 8.0, places=1)
-
-    def test_horizontal_span_measures_its_bbox_height(self) -> None:
-        for rotation in (0.0, 3.1416):
-            span = placeholder_span([251.2, 544.0, 279.8, 552.0], rotation)
-
-            self.assertAlmostEqual(effective_span_font_size(span) or 0.0, 8.0, places=1)
-
-    def test_obliquely_turned_span_keeps_measuring_its_bbox_height(self) -> None:
-        span = placeholder_span([0.0, 0.0, 30.0, 20.0], 0.6)
-
-        self.assertAlmostEqual(effective_span_font_size(span) or 0.0, 20.0, places=1)
-
-    def test_reported_size_is_kept_for_vertical_span(self) -> None:
-        span = placeholder_span([251.2, 544.0, 259.2, 572.6], 4.7124)
-        span['font'] = {'size': 7.5}
-
-        self.assertEqual(effective_span_font_size(span), 7.5)
-
-    def test_vertical_glyph_measures_its_bbox_width(self) -> None:
-        char = cast(
-            PdfTextChar,
-            {
-                'char': '(',
-                'bbox': [251.2, 570.6, 259.2, 572.6],
-                'rotation': 4.7124,
-                'font': {'size': 1.0},
-            },
-        )
-
-        self.assertAlmostEqual(glyph_font_size(char) or 0.0, 8.0, places=1)
-
-
-def span_with_glyphs(glyphs: list[tuple[str, float, float]]) -> PdfTextSpan:
-    """Build a placeholder-size span from glyphs given as text, bottom, and height."""
-    chars = [
-        {
-            'char': text,
-            'bbox': [5.0 * index, bottom - height, 5.0 * index + 4.0, bottom],
-            'font': {'size': 1.0},
-        }
-        for index, (text, bottom, height) in enumerate(glyphs)
-    ]
-    boxes = [char['bbox'] for char in chars]
-    bbox = [
-        min(box[0] for box in boxes),
-        min(box[1] for box in boxes),
-        max(box[2] for box in boxes),
-        max(box[3] for box in boxes),
-    ]
-    return cast(
-        PdfTextSpan,
-        {
-            'text': ''.join(text for text, _, _ in glyphs),
-            'bbox': bbox,
-            'font': {'size': 1.0},
-            'chars': chars,
-        },
-    )
-
-
-class PlaceholderGlyphSizeTests(unittest.TestCase):
-    def test_lowered_subscripts_do_not_stretch_the_span_size(self) -> None:
-        # GaV₄S₈ in nature: subscripts end 0.7 below the baseline.
-        span = span_with_glyphs(
-            [('G', 722.2, 9.1), ('a', 722.2, 9.1), ('V', 722.2, 9.1), ('4', 722.9, 6.07)]
-            + [('S', 722.2, 9.1), ('8', 722.9, 6.07)]
-        )
-
-        self.assertAlmostEqual(effective_span_font_size(span) or 0.0, 9.1, places=2)
-
-    def test_large_glyphs_keep_their_size(self) -> None:
-        # The number of graf's "CHAPTER 10" is set much larger than the word.
-        span = span_with_glyphs(
-            [(char, 94.2, 12.6) for char in 'CHAPTER'] + [('1', 102.6, 34.35), ('0', 102.6, 34.35)]
-        )
-
-        self.assertAlmostEqual(effective_span_font_size(span) or 0.0, 34.35, places=2)
-
-    def test_whitespace_glyphs_are_ignored(self) -> None:
-        span = span_with_glyphs([('a', 20.0, 9.1), (' ', 30.0, 20.0), ('b', 20.0, 9.1)])
-
-        self.assertAlmostEqual(effective_span_font_size(span) or 0.0, 9.1, places=2)
+    def test_unknown_sizes_are_none(self) -> None:
+        self.assertIsNone(span_font_size(cast(PdfTextSpan, {'text': 'a', 'font': {}})))
+        self.assertIsNone(glyph_font_size(cast(PdfTextChar, {'char': 'a', 'font': {'size': 0}})))

@@ -127,7 +127,7 @@ def is_tall_delimiter(line_dict: PdfTextLine) -> bool:
     if len(chars) != 1:
         return False
     _, y1, _, y2 = get_bbox(chars[0])
-    size = float(chars[0].get('font', {}).get('size', 1) or 1)
+    size = float(chars[0].get('font', {}).get('size') or 0.0)
     return y1 is not None and y2 is not None and y2 - y1 > size * TALL_DELIMITER_MIN_HEIGHT_RATIO
 
 
@@ -200,10 +200,8 @@ def iter_lines(
 
         # pdftext emits the pieces of a split line of running text
         # consecutively, though not necessarily within one block, nor always
-        # from left to right, as in a formula in lipics-64. With real font
-        # sizes, scripts are judged against all other pieces of the line;
-        # glyph boxes, standing in for placeholder sizes, are too unreliable
-        # beyond the neighboring pieces.
+        # from left to right, as in a formula in lipics-64. Scripts are judged
+        # against all other pieces of the line.
         # A tall delimiter, which spans several lines, joins none of them.
         visual_lines = [0]
         for (left, left_dict, *_), (right, right_dict, *_) in pairwise(page_lines):
@@ -211,17 +209,11 @@ def iter_lines(
                 same_running_text_line(left, right) or same_running_text_line(right, left)
             ) and not (is_tall_delimiter(left_dict) or is_tall_delimiter(right_dict))
             visual_lines.append(visual_lines[-1] + (not joined))
-        real_sizes = all(
-            float(char.get('font', {}).get('size', 1) or 1) > 1
-            for _, line_dict, _, _ in page_lines
-            for char in visible_chars(line_dict)
-        )
         for index, (line_obj, line_dict, block_lines, raw_text) in enumerate(page_lines):
             same_line = [
                 other_dict
                 for other_index, (_, other_dict, _, _) in enumerate(page_lines)
-                if visual_lines[other_index] == visual_lines[index]
-                and (other_index != index if real_sizes else abs(other_index - index) == 1)
+                if visual_lines[other_index] == visual_lines[index] and other_index != index
             ]
             scripts = line_script_ranges(line_dict, block_lines, same_line)
             emphasis = line_emphasis_ranges(line_dict, heavy_fonts) + line_link_ranges(

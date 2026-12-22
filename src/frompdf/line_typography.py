@@ -5,7 +5,6 @@ geometry and the bold and italic ranges of line records. The box and
 character helpers here are shared by the line and glyph repair modules.
 """
 
-import math
 import re
 from collections import Counter, defaultdict
 from collections.abc import Sequence
@@ -119,69 +118,13 @@ def span_char_text_ranges(span_dict: PdfTextSpan) -> dict[int, tuple[int, int]]:
     return text_ranges
 
 
-# Text turned by a quarter turn either way, within this tolerance in radians,
-# runs vertically, so that its height shows as the width of its bbox, as in the
-# axis labels of nature's figures.
-QUARTER_TURN_TOLERANCE = 0.1
-
-
-def is_quarter_turned(obj: PdfTextChar | PdfTextSpan) -> bool:
-    """Return whether text runs vertically, turned by a quarter turn either way."""
+def span_font_size(span_dict: PdfTextSpan) -> float | None:
+    """Return the font size a span is drawn at, if known."""
     try:
-        rotation = float(obj.get('rotation', 0) or 0) % math.pi
-    except (TypeError, ValueError):
-        return False
-    return abs(rotation - math.pi / 2) <= QUARTER_TURN_TOLERANCE
-
-
-def text_height(obj: PdfTextChar | PdfTextSpan) -> float | None:
-    """Return the extent of a bbox across the direction of its text, if present."""
-    x1, y1, x2, y2 = get_bbox(obj)
-    if is_quarter_turned(obj):
-        return None if x1 is None or x2 is None else abs(x2 - x1)
-    return None if y1 is None or y2 is None else abs(y2 - y1)
-
-
-def bbox_height(obj: PdfTextSpan) -> float | None:
-    """Return a usable height of a span's bbox across its text, if present."""
-    height = text_height(obj)
-    if height is None or height <= 1.0:
-        return None
-
-    return height
-
-
-def effective_span_font_size(span_dict: PdfTextSpan) -> float | None:
-    """Return reported font size, falling back to bbox height for placeholder size 1.0."""
-    font_dict = span_dict.get('font', {})
-    size_value = font_dict.get('size')
-    if size_value is None:
-        return None
-
-    try:
-        size_float = float(size_value)
+        size = float(span_dict.get('font', {}).get('size') or 0.0)
     except (TypeError, ValueError):
         return None
-
-    # Some PDFs report every readable font as size 1.0. Their real sizes are
-    # restored from the text matrices beforehand where pdfium knows them;
-    # otherwise box heights are the better available proxy for the visually
-    # rendered size, although they vary between fonts of the same size. The
-    # tallest glyph box stands for the span, as the span's own box also
-    # stretches over glyphs raised or lowered against the others, such as the
-    # subscripts in `GaV₄S₈` in nature, while a large glyph keeps its size, as
-    # the number of graf's "CHAPTER 10".
-    if size_float <= 1.0:
-        glyph_heights = [
-            height
-            for char in span_dict.get('chars', [])
-            if char.get('char', '').strip()
-            and (height := text_height(char)) is not None
-            and height > 1.0
-        ]
-        return max(glyph_heights, default=None) or bbox_height(span_dict)
-
-    return size_float
+    return size if size > 0 else None
 
 
 def dominant_font_size(line_dict: PdfTextLine) -> float | None:
@@ -194,7 +137,7 @@ def dominant_font_size(line_dict: PdfTextLine) -> float | None:
         if not weight:
             continue
 
-        size_float = effective_span_font_size(span_dict)
+        size_float = span_font_size(span_dict)
         if size_float is None:
             continue
 
@@ -379,11 +322,9 @@ def union_box(boxes: Sequence[Box]) -> Box:
 
 
 def glyph_font_size(char: PdfTextChar) -> float | None:
-    """Return a glyph's font size, or its bbox height for placeholder sizes."""
-    size = float(char.get('font', {}).get('size', 1) or 1)
-    if size > 1:
-        return size
-    return text_height(char)
+    """Return the font size a glyph is drawn at, if known."""
+    size = float(char.get('font', {}).get('size') or 0.0)
+    return size if size > 0 else None
 
 
 def visible_chars(line_dict: PdfTextLine) -> list[PdfTextChar]:

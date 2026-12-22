@@ -149,7 +149,10 @@ def span_font(span: Span) -> Font:
     """Return the font of a span at the largest size its visible characters are drawn at.
 
     A span set at one size may hold glyphs drawn at several, as the large
-    number of a chapter label, or subscripts.
+    number of a chapter label, or subscripts. Spans are not split by drawn
+    size, as a line's size would then follow its most frequent glyphs, as
+    the word of graf's "CHAPTER 10" or the subscripts of a formula in wiley,
+    and spaces drawn at other scales would split the spans of words.
     """
     sizes = [
         float(char['font'].get('size') or 0.0) for char in span['chars'] if char['char'].strip()

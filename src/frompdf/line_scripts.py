@@ -62,17 +62,13 @@ def script_glyphs(line_dict: PdfTextLine) -> list[ScriptGlyph]:
             x1, y1, x2, y2 = get_bbox(char)
             if x1 is None or y1 is None or x2 is None or y2 is None or x2 <= x1 or y2 <= y1:
                 continue
-            size = float(char.get('font', {}).get('size', 1) or 1)
+            size = float(char.get('font', {}).get('size') or 0.0)
+            if size <= 0:
+                continue
             start, end = ranges[id(char)]
             glyphs.append((offset + start, offset + end, char, (x1, y1, x2, y2), size))
         offset += len(span.get('text', ''))
     return glyphs
-
-
-def glyph_size(glyph: ScriptGlyph, real_sizes: bool) -> float:
-    """Return a glyph's reported font size, or its bbox height for placeholder sizes."""
-    box = glyph[3]
-    return glyph[4] if real_sizes else box[3] - box[1]
 
 
 def script_kind(box: Box, ref_box: Box) -> Literal['sup', 'sub'] | None:
@@ -124,22 +120,17 @@ def script_runs(glyphs: list[ScriptGlyph], ordinary: list[ScriptGlyph]) -> list[
     `β` before the subscript `4` in a list of coefficients. Lacking one, the
     nearest ordinary glyph within reach counts.
     """
-    # Only use reported sizes when all visible alphanumerics have real sizes.
-    # Nature reports size 1.0 even for differently scaled characters.
-    real_sizes = all(g[4] > 1 for g in ordinary)
     sizes: defaultdict[float, float] = defaultdict(float)
     for g in ordinary:
-        sizes[round(glyph_size(g, real_sizes), 1)] += g[3][2] - g[3][0]
+        sizes[round(g[4], 1)] += g[3][2] - g[3][0]
     dominant = max(sizes, key=lambda size: (sizes[size], size))
     if dominant <= 0:
         return []
-    references = [
-        g for g in ordinary if abs(glyph_size(g, real_sizes) - dominant) <= dominant * 0.08
-    ]
+    references = [g for g in ordinary if abs(g[4] - dominant) <= dominant * 0.08]
     runs: list[InlineRange] = []
     for glyph in glyphs:
         start, end, char, box, _ = glyph
-        if glyph_size(glyph, real_sizes) > dominant * SCRIPT_MAX_SIZE_RATIO:
+        if glyph[4] > dominant * SCRIPT_MAX_SIZE_RATIO:
             continue
 
         def distance(reference: ScriptGlyph, box: Box = box) -> float:
@@ -191,35 +182,24 @@ def fragment_references(
     others holds the glyphs of the rest of the line that are no scripts there,
     so subscripts as in lipics-64's `‖m_Q − m_R‖₂ ≤ C` do not make the
     script size seem ordinary. Glyphs of a script's size next to the largest
-    ones are small, as a formula fragment `(s,f)` after `C`, if the PDF reports
-    real font sizes. Otherwise the
+    ones are small, as a formula fragment `(s,f)` after `C`. Otherwise the
     dominant size of the rest of the line counts, whose glyphs of that size
     must outnumber those of the fragment. A large initial, such as a drop cap,
     therefore never makes the following text small. An empty list means that
     the glyphs are not small.
     """
-    real_sizes = all(g[4] > 1 for g in ordinary + others)
-
-    def size(glyph: ScriptGlyph) -> float:
-        return glyph_size(glyph, real_sizes)
-
-    largest = max(size(g) for g in others)
-    # Glyph boxes, standing in for placeholder sizes, vary with letter shapes.
-    if (
-        real_sizes
-        and largest > 0
-        and all(
-            largest * SCRIPT_FRAGMENT_MIN_SIZE_RATIO <= size(g) <= largest * SCRIPT_MAX_SIZE_RATIO
-            for g in ordinary
-        )
+    largest = max(g[4] for g in others)
+    if largest > 0 and all(
+        largest * SCRIPT_FRAGMENT_MIN_SIZE_RATIO <= g[4] <= largest * SCRIPT_MAX_SIZE_RATIO
+        for g in ordinary
     ):
-        return [g for g in others if abs(size(g) - largest) <= largest * 0.08]
+        return [g for g in others if abs(g[4] - largest) <= largest * 0.08]
 
-    sizes = Counter(round(size(g), 1) for g in others)
+    sizes = Counter(round(g[4], 1) for g in others)
     dominant = max(sizes, key=lambda value: (sizes[value], value))
-    references = [g for g in others if abs(size(g) - dominant) <= dominant * 0.08]
+    references = [g for g in others if abs(g[4] - dominant) <= dominant * 0.08]
     if len(references) > len(ordinary) and all(
-        size(g) <= dominant * SCRIPT_MAX_SIZE_RATIO for g in ordinary
+        g[4] <= dominant * SCRIPT_MAX_SIZE_RATIO for g in ordinary
     ):
         return references
     return []
@@ -318,9 +298,7 @@ def trailing_small_glyph_box(line_dict: PdfTextLine, font_size: float) -> Box | 
             x1, y1, x2, y2 = get_bbox(char)
             if x1 is None or y1 is None or x2 is None or y2 is None:
                 return None
-            size = float(char.get('font', {}).get('size', 1) or 1)
-            if size <= 1:
-                size = y2 - y1
+            size = float(char.get('font', {}).get('size') or 0.0)
             if size > font_size * SCRIPT_MAX_SIZE_RATIO:
                 return union_box(boxes) if boxes else None
             boxes.append((x1, y1, x2, y2))
