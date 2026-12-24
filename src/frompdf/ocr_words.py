@@ -531,5 +531,9 @@ def find_space_changes(scan: Scan, line: OcrLine) -> None:
     matched = match_line_words(scan, line.line, line.ink)
     line.spurious_spaces = find_spurious_spaces(scan, line.line, line.ink, matched)
     line.missing_spaces = (
-        find_missing_spaces(matched, line.object_starts, line.ink.em) if matched else []
+        find_missing_spaces(
+            matched, {id(line.chars[index]) for index in line.object_starts}, line.ink.em
+        )
+        if matched
+        else []
     )

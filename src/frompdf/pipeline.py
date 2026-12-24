@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pypdfium2 as pdfium
+
 from frompdf.advent_fonts import decode_advent_math_glyphs
 from frompdf.blocks import lines_to_markdown_blocks
 from frompdf.captions import find_table_captions
@@ -23,7 +25,8 @@ from frompdf.line_typography import drop_dominant_emphasis
 from frompdf.lines import iter_lines
 from frompdf.links import extract_links
 from frompdf.models import Block
-from frompdf.ocr_text import repair_ocr_text_layers
+from frompdf.ocr_models import OcrLayout, OcrLine
+from frompdf.ocr_text import fit_text_layers, measure_text_layer
 from frompdf.output import (
     build_csv_output_path,
     build_pagenos_output_path,
@@ -35,12 +38,39 @@ from frompdf.page_edges import (
     complete_page_numbers,
     remove_headers_and_footers,
 )
+from frompdf.page_records import Page
+from frompdf.page_workers import PageWorkers
 from frompdf.reading_order import order_lines_for_reading
 from frompdf.regrouping import regroup_pages
 from frompdf.rules import extract_drawings, extract_rules
 from frompdf.tables import find_tables
-from frompdf.text_extraction import extract_pages
+from frompdf.text_extraction import read_page
 from frompdf.word_spaces import insert_missing_word_spaces
+
+
+def read_page_text(
+    pdf: pdfium.PdfDocument, page_no: int
+) -> tuple[Page, tuple[list[OcrLine], OcrLayout]]:
+    """Return the text of a page, regrouped, and its OCR text layer measured.
+
+    See measure_text_layer for the measurement.
+    """
+    page = read_page(pdf, page_no)
+    regroup_pages([page])
+    plain_math_italic_letters([page])
+    return page, measure_text_layer(pdf, page, page_no)
+
+
+def read_pages(input_path: Path) -> tuple[list[Page], OcrLayout]:
+    """Return the text of all pages of a PDF, with OCR text layers fitted to their scans.
+
+    The pages are read in parallel, see PageWorkers. Return which pages are
+    scans with text layers, and the rules printed on them, too.
+    """
+    with PageWorkers(input_path) as workers:
+        read = list(workers.imap(read_page_text, range(workers.page_count)))
+        page_list = [page for page, _ in read]
+        return page_list, fit_text_layers(workers, page_list, [measured for _, measured in read])
 
 
 def extract_markdown(
@@ -57,10 +87,7 @@ def extract_markdown(
     shown by them.
     """
     input_path = Path(input_file_name)
-    page_list = extract_pages(input_path)
-    regroup_pages(page_list)
-    plain_math_italic_letters(page_list)
-    ocr_layout = repair_ocr_text_layers(input_path, page_list)
+    page_list, ocr_layout = read_pages(input_path)
     decode_advent_math_glyphs(page_list, input_path)
     normalize_detached_diacritics(page_list)
     insert_missing_word_spaces(page_list, ocr_layout.pages)

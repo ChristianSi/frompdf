@@ -7,6 +7,8 @@ found here, too.
 """
 
 import math
+from itertools import groupby
+from operator import itemgetter
 from unicodedata import category
 
 import numpy as np
@@ -14,7 +16,6 @@ import pypdfium2 as pdfium
 from numpy.typing import NDArray
 
 from frompdf.ocr_models import Box, InkLine, Scan
-from frompdf.page_records import Page
 from frompdf.rules import Rule
 
 # Pages are rendered at this many pixels per inch to be measured, enough to
@@ -168,9 +169,35 @@ def ink_runs(columns: NDArray[np.bool_], max_gap: int) -> list[tuple[int, int]]:
     if not len(inked):
         return []
     breaks = np.flatnonzero(np.diff(inked) > max_gap + 1)
-    starts = [int(inked[0]), *(int(inked[index + 1]) for index in breaks)]
-    ends = [*(int(inked[index]) for index in breaks), int(inked[-1])]
+    starts: list[int] = np.concatenate((inked[:1], inked[breaks + 1])).tolist()
+    ends: list[int] = np.concatenate((inked[breaks], inked[-1:])).tolist()
     return list(zip(starts, ends, strict=True))
+
+
+def long_row_runs(ink: NDArray[np.bool_], min_length: float) -> list[tuple[int, int, int]]:
+    """Return the runs of ink along rows that are at least min_length columns long.
+
+    Each run is given by its row and its first and last column, in order of
+    rows and then columns.
+    """
+    rows = np.flatnonzero(ink.sum(axis=1) >= min_length)
+    if not len(rows):
+        return []
+    padded = np.zeros((len(rows), ink.shape[1] + 2), dtype=np.int8)
+    padded[:, 1:-1] = ink[rows]
+    steps = np.diff(padded, axis=1)
+    # Each row has as many starts as ends, so both come in the same order.
+    start_rows, starts = np.nonzero(steps == 1)
+    _, stops = np.nonzero(steps == -1)
+    long = stops - starts >= min_length
+    return list(
+        zip(
+            rows[start_rows[long]].tolist(),
+            starts[long].tolist(),
+            (stops[long] - 1).tolist(),
+            strict=True,
+        )
+    )
 
 
 def find_scan_rules(scan: Scan) -> list[Rule]:
@@ -180,12 +207,10 @@ def find_scan_rules(scan: Scan) -> list[Rule]:
     bands: list[list[int]] = []
     # Bands continued by the previous row, which the next row may continue.
     open_bands: list[list[int]] = []
-    for row in (int(row) for row in np.flatnonzero(scan.ink.sum(axis=1) >= min_piece)):
+    for row, pieces in groupby(long_row_runs(scan.ink, min_piece), key=itemgetter(0)):
         open_bands = [band for band in open_bands if row - band[1] <= 1]
         continued: list[list[int]] = []
-        for start, end in ink_runs(scan.ink[row], 0):
-            if end - start + 1 < min_piece:
-                continue
+        for _, start, end in pieces:
             band = next((band for band in open_bands if start <= band[3] and end >= band[2]), None)
             if band is None:
                 band = [row, row, start, end]
@@ -488,7 +513,7 @@ def clear_scan_borders(ink: NDArray[np.bool_], scale: float) -> None:
         clear_scan_border(view, scale)
 
 
-def render_scan(pdf_page: pdfium.PdfPage, page: Page) -> Scan:
+def render_scan(pdf_page: pdfium.PdfPage) -> Scan:
     """Render a page and return its ink, without dark bands along its edges."""
     scale = SCAN_RESOLUTION / 72.0
     bitmap = pdf_page.render(

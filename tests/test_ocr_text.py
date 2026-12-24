@@ -21,6 +21,7 @@ from frompdf.ocr_scan import (
     ink_runs,
     letter_kind,
     line_end_hyphen,
+    long_row_runs,
     measure_line,
 )
 from frompdf.ocr_sizes import (
@@ -115,6 +116,20 @@ class InkRunTests(unittest.TestCase):
         self.assertEqual(ink_runs(columns, 1), [(1, 4), (8, 9)])
         self.assertEqual(ink_runs(columns, 3), [(1, 9)])
         self.assertEqual(ink_runs(np.zeros(4, dtype=bool), 1), [])
+
+    def test_finds_long_runs_along_rows_up_to_the_edges(self) -> None:
+        ink = np.array(
+            [
+                [1, 1, 1, 0, 1, 1, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 1, 1, 1, 1, 0, 1, 1],
+                [1, 1, 0, 1, 1, 1, 1, 1],
+            ],
+            dtype=bool,
+        )
+
+        self.assertEqual(long_row_runs(ink, 3), [(0, 0, 2), (2, 1, 4), (3, 3, 7)])
+        self.assertEqual(long_row_runs(ink, 9), [])
 
 
 class DenseBandTests(unittest.TestCase):

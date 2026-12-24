@@ -85,7 +85,7 @@ class OcrLine:
     does not tell it plausibly. spurious_spaces are the space characters of
     its text where the scan shows no space, missing_spaces the adjoining
     characters where it shows one that the text lacks, and object_starts
-    the ids of the characters starting a text object.
+    the positions in chars of the characters starting a text object.
     """
 
     page_index: int

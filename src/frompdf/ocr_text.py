@@ -60,7 +60,7 @@ import ctypes
 import math
 import re
 from collections import Counter, defaultdict
-from collections.abc import Iterator, Sequence, Set
+from collections.abc import Iterable, Iterator, Sequence, Set
 from itertools import pairwise
 from pathlib import Path
 from typing import Any, cast
@@ -69,7 +69,7 @@ import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 
 from frompdf.line_typography import span_char_text_ranges
-from frompdf.ocr_models import Box, OcrLayout, OcrLine
+from frompdf.ocr_models import Box, OcrLayout, OcrLine, Scan
 from frompdf.ocr_scan import (
     LINE_BOX_ASCENT_EM,
     LINE_BOX_DESCENT_EM,
@@ -99,6 +99,7 @@ from frompdf.page_records import Bbox, Page
 from frompdf.page_records import Char as PdfTextChar
 from frompdf.page_records import Line as PdfTextLine
 from frompdf.page_records import Span as PdfTextSpan
+from frompdf.page_workers import PageWorkers
 
 # `pdftext` joins printed lines whose boxes overlap into one line. The next
 # printed line starts at a character more than one font size left of the
@@ -446,7 +447,7 @@ def measure_page(
     for _, line, chars in hidden:
         mark_soft_hyphen(line, chars)
         drop_bold(line)
-    scan = render_scan(pdf_page, page)
+    scan = render_scan(pdf_page)
     if not any(scan.region(*line_box(line)).any() for _, line, _ in hidden):
         drop_lines(page, [line for _, line, _ in hidden])
         return []
@@ -498,14 +499,14 @@ def measure_page(
 
 
 def text_object_starts(text_page: pdfium.PdfTextPage, chars: Sequence[PdfTextChar]) -> Set[int]:
-    """Return the ids of the characters starting a text object other than the one before."""
+    """Return the positions of the characters starting a text object other than the one before."""
     objects = [
         object_address(pdfium_c.FPDFText_GetTextObject(text_page.raw, char['char_idx']))
         for char in chars
     ]
     return frozenset(
-        id(char)
-        for char, (before, current) in zip(chars[1:], pairwise(objects), strict=True)
+        index
+        for index, (before, current) in enumerate(pairwise(objects), start=1)
         if current is not None and current != before
     )
 
@@ -586,46 +587,65 @@ def union_bbox(boxes: Sequence[Box]) -> Bbox:
     )
 
 
-def repair_ocr_text_layers(input_path: Path, page_list: Sequence[Page]) -> OcrLayout:
+def measure_text_layer(
+    pdf: pdfium.PdfDocument, page: Page, page_index: int
+) -> tuple[list[OcrLine], OcrLayout]:
+    """Measure the lines of a page's hidden text layer against its scan, see measure_page.
+
+    Lines that `pdftext` joined from printed lines are split first, on any
+    page. Return the measured lines, and the layout of the page alone.
+    """
+    layout = OcrLayout()
+    page_no = page.get('page', page_index)
+    if page.get('rotation') or not 0 <= page_no < len(pdf):
+        return [], layout
+    pdf_page = pdf[page_no]
+    text_page = pdf_page.get_textpage()
+    try:
+        split_joined_lines(text_page, page)
+        return measure_page(pdf_page, text_page, page, page_index, layout), layout
+    finally:
+        text_page.close()
+        pdf_page.close()
+
+
+def render_page_scan(pdf: pdfium.PdfDocument, page_no: int) -> Scan:
+    """Render a page of a document, see render_scan."""
+    pdf_page = pdf[page_no]
+    try:
+        return render_scan(pdf_page)
+    finally:
+        pdf_page.close()
+
+
+def fit_text_layers(
+    workers: PageWorkers,
+    page_list: Sequence[Page],
+    measured: Iterable[tuple[list[OcrLine], OcrLayout]],
+) -> OcrLayout:
     """Replace the geometry of invisible text over scans by that of the ink, in place.
 
-    Lines that `pdftext` joined from printed lines are split first, on all
-    pages. Return which pages are scans with text layers, and the rules
-    printed on them.
+    measured holds what measure_text_layer gives for each page. Pages are
+    rendered by workers, where lines need to be measured again. Return
+    which pages are scans with text layers, and the rules printed on them.
     """
     layout = OcrLayout()
     lines: list[OcrLine] = []
-    pdf = pdfium.PdfDocument(input_path)
-    try:
-        for page_index, page in enumerate(page_list):
-            page_no = page.get('page', page_index)
-            if page.get('rotation') or not 0 <= page_no < len(pdf):
-                continue
-            pdf_page = pdf[page_no]
-            text_page = pdf_page.get_textpage()
-            try:
-                split_joined_lines(text_page, page)
-                lines.extend(measure_page(pdf_page, text_page, page, page_index, layout))
-            finally:
-                text_page.close()
-                pdf_page.close()
-        placements = typical_placements(lines)
-        misplaced: defaultdict[int, list[OcrLine]] = defaultdict(list)
-        for line in lines:
-            if is_misplaced(line, placements):
-                misplaced[line.page_index].append(line)
-        # Pages are rendered again rather than kept, as their scans are large.
-        for page_index, page_lines in misplaced.items():
-            page = page_list[page_index]
-            pdf_page = pdf[page.get('page', page_index)]
-            try:
-                scan = render_scan(pdf_page, page)
-            finally:
-                pdf_page.close()
-            for line in page_lines:
-                remeasure(scan, line, placements[line.ink.kind])
-    finally:
-        pdf.close()
+    for page_lines, page_layout in measured:
+        lines.extend(page_lines)
+        layout.pages.update(page_layout.pages)
+        layout.rules.update(page_layout.rules)
+    placements = typical_placements(lines)
+    misplaced: defaultdict[int, list[OcrLine]] = defaultdict(list)
+    for line in lines:
+        if is_misplaced(line, placements):
+            misplaced[line.page_index].append(line)
+    # Pages are rendered again rather than kept, as their scans are large.
+    page_nos = [page_list[page_index].get('page', page_index) for page_index in misplaced]
+    scans = workers.imap(render_page_scan, page_nos)
+    for page_lines, scan in zip(misplaced.values(), scans, strict=True):
+        for line in page_lines:
+            remeasure(scan, line, placements[line.ink.kind])
     if not lines:
         return layout
     for line in lines:
@@ -646,3 +666,16 @@ def repair_ocr_text_layers(input_path: Path, page_list: Sequence[Page]) -> OcrLa
     for page_no in layout.pages:
         drop_lines_beyond_edges(page_list[page_no - 1])
     return layout
+
+
+def repair_ocr_text_layers(input_path: Path, page_list: Sequence[Page]) -> OcrLayout:
+    """Replace the geometry of invisible text over scans by that of the ink, in place.
+
+    The pages are worked on in the calling process, see fit_text_layers.
+    """
+    with PageWorkers(input_path, max_workers=1) as workers:
+        measured = [
+            measure_text_layer(workers.pdf, page, page_index)
+            for page_index, page in enumerate(page_list)
+        ]
+        return fit_text_layers(workers, page_list, measured)

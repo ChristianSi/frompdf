@@ -17,6 +17,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   scattered over several paragraphs. Fractions set above and below the line
   are written as `a/b`, the rows of cases each on a line of their own, and
   equation numbers follow their equation.
+- Conversion is faster, especially of scanned PDFs with OCR text layers,
+  which convert up to four times as fast. Pages are read, and scans
+  rendered and measured, in parallel worker processes, and printed rules
+  are found in scans with fewer steps.
 
 ### Fixed
 

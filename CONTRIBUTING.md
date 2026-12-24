@@ -331,6 +331,10 @@ The implementation is split into focused modules under `src/frompdf`:
 - `page_edges.py` detects and removes headers and footers, including notices
   running vertically along a side margin, extracts visible page labels, and
   safely completes unambiguous label sequences.
+- `page_workers.py` works on the pages of a PDF in parallel worker
+  processes, each with the document open, as pdfium is not thread-safe.
+  Functions run in workers get copies of their arguments, so changes to
+  them only reach the caller through their results.
 - `pipeline.py` coordinates extraction and classification.
 - `reading_order.py` orders intact extracted blocks within page regions and
   detected columns.
@@ -424,7 +428,8 @@ The current pipeline is roughly:
    lines of their own wherever the baseline changes; a numerator starts
    where its wider denominator below it starts. An equation number beside a
    block belongs to it. Mathematical italic letters of math italic fonts become plain letters,
-   as these fonts are rendered in italics.
+   as these fonts are rendered in italics. Steps 1 and 2 work on each page
+   in parallel, as far as they need no other pages, see `page_workers.py`.
 2. Take the geometry of hidden text over ink, as OCR places it over or
    below scanned pages, from the page rendered at 300 pixels per inch, as
    the OCR geometry is only estimated. Text is hidden if drawn invisibly, or
