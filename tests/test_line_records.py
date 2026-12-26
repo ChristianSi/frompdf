@@ -37,6 +37,14 @@ class LineWhitespaceTests(unittest.TestCase):
         self.assertEqual((line.text, line.space_before, line.space_after), ('', False, False))
 
 
+class PageNumberTests(unittest.TestCase):
+    def test_pages_are_numbered_from_the_first_page_number(self) -> None:
+        pages = [page_with_lines(['one\n', 'two\n']), page_with_lines(['three\n'])]
+
+        self.assertEqual([line.page_no for line in iter_lines(pages)], [1, 1, 2])
+        self.assertEqual([line.page_no for line in iter_lines(pages, first_page_no=7)], [7, 7, 8])
+
+
 class SecondWordTests(unittest.TestCase):
     def test_returns_start_of_text_after_first_word_and_whitespace(self) -> None:
         chars = [

@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import NamedTuple
 
 import pypdfium2 as pdfium
 
@@ -23,8 +24,8 @@ from frompdf.glyph_weight import find_heavy_fonts
 from frompdf.images import write_images
 from frompdf.line_typography import drop_dominant_emphasis
 from frompdf.lines import iter_lines
-from frompdf.links import extract_links
-from frompdf.models import Block
+from frompdf.links import LinkArea, extract_links
+from frompdf.models import Block, Line
 from frompdf.ocr_models import OcrLayout, OcrLine
 from frompdf.ocr_text import fit_text_layers, measure_text_layer
 from frompdf.output import (
@@ -42,34 +43,77 @@ from frompdf.page_records import Page
 from frompdf.page_workers import PageWorkers
 from frompdf.reading_order import order_lines_for_reading
 from frompdf.regrouping import regroup_pages
-from frompdf.rules import extract_drawings, extract_rules
+from frompdf.rules import Drawing, Rule, extract_drawings, extract_rules
 from frompdf.tables import find_tables
 from frompdf.text_extraction import read_page
 from frompdf.word_spaces import insert_missing_word_spaces
 
 
-def read_page_text(
-    pdf: pdfium.PdfDocument, page_no: int
-) -> tuple[Page, tuple[list[OcrLine], OcrLayout]]:
-    """Return the text of a page, regrouped, and its OCR text layer measured.
+class PageContent(NamedTuple):
+    """What is read from a page of a PDF: its text, links, rules, and drawings.
 
-    See measure_text_layer for the measurement.
+    measured is what measure_text_layer gives for the OCR text layer.
+    Rotated pages have no links, rules, and drawings.
     """
-    page = read_page(pdf, page_no)
+
+    page: Page
+    measured: tuple[list[OcrLine], OcrLayout]
+    links: list[LinkArea]
+    rules: list[Rule]
+    drawings: list[Drawing]
+
+
+class PageLinesTask(NamedTuple):
+    """A page whose lines are to be built, with what is needed to do so.
+
+    page_no starts at 1. has_text_layer tells whether the page is a scan with
+    an OCR text layer, heavy_fonts are the fonts recognized as bold by their
+    glyphs.
+    """
+
+    page: Page
+    page_no: int
+    has_text_layer: bool
+    heavy_fonts: frozenset[str]
+    links: list[LinkArea]
+
+
+def read_page_content(pdf: pdfium.PdfDocument, page_index: int) -> PageContent:
+    """Read a page, with its text regrouped and its OCR text layer measured."""
+    page = read_page(pdf, page_index)
     regroup_pages([page])
     plain_math_italic_letters([page])
-    return page, measure_text_layer(pdf, page, page_no)
+    measured = measure_text_layer(pdf, page, page_index)
+    if page['rotation']:
+        return PageContent(page, measured, [], [], [])
+    pdf_page = pdf[page_index]
+    try:
+        return PageContent(
+            page,
+            measured,
+            extract_links(pdf, pdf_page),
+            extract_rules(pdf_page),
+            extract_drawings(pdf, pdf_page),
+        )
+    finally:
+        pdf_page.close()
 
 
-def read_pages(workers: PageWorkers) -> tuple[list[Page], OcrLayout]:
-    """Return the text of all pages of a PDF, with OCR text layers fitted to their scans.
-
-    The pages are read in parallel, see PageWorkers. Return which pages are
-    scans with text layers, and the rules printed on them, too.
-    """
-    read = list(workers.imap(read_page_text, range(workers.page_count)))
-    page_list = [page for page, _ in read]
-    return page_list, fit_text_layers(workers, page_list, [measured for _, measured in read])
+def build_page_lines(_pdf: pdfium.PdfDocument, task: PageLinesTask) -> list[Line]:
+    """Return the line records of a page, after repairing its glyphs in place."""
+    pages = [task.page]
+    normalize_detached_diacritics(pages)
+    insert_missing_word_spaces(pages, {1} if task.has_text_layer else set())
+    remove_icon_glyphs(pages)
+    decode_math_extension_glyphs(pages)
+    collapse_delimiter_pieces(pages)
+    decode_double_struck_letters(pages)
+    attach_stray_scripts(pages)
+    attach_stacked_scripts(pages)
+    merge_split_denominators(pages)
+    return iter_lines(
+        pages, task.heavy_fonts, {task.page_no: task.links}, first_page_no=task.page_no
+    )
 
 
 def extract_markdown(
@@ -86,22 +130,24 @@ def extract_markdown(
     shown by them.
     """
     input_path = Path(input_file_name)
-    # The workers reading the pages are kept to render the pictures.
+    # The same workers read the pages, build their lines, and render the pictures.
     with PageWorkers(input_path) as workers:
-        page_list, ocr_layout = read_pages(workers)
+        contents = list(workers.imap(read_page_content, range(workers.page_count)))
+        page_list = [content.page for content in contents]
+        ocr_layout = fit_text_layers(workers, page_list, [content.measured for content in contents])
         decode_advent_math_glyphs(page_list, input_path)
-        normalize_detached_diacritics(page_list)
-        insert_missing_word_spaces(page_list, ocr_layout.pages)
-        remove_icon_glyphs(page_list)
-        decode_math_extension_glyphs(page_list)
-        collapse_delimiter_pieces(page_list)
-        decode_double_struck_letters(page_list)
-        attach_stray_scripts(page_list)
-        attach_stacked_scripts(page_list)
-        merge_split_denominators(page_list)
-        line_list = iter_lines(
-            page_list, find_heavy_fonts(input_path, page_list), extract_links(input_path, page_list)
+        heavy_fonts = find_heavy_fonts(input_path, page_list)
+        # From here on, only the sizes of the pages are used, as workers
+        # change copies of them.
+        tasks = (
+            PageLinesTask(
+                content.page, page_no, page_no in ocr_layout.pages, heavy_fonts, content.links
+            )
+            for page_no, content in enumerate(contents, start=1)
         )
+        line_list = [
+            line for page_lines in workers.imap(build_page_lines, tasks) for line in page_lines
+        ]
         drop_dominant_emphasis(line_list)
 
         if dump_lines:
@@ -118,13 +164,24 @@ def extract_markdown(
             dump_page_numbers(page_number_list, build_pagenos_output_path(input_path))
 
         page_number_map = build_page_number_map(len(page_list), page_number_list)
-        tables = find_tables(filtered_lines, extract_rules(input_path, page_list))
+        # Rotated pages are left out, as neither rules nor drawings are read there.
+        upright = {
+            page_no: content
+            for page_no, content in enumerate(contents, start=1)
+            if not content.page['rotation']
+        }
+        tables = find_tables(
+            filtered_lines, {page_no: content.rules for page_no, content in upright.items()}
+        )
         page_sizes = {
             page_no: (page['bbox'][2] - page['bbox'][0], page['bbox'][3] - page['bbox'][1])
             for page_no, page in enumerate(page_list, start=1)
         }
         figures = find_figures(
-            filtered_lines, extract_drawings(input_path, page_list), tables, page_sizes
+            filtered_lines,
+            {page_no: content.drawings for page_no, content in upright.items()},
+            tables,
+            page_sizes,
         )
         find_table_captions(
             filtered_lines,

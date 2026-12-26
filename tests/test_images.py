@@ -263,10 +263,16 @@ class DrawingExtractionTests(unittest.TestCase):
             pdf_path = Path(temp_dir) / 'paper.pdf'
             write_pdf(pdf_path)
 
-            drawings = extract_drawings(pdf_path, [{'rotation': 0}])  # type: ignore[list-item]
+            pdf = pdfium.PdfDocument(pdf_path)
+            page = pdf[0]
+            try:
+                drawings = extract_drawings(pdf, page)
+            finally:
+                page.close()
+                pdf.close()
 
         self.assertEqual(
-            [(drawing.kind, drawing.box, drawing.detail) for drawing in drawings[1]],
+            [(drawing.kind, drawing.box, drawing.detail) for drawing in drawings],
             [
                 ('path', (20.0, 20.0, 80.0, 80.0), 0),
                 ('path', (100.0, 200.0, 160.0, 260.0), 2),

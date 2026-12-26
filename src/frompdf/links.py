@@ -14,7 +14,6 @@ import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from itertools import pairwise
-from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
@@ -22,7 +21,6 @@ import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 
 from frompdf.models import LinkRange
-from frompdf.page_records import Page
 from frompdf.scripts import AnnotatedText, merged_script_runs
 
 # A box (left, top, right, bottom) in `pdftext` coordinates.
@@ -107,50 +105,31 @@ def link_boxes(link: Any) -> list[tuple[float, float, float, float]]:
     ]
 
 
-def extract_links(input_path: Path, page_list: Sequence[Page]) -> dict[int, list[LinkArea]]:
-    """Return the areas linking to external URIs on each page, by page number starting at 1.
+def extract_links(pdf: pdfium.PdfDocument, page: pdfium.PdfPage) -> list[LinkArea]:
+    """Return the areas of a page linking to external URIs.
 
-    Rotated pages are skipped, as for rules.
+    The page must not be rotated, as for rules.
     """
-    links_by_page: dict[int, list[LinkArea]] = {}
-    pdf = pdfium.PdfDocument(input_path)
-    try:
-        for page_no, page_dict in enumerate(page_list, start=1):
-            if page_dict.get('rotation', 0) or page_no > len(pdf):
-                continue
-            page = pdf[page_no - 1]
-            try:
-                # Mirror pdftext's mapping from PDF page space to its coordinates.
-                left, bottom, _, top = page.get_bbox()
-                height = math.ceil(abs(top - bottom))
-                areas: list[LinkArea] = []
-                position = ctypes.c_int(0)
-                link = pdfium_c.FPDF_LINK()
-                while pdfium_c.FPDFLink_Enumerate(page.raw, position, link):
-                    target = link_target(pdf.raw, link)
-                    boxes = link_boxes(link) if target else []
-                    if target and boxes:
-                        areas.append(
-                            LinkArea(
-                                tuple(
-                                    (
-                                        x1 - left,
-                                        height - (y2 - bottom),
-                                        x2 - left,
-                                        height - (y1 - bottom),
-                                    )
-                                    for x1, y1, x2, y2 in boxes
-                                ),
-                                target,
-                            )
-                        )
-            finally:
-                page.close()
-            if areas:
-                links_by_page[page_no] = areas
-    finally:
-        pdf.close()
-    return links_by_page
+    # Mirror pdftext's mapping from PDF page space to its coordinates.
+    left, bottom, _, top = page.get_bbox()
+    height = math.ceil(abs(top - bottom))
+    areas: list[LinkArea] = []
+    position = ctypes.c_int(0)
+    link = pdfium_c.FPDF_LINK()
+    while pdfium_c.FPDFLink_Enumerate(page.raw, position, link):
+        target = link_target(pdf.raw, link)
+        boxes = link_boxes(link) if target else []
+        if target and boxes:
+            areas.append(
+                LinkArea(
+                    tuple(
+                        (x1 - left, height - (y2 - bottom), x2 - left, height - (y1 - bottom))
+                        for x1, y1, x2, y2 in boxes
+                    ),
+                    target,
+                )
+            )
+    return areas
 
 
 def link_at(areas: Sequence[LinkArea], x: float, y: float) -> str | None:

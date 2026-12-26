@@ -11,13 +11,10 @@ import ctypes
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from pathlib import Path
 from typing import Any, Literal
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
-
-from frompdf.page_records import Page
 
 # pdfium handles of page objects and path segments. Their ctypes pointer
 # types are runtime values, which type checkers do not accept as annotations.
@@ -83,6 +80,12 @@ def transform(matrix: Matrix, x: float, y: float) -> tuple[float, float]:
     """Apply a matrix to a point."""
     a, b, c, d, e, f = matrix
     return a * x + c * y + e, b * x + d * y + f
+
+
+def top_level_objects(page: pdfium.PdfPage) -> list[PageObject]:
+    """Return the objects of a page, without descending into form XObjects."""
+    count = max(pdfium_c.FPDFPage_CountObjects(page.raw), 0)
+    return [pdfium_c.FPDFPage_GetObject(page.raw, index) for index in range(count)]
 
 
 def object_matrix(page_object: PageObject) -> Matrix:
@@ -302,45 +305,25 @@ def join_rules(rules: list[Rule]) -> list[Rule]:
     return joined
 
 
-def extract_rules(input_path: Path, page_list: Sequence[Page]) -> dict[int, list[Rule]]:
-    """Return the rules drawn on each page, by page number starting at 1.
+def extract_rules(page: pdfium.PdfPage) -> list[Rule]:
+    """Return the rules drawn on a page.
 
-    Rotated pages are skipped, as their coordinates would need rotating like
+    The page must not be rotated, as its coordinates would need rotating like
     `pdftext` does for text.
     """
-    rules_by_page: dict[int, list[Rule]] = {}
-    pdf = pdfium.PdfDocument(input_path)
-    try:
-        for page_no, page_dict in enumerate(page_list, start=1):
-            if page_dict.get('rotation', 0) or page_no > len(pdf):
-                continue
-            page = pdf[page_no - 1]
-            try:
-                # Mirror pdftext's mapping from PDF page space to its coordinates.
-                left, bottom, right, top = page.get_bbox()
-                height = math.ceil(abs(top - bottom))
-                raw_rules: list[tuple[bool, float, float, float]] = []
-                count = max(pdfium_c.FPDFPage_CountObjects(page.raw), 0)
-                collect_page_rules(
-                    [pdfium_c.FPDFPage_GetObject(page.raw, index) for index in range(count)],
-                    IDENTITY,
-                    None,
-                    raw_rules,
-                )
-            finally:
-                page.close()
-            rules = [
-                Rule(True, height - (position - bottom), start - left, end - left)
-                if horizontal
-                else Rule(
-                    False, position - left, height - (end - bottom), height - (start - bottom)
-                )
-                for horizontal, position, start, end in raw_rules
-            ]
-            rules_by_page[page_no] = join_rules(rules)
-    finally:
-        pdf.close()
-    return rules_by_page
+    # Mirror pdftext's mapping from PDF page space to its coordinates.
+    left, bottom, _, top = page.get_bbox()
+    height = math.ceil(abs(top - bottom))
+    raw_rules: list[tuple[bool, float, float, float]] = []
+    collect_page_rules(top_level_objects(page), IDENTITY, None, raw_rules)
+    return join_rules(
+        [
+            Rule(True, height - (position - bottom), start - left, end - left)
+            if horizontal
+            else Rule(False, position - left, height - (end - bottom), height - (start - bottom))
+            for horizontal, position, start, end in raw_rules
+        ]
+    )
 
 
 # A drawing box (left, top, right, bottom) in `pdftext` coordinates.
@@ -561,42 +544,21 @@ def collect_page_drawings(
             drawings.append((box, drawing))
 
 
-def extract_drawings(input_path: Path, page_list: Sequence[Page]) -> dict[int, list[Drawing]]:
-    """Return the visible drawings on each page, by page number starting at 1.
+def extract_drawings(pdf: pdfium.PdfDocument, page: pdfium.PdfPage) -> list[Drawing]:
+    """Return the visible drawings on a page.
 
     Drawings are vector paths, images, and shadings, such as the plots of a
-    figure. Rotated pages are skipped, as for rules.
+    figure. The page must not be rotated, as for rules.
     """
-    drawings_by_page: dict[int, list[Drawing]] = {}
-    pdf = pdfium.PdfDocument(input_path)
-    try:
-        for page_no, page_dict in enumerate(page_list, start=1):
-            if page_dict.get('rotation', 0) or page_no > len(pdf):
-                continue
-            page = pdf[page_no - 1]
-            try:
-                # Mirror pdftext's mapping from PDF page space to its coordinates.
-                left, bottom, _, top = page.get_bbox()
-                height = math.ceil(abs(top - bottom))
-                raw_drawings: list[RawDrawing] = []
-                count = max(pdfium_c.FPDFPage_CountObjects(page.raw), 0)
-                collect_page_drawings(
-                    [pdfium_c.FPDFPage_GetObject(page.raw, index) for index in range(count)],
-                    IDENTITY,
-                    None,
-                    raw_drawings,
-                    pdf.raw,
-                    page.raw,
-                )
-            finally:
-                page.close()
-            drawings_by_page[page_no] = [
-                replace(
-                    drawing,
-                    box=(x1 - left, height - (y2 - bottom), x2 - left, height - (y1 - bottom)),
-                )
-                for (x1, y1, x2, y2), drawing in raw_drawings
-            ]
-    finally:
-        pdf.close()
-    return drawings_by_page
+    # Mirror pdftext's mapping from PDF page space to its coordinates.
+    left, bottom, _, top = page.get_bbox()
+    height = math.ceil(abs(top - bottom))
+    raw_drawings: list[RawDrawing] = []
+    collect_page_drawings(top_level_objects(page), IDENTITY, None, raw_drawings, pdf.raw, page.raw)
+    return [
+        replace(
+            drawing,
+            box=(x1 - left, height - (y2 - bottom), x2 - left, height - (y1 - bottom)),
+        )
+        for (x1, y1, x2, y2), drawing in raw_drawings
+    ]

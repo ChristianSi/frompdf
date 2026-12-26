@@ -142,16 +142,18 @@ def iter_lines(
     page_list: Sequence[Page],
     heavy_fonts: frozenset[str] = frozenset(),
     links: Mapping[int, Sequence[LinkArea]] | None = None,
+    first_page_no: int = 1,
 ) -> list[Line]:
     """Flatten pdftext dictionary output into a list of Line records.
 
     heavy_fonts are the names of fonts recognized as bold by their glyphs.
-    links are the areas linking to URIs on each page, by page number.
+    links are the areas linking to URIs on each page, by page number. The
+    pages are numbered from first_page_no.
     """
     links = links or {}
     line_list: list[Line] = []
 
-    for page_index, page_dict in enumerate(page_list, start=1):
+    for page_index, page_dict in enumerate(page_list, start=first_page_no):
         previous_x1: float | None = None
         previous_y1: float | None = None
         line_no_on_page = 0

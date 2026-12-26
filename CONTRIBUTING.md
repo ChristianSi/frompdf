@@ -428,8 +428,9 @@ The current pipeline is roughly:
    lines of their own wherever the baseline changes; a numerator starts
    where its wider denominator below it starts. An equation number beside a
    block belongs to it. Mathematical italic letters of math italic fonts become plain letters,
-   as these fonts are rendered in italics. Steps 1 and 2 work on each page
-   in parallel, as far as they need no other pages, see `page_workers.py`.
+   as these fonts are rendered in italics. The links, rules, and drawings of
+   a page are read along with its text. Steps 1 to 3 work on each page in
+   parallel, as far as they need no other pages, see `page_workers.py`.
 2. Take the geometry of hidden text over ink, as OCR places it over or
    below scanned pages, from the page rendered at 300 pixels per inch, as
    the OCR geometry is only estimated. Text is hidden if drawn invisibly, or
@@ -513,7 +514,9 @@ The current pipeline is roughly:
    italic ranges follow font names and the italic font flag. Fonts named by
    opaque hashes are bold if their strokes are at least 1.4 times as wide as
    those of the body font; fonts whose names tell no style and for which no
-   weight is reported, if they are at least twice as wide. Letters in math
+   weight is reported, if they are at least twice as wide. These fonts are
+   found in the whole document before glyphs are repaired and lines are built
+   page by page. Letters in math
    italic fonts are italic, with combining marks following them; other math
    fonts are ignored. A style covering most of the document's letters and
    digits is its body style and is dropped. Characters centered within the

@@ -19,9 +19,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   equation numbers follow their equation.
 - Conversion is faster, especially of scanned PDFs with OCR text layers,
   which convert up to four times as fast. Pages are read, scans rendered
-  and measured, and pictures written in parallel worker processes, and
-  printed rules are found in scans with fewer steps. PNG images are
-  compressed with less effort, which makes their files a few percent larger.
+  and measured, lines built, and pictures written in parallel worker
+  processes, and printed rules are found in scans with fewer steps. PNG
+  images are compressed with less effort, which makes their files a few
+  percent larger. The command-line tool also uses less CPU time to start.
 
 ### Fixed
 

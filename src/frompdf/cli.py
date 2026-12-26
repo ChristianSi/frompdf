@@ -1,5 +1,12 @@
 import argparse
+import gc
+import os
 from pathlib import Path
+
+# NumPy is used without linear algebra, but its OpenBLAS starts a thread for
+# each CPU when loaded, which spin for a while. It reads this when NumPy is
+# first imported, so it must be set before the modules using it are.
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 
 from frompdf.images import ImageDirError, build_image_dir_path
 from frompdf.models import Image
@@ -45,6 +52,11 @@ def main() -> int:
     )
     parser.add_argument('pdf_file', type=Path, help='Path to the input PDF file')
     args = parser.parse_args()
+
+    # The text of a document is held in millions of objects, which the garbage
+    # collector would go through again and again without finding much to free.
+    # Workers forked from this process inherit this.
+    gc.disable()
 
     input_path = args.pdf_file
     if not input_path.exists():
