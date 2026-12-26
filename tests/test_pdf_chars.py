@@ -2,7 +2,9 @@ import unittest
 
 from frompdf.pdf_chars import (
     REPLACEMENT_CHARACTER,
+    CharStyle,
     RawChar,
+    StyleReader,
     alternative_mapping,
     char_record,
     combine_code_units,
@@ -33,6 +35,37 @@ def glyph_chars(glyphs: list[str]) -> list[RawChar]:
             key = (1, box[0], 8.0)
             chars.append(RawChar(char, ord(char), 0.0, list(box), 0, len(chars), glyph=key))
     return chars
+
+
+class CountingStyleReader(StyleReader):
+    """Gives each character it reads a size of its own and records which ones it read."""
+
+    def __init__(self) -> None:
+        super().__init__(None)
+        self.read: list[int] = []
+
+    def read_style(self, index: int) -> CharStyle:
+        self.read.append(index)
+        return CharStyle(0, float(index), 0.0)
+
+
+class StyleReaderTests(unittest.TestCase):
+    def test_glyphs_of_a_text_object_share_the_style_read_first(self) -> None:
+        reader = CountingStyleReader()
+        glyphs = [(1, 0.0, 8.0), (1, 5.0, 8.0), (2, 10.0, 8.0), (1, 15.0, 8.0)]
+
+        styles = [reader.style(index, glyph) for index, glyph in enumerate(glyphs)]
+
+        self.assertEqual([style.size for style in styles], [0.0, 0.0, 2.0, 0.0])
+        self.assertEqual(reader.read, [0, 2])
+
+    def test_characters_added_by_pdfium_are_read_one_by_one(self) -> None:
+        reader = CountingStyleReader()
+        glyphs = [(1, 0.0, 8.0), None, None, (1, 5.0, 8.0)]
+
+        styles = [reader.style(index, glyph) for index, glyph in enumerate(glyphs)]
+
+        self.assertEqual([style.size for style in styles], [0.0, 1.0, 2.0, 0.0])
 
 
 class CombineCodeUnitsTests(unittest.TestCase):

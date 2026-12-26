@@ -19,7 +19,7 @@ at several sizes, and takes the largest of them.
 import math
 from collections.abc import Sequence
 from ctypes import byref, c_double, c_int, c_void_p, cast, create_string_buffer
-from typing import Any
+from typing import Any, NamedTuple
 from unicodedata import category
 
 import pypdfium2 as pdfium
@@ -266,16 +266,29 @@ def display_box(
     return [x1, y1, x2, y2]
 
 
-class FontReader:
-    """Reads the fonts of a text page's characters and numbers them in order of appearance.
+class CharStyle(NamedTuple):
+    """The number of a character's font, the size it is drawn at, and its rotation."""
+
+    font_id: int
+    size: float
+    rotation: float
+
+
+class StyleReader:
+    """Reads the styles of a text page's characters and numbers their fonts as they appear.
 
     Characters with the same font name, flags, size, and weight share a font.
+    The glyphs of a text object share its font and matrix, and so their style,
+    which is read once per object, as calling pdfium for each character is
+    slow. The characters that pdfium adds are read one by one, as their matrix
+    differs from that of the text object they are assigned to.
     """
 
     def __init__(self, text_page_raw: Any) -> None:
         self.text_page_raw = text_page_raw
         self.fonts: list[Font] = []
         self.ids: dict[tuple[str, int, float, int], int] = {}
+        self.object_styles: dict[int, CharStyle] = {}
         self.name_buffer = create_string_buffer(256)
         self.flags = c_int()
 
@@ -294,9 +307,8 @@ class FontReader:
             )
         return self.name_buffer.value.decode('utf-8', errors='replace'), self.flags.value
 
-    def drawn_size(self, index: int) -> float:
-        """Return the size a character is drawn at."""
-        size = pdfium_c.FPDFText_GetFontSize(self.text_page_raw, index)
+    def drawn_size(self, index: int, size: float) -> float:
+        """Return the size a character set at a font size is drawn at."""
         matrix = pdfium_c.FS_MATRIX()
         if size <= 0 or not pdfium_c.FPDFText_GetMatrix(self.text_page_raw, index, matrix):
             return size
@@ -305,20 +317,35 @@ class FontReader:
             return size
         return round(size * scale, SIZE_DIGITS)
 
-    def font_id(self, index: int) -> int:
-        """Return the number of the font of a character."""
+    def font_id(self, index: int, size: float) -> int:
+        """Return the number of the font of a character set at a font size."""
         name, flags = self.name_and_flags(index)
-        key = (
-            name,
-            flags,
-            pdfium_c.FPDFText_GetFontSize(self.text_page_raw, index),
-            pdfium_c.FPDFText_GetFontWeight(self.text_page_raw, index),
-        )
+        weight = pdfium_c.FPDFText_GetFontWeight(self.text_page_raw, index)
+        key = (name, flags, size, weight)
         font_id = self.ids.get(key)
         if font_id is None:
             font_id = self.ids[key] = len(self.fonts)
             self.fonts.append({'name': key[0], 'flags': key[1], 'size': key[2], 'weight': key[3]})
         return font_id
+
+    def read_style(self, index: int) -> CharStyle:
+        """Return the style of a character as read from pdfium."""
+        size = pdfium_c.FPDFText_GetFontSize(self.text_page_raw, index)
+        return CharStyle(
+            self.font_id(index, size),
+            self.drawn_size(index, size),
+            pdfium_c.FPDFText_GetCharAngle(self.text_page_raw, index),
+        )
+
+    def style(self, index: int, glyph: GlyphKey | None) -> CharStyle:
+        """Return the style of a character, given its glyph unless pdfium added it."""
+        if glyph is None:
+            return self.read_style(index)
+        text_object = glyph[0]
+        style = self.object_styles.get(text_object)
+        if style is None:
+            style = self.object_styles[text_object] = self.read_style(index)
+        return style
 
 
 def pdf_char_box(
@@ -368,7 +395,7 @@ def read_chars(
     text_page_raw = text_page.raw
     page_width = math.ceil(abs(page_bbox[2] - page_bbox[0]))
     page_height = math.ceil(abs(page_bbox[3] - page_bbox[1]))
-    fonts = FontReader(text_page_raw)
+    styles = StyleReader(text_page_raw)
     count = text_page.count_chars()
     chars: list[RawChar] = []
     index = 0
@@ -381,20 +408,21 @@ def read_chars(
         )
         code, units = combine_code_units(unit, next_unit)
         unmapped = code == NULL or pdfium_c.FPDFText_HasUnicodeMapError(text_page_raw, index) == 1
-        rotation = pdfium_c.FPDFText_GetCharAngle(text_page_raw, index)
-        box = pdf_char_box(text_page_raw, index, rotation)
+        glyph = glyph_key(text_page_raw, index)
+        style = styles.style(index, glyph)
+        box = pdf_char_box(text_page_raw, index, style.rotation)
         chars.append(
             RawChar(
                 chr(code),
                 code,
-                rotation,
+                style.rotation,
                 display_box(box, page_bbox, page_width, page_height, page_rotation),
-                fonts.font_id(index),
+                style.font_id,
                 index,
                 unmapped,
-                glyph_key(text_page_raw, index),
-                fonts.drawn_size(index),
+                glyph,
+                style.size,
             )
         )
         index += units
-    return join_glyphs(chars), fonts.fonts
+    return join_glyphs(chars), styles.fonts
