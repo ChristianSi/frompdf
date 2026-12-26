@@ -1,7 +1,8 @@
 """Write the pictures of a document as image files next to its Markdown output.
 
 Each picture is rendered from its page with pypdfium2, so the image shows the
-drawings and the text within its box as the PDF does. The images are written
+drawings and the text within its box as the PDF does. The pictures are
+rendered and compressed in parallel, see PageWorkers. The images are written
 to a directory named after the PDF, which is created only when needed.
 """
 
@@ -9,12 +10,15 @@ import math
 import re
 from collections import defaultdict
 from collections.abc import Sequence
+from dataclasses import replace
+from io import BytesIO
 from pathlib import Path
 
 import pypdfium2 as pdfium
 from PIL.Image import Image as PilImage
 
 from frompdf.figures import FigureLayout
+from frompdf.page_workers import PageWorkers
 
 # The directory of images is named like the PDF, followed by this suffix.
 IMAGE_DIR_SUFFIX = '-img'
@@ -131,7 +135,26 @@ def build_image_name(
     return f'p{page_no:0{page_digits}d}-{image_no:0{image_digits}d}.{suffix}'
 
 
-def write_images(input_path: Path, figures: Sequence[FigureLayout], image_dir: Path) -> int:
+def encode_figure(pdf: pdfium.PdfDocument, figure: FigureLayout) -> bytes | None:
+    """Return the content of the image file of a picture, or None if it is blank."""
+    page = pdf[figure.page_no - 1]
+    try:
+        image = render_figure(page, figure)
+    finally:
+        page.close()
+    if is_blank(image):
+        return None
+    content = BytesIO()
+    if figure.lossy:
+        image.save(content, 'JPEG', quality=JPEG_QUALITY, optimize=True)
+    else:
+        # Optimizing PNG files takes about four times as long, but makes them
+        # only a few percent smaller.
+        image.save(content, 'PNG')
+    return content.getvalue()
+
+
+def write_images(workers: PageWorkers, figures: Sequence[FigureLayout], image_dir: Path) -> int:
     """Write the images of figures into a directory and return their number.
 
     Each figure records the path of its image relative to the parent of the
@@ -141,38 +164,33 @@ def write_images(input_path: Path, figures: Sequence[FigureLayout], image_dir: P
     written = 0
     figures_by_page: dict[int, list[FigureLayout]] = defaultdict(list)
     for figure in figures:
-        figures_by_page[figure.page_no].append(figure)
-    pdf = pdfium.PdfDocument(input_path)
-    try:
-        page_count = len(pdf)
-        for page_no, page_figures in figures_by_page.items():
-            if page_no > page_count:
-                continue
-            # All pictures of a page are rendered before any is written, as
-            # their names depend on how many of them are not blank.
-            rendered: list[tuple[FigureLayout, PilImage]] = []
-            page = pdf[page_no - 1]
-            try:
-                for figure in page_figures:
-                    if figure.box[2] <= figure.box[0]:
-                        continue
-                    image = render_figure(page, figure)
-                    if not is_blank(image):
-                        rendered.append((figure, image))
-            finally:
-                page.close()
-            if rendered and not written:
-                backup_existing_image_dir(image_dir)
-                image_dir.mkdir()
-            for image_no, (figure, image) in enumerate(rendered, start=1):
-                suffix = 'jpg' if figure.lossy else 'png'
-                name = build_image_name(page_no, page_count, image_no, len(rendered), suffix)
-                if figure.lossy:
-                    image.save(image_dir / name, quality=JPEG_QUALITY, optimize=True)
-                else:
-                    image.save(image_dir / name, optimize=True)
-                figure.image = f'{image_dir.name}/{name}'
-                written += 1
-    finally:
-        pdf.close()
+        if figure.page_no <= workers.page_count and figure.box[2] > figure.box[0]:
+            figures_by_page[figure.page_no].append(figure)
+    # The workers need not get copies of the lines of the pictures.
+    contents = workers.imap(
+        encode_figure,
+        (
+            replace(figure, lines=[], caption_lines=[])
+            for page_figures in figures_by_page.values()
+            for figure in page_figures
+        ),
+    )
+    for page_no, page_figures in figures_by_page.items():
+        # All pictures of a page are rendered before any is written, as
+        # their names depend on how many of them are not blank. A strict zip
+        # would take the first content of the next page, too.
+        encoded = [
+            (figure, content)
+            for figure, content in zip(page_figures, contents, strict=False)
+            if content is not None
+        ]
+        if encoded and not written:
+            backup_existing_image_dir(image_dir)
+            image_dir.mkdir()
+        for image_no, (figure, content) in enumerate(encoded, start=1):
+            suffix = 'jpg' if figure.lossy else 'png'
+            name = build_image_name(page_no, workers.page_count, image_no, len(encoded), suffix)
+            (image_dir / name).write_bytes(content)
+            figure.image = f'{image_dir.name}/{name}'
+            written += 1
     return written

@@ -18,9 +18,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   are written as `a/b`, the rows of cases each on a line of their own, and
   equation numbers follow their equation.
 - Conversion is faster, especially of scanned PDFs with OCR text layers,
-  which convert up to four times as fast. Pages are read, and scans
-  rendered and measured, in parallel worker processes, and printed rules
-  are found in scans with fewer steps.
+  which convert up to four times as fast. Pages are read, scans rendered
+  and measured, and pictures written in parallel worker processes, and
+  printed rules are found in scans with fewer steps. PNG images are
+  compressed with less effort, which makes their files a few percent larger.
 
 ### Fixed
 

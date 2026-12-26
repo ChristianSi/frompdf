@@ -1,11 +1,13 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 from PIL import Image as PilImages
 
+from frompdf import page_workers
 from frompdf.figures import FigureLayout
 from frompdf.images import (
     ImageDirError,
@@ -17,6 +19,7 @@ from frompdf.images import (
     is_blank,
     write_images,
 )
+from frompdf.page_workers import PageWorkers
 from frompdf.rules import extract_drawings
 
 
@@ -157,11 +160,15 @@ class WriteImagesTests(unittest.TestCase):
         self.image_dir = self.root / 'paper-img'
         write_pdf(self.pdf_path)
 
+    def write_images(self, figures: list[FigureLayout], image_dir: Path) -> int:
+        with PageWorkers(self.pdf_path) as workers:
+            return write_images(workers, figures, image_dir)
+
     def test_pictures_are_cut_from_their_page(self) -> None:
         square = FigureLayout(1, (20.0, 20.0, 80.0, 80.0), [], [])
         triangle = FigureLayout(1, (100.0, 200.0, 160.0, 260.0), [], [], 72.0, True)
 
-        self.assertEqual(write_images(self.pdf_path, [square, triangle], self.image_dir), 2)
+        self.assertEqual(self.write_images([square, triangle], self.image_dir), 2)
 
         self.assertEqual(square.image, 'paper-img/p1-1.png')
         self.assertEqual(triangle.image, 'paper-img/p1-2.jpg')
@@ -183,7 +190,7 @@ class WriteImagesTests(unittest.TestCase):
         squares = [FigureLayout(1, (20.0, 20.0, 80.0, 80.0), [], []) for _ in range(10)]
         blank = FigureLayout(1, (20.0, 100.0, 80.0, 160.0), [], [])
 
-        self.assertEqual(write_images(self.pdf_path, [*squares, blank], self.image_dir), 10)
+        self.assertEqual(self.write_images([*squares, blank], self.image_dir), 10)
 
         self.assertEqual(squares[0].image, 'paper-img/p1-01.png')
         self.assertEqual(squares[9].image, 'paper-img/p1-10.png')
@@ -192,7 +199,7 @@ class WriteImagesTests(unittest.TestCase):
     def test_blank_pictures_get_no_image_and_no_directory(self) -> None:
         blank = FigureLayout(1, (20.0, 100.0, 80.0, 160.0), [], [])
 
-        self.assertEqual(write_images(self.pdf_path, [blank], self.image_dir), 0)
+        self.assertEqual(self.write_images([blank], self.image_dir), 0)
 
         self.assertIsNone(blank.image)
         self.assertFalse(self.image_dir.exists())
@@ -202,7 +209,7 @@ class WriteImagesTests(unittest.TestCase):
         (self.image_dir / 'p7-1.png').write_text('old')
         square = FigureLayout(1, (20.0, 20.0, 80.0, 80.0), [], [])
 
-        write_images(self.pdf_path, [square], self.image_dir)
+        self.write_images([square], self.image_dir)
 
         self.assertEqual([entry.name for entry in self.image_dir.iterdir()], ['p1-1.png'])
         self.assertTrue((self.root / 'paper-img.bak' / 'p7-1.png').exists())
@@ -213,10 +220,37 @@ class WriteImagesTests(unittest.TestCase):
         square = FigureLayout(1, (20.0, 20.0, 80.0, 80.0), [], [])
 
         with self.assertRaises(ImageDirError):
-            write_images(self.pdf_path, [square], self.image_dir)
+            self.write_images([square], self.image_dir)
 
         self.assertEqual([entry.name for entry in self.image_dir.iterdir()], ['notes.txt'])
         self.assertIsNone(square.image)
+
+    def test_images_rendered_by_workers_belong_to_their_pictures(self) -> None:
+        with pdfium.PdfDocument(self.pdf_path) as pdf, pdfium.PdfDocument.new() as doubled:
+            doubled.import_pages(pdf)
+            doubled.import_pages(pdf)
+            path = self.root / 'doubled.pdf'
+            doubled.save(path)
+        blank = FigureLayout(1, (20.0, 100.0, 80.0, 160.0), [], [])
+        triangle = FigureLayout(1, (100.0, 200.0, 160.0, 260.0), [], [])
+        square = FigureLayout(2, (20.0, 20.0, 80.0, 80.0), [], [])
+        missing = FigureLayout(3, (20.0, 20.0, 80.0, 80.0), [], [])
+
+        with (
+            mock.patch.object(page_workers, 'MIN_SPAWNED_PARALLEL_PAGES', 2),
+            PageWorkers(path, max_workers=2) as workers,
+        ):
+            self.assertIsNotNone(workers.executor)
+            written = write_images(workers, [blank, triangle, square, missing], self.image_dir)
+
+        self.assertEqual(written, 2)
+        self.assertEqual(
+            [figure.image for figure in (blank, triangle, square, missing)],
+            [None, 'paper-img/p1-1.png', 'paper-img/p2-1.png', None],
+        )
+        for name, color in (('p1-1.png', (0, 0, 255)), ('p2-1.png', (255, 0, 0))):
+            with PilImages.open(self.image_dir / name) as image:
+                self.assertEqual(image.getpixel((133, 160)), color)
 
     def test_blank_images_show_only_white(self) -> None:
         self.assertTrue(is_blank(PilImages.new('RGB', (4, 4), (255, 255, 255))))

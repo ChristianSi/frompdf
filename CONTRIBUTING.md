@@ -270,9 +270,9 @@ The implementation is split into focused modules under `src/frompdf`:
 - `heading_candidates.py` identifies compact centered titles using caps or
   italic styling, established body columns, which a title may span, and
   surrounding whitespace.
-- `images.py` renders the boxes of pictures from their pages with pypdfium2
-  and writes them as image files to a directory that is moved aside safely
-  if it exists.
+- `images.py` renders the boxes of pictures from their pages with pypdfium2,
+  in parallel, and writes them as image files to a directory that is moved
+  aside safely if it exists.
 - `line_breaks.py` recognizes deliberate line breaks within blocks, where the
   next word would have fit on the line or the font changes after a short line,
   unless the next line keeps the face the short line ends in, extending them
