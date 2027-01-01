@@ -715,7 +715,8 @@ The current pipeline is roughly:
     across pages to their starting page. A word after an elided word and its
     apostrophe, as `l’ex-`, is judged by itself. URLs and DOIs broken at a
     line end are joined first, top-down, with the next line's first token if
-    it has the structure of a URL within it, or a value after a `=`, unless a
+    it has the structure of a URL within it, is a value after a `=`, or
+    consists of three or more hyphenated words alone after a `/`, unless a
     change of script level, as before a note marker, lies between them. A
     token starting another URL only continues a URL ending in `/`. URLs
     without a scheme or `www.`, a domain with a top-level domain of letters

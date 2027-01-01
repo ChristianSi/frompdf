@@ -25,6 +25,9 @@ ELISION_APOSTROPHES = {"'", '’'}
 # space, as in lipics-64's `https://` before `proceedings.mlr.press/…`, or
 # `doi:` before `10.1137/…`. The next line's first token continues it if it
 # has the structure of a URL within it, or gives the value after a `=`.
+# After a `/`, several words joined by hyphens, alone on their line, are a
+# path segment too, as ceur-open-source's `…/resources/blog/` before
+# `open-source-licenses-trends-and-predictions`.
 URL_START_PATTERN = re.compile(r'https?://|www\.|doi:', re.IGNORECASE)
 # A network scheme alone at a line end, as in `https:` before
 # `//db.in.tum.de/…`, continues only with a following token starting in `//`.
@@ -37,6 +40,7 @@ URL_SCHEME_PATTERN = re.compile(r'(?:https?|ftp):', re.IGNORECASE)
 BARE_URL_PATTERN = re.compile(r'[(<\[]?(?:[^\W_](?:[\w-]*[^\W_])?\.)+[^\W\d_]{2,}/\S*[/_=&]')
 URL_STRUCTURE_CHARS = frozenset('/.=&?#%_:@')
 URL_TRAILING_PUNCTUATION = '.,;:!?)]}'
+URL_SLUG_PATTERN = re.compile(r'[^\W_]+(?:-[^\W_]+){2,}')
 # Abbreviations such as `e.g.` start ordinary text after a URL ending a sentence.
 ABBREVIATION_PATTERN = re.compile(r'(?:[A-Za-z]\.)+[A-Za-z]?')
 
@@ -408,7 +412,15 @@ def url_continuation_token(left_line: str, right_line: str) -> tuple[str, str] |
     elif URL_START_PATTERN.search(core):
         continues = left_token.endswith('/')
     else:
-        continues = any(char in URL_STRUCTURE_CHARS for char in core) or left_token.endswith('=')
+        continues = (
+            any(char in URL_STRUCTURE_CHARS for char in core)
+            or left_token.endswith('=')
+            or (
+                left_token.endswith('/')
+                and not remainder
+                and URL_SLUG_PATTERN.fullmatch(core) is not None
+            )
+        )
     return (first_token, remainder) if continues else None
 
 

@@ -203,6 +203,61 @@ def spacing_artifact_touches_accent(
     )
 
 
+def splits_touching_chars(
+    whitespace_char: PdfTextChar, previous_char: PdfTextChar, following_char: PdfTextChar
+) -> bool:
+    """Return whether a zero-width space lies between characters without a word gap.
+
+    The characters are the visible ones around the space once accents are
+    merged, as `’` and `Ü` in ceur-elearning, whose accent comes between them
+    in the text.
+    """
+    whitespace_x1, _, whitespace_x2, _ = get_bbox(whitespace_char)
+    _, previous_y1, previous_x2, previous_y2 = get_bbox(previous_char)
+    following_x1 = get_bbox(following_char)[0]
+    if (
+        whitespace_x1 is None
+        or whitespace_x2 is None
+        or previous_x2 is None
+        or previous_y1 is None
+        or previous_y2 is None
+        or following_x1 is None
+        or abs(whitespace_x2 - whitespace_x1) > 0.1
+    ):
+        return False
+    max_gap = (previous_y2 - previous_y1) * WORD_GAP_AFTER_ACCENT_RANGE[0]
+    return abs(following_x1 - previous_x2) <= max_gap
+
+
+def spaces_within_words(
+    chars: Sequence[PdfTextChar], merged_accent_ids: set[int]
+) -> list[PdfTextChar]:
+    """Return the spaces next to merged accents that separate touching characters."""
+    spaces: list[PdfTextChar] = []
+    previous_char: PdfTextChar | None = None
+    # The spaces since the previous visible character, and whether an accent
+    # merged into another letter lies among them.
+    pending: list[PdfTextChar] = []
+    beside_accent = False
+    for char_dict in chars:
+        char = char_dict.get('char', '')
+        if id(char_dict) in merged_accent_ids:
+            beside_accent = True
+        elif char in {' ', '\xa0'}:
+            pending.append(char_dict)
+        elif char:
+            if beside_accent and previous_char is not None and char.strip():
+                spaces.extend(
+                    space
+                    for space in pending
+                    if splits_touching_chars(space, previous_char, char_dict)
+                )
+            previous_char = char_dict if char.strip() else None
+            pending = []
+            beside_accent = False
+    return spaces
+
+
 def normalize_detached_diacritics(page_list: Sequence[Page]) -> None:
     """Merge geometrically attached spacing accents into base characters in-place."""
     for page_dict in page_list:
@@ -223,6 +278,7 @@ def normalize_detached_diacritics(page_list: Sequence[Page]) -> None:
                     continue
 
                 used_base_ids: set[int] = set()
+                merged_accent_ids: set[int] = set()
                 span_by_id = {id(span_dict): span_dict for span_dict in line_dict.get('spans', [])}
                 text_ranges_by_span_id = {
                     span_id: span_char_text_ranges(span_dict)
@@ -265,6 +321,7 @@ def normalize_detached_diacritics(page_list: Sequence[Page]) -> None:
                     pending_edits[base_span_id][id(base_char)] = (base_char, composed)
                     pending_edits[accent_span_id][id(accent_char)] = (accent_char, '')
                     used_base_ids.add(id(base_char))
+                    merged_accent_ids.add(id(accent_char))
 
                     for whitespace_index, (whitespace_span, whitespace_char) in enumerate(
                         positioned_chars
@@ -288,6 +345,19 @@ def normalize_detached_diacritics(page_list: Sequence[Page]) -> None:
                                 whitespace_char,
                                 '',
                             )
+
+                space_ids = {
+                    id(space)
+                    for space in spaces_within_words(
+                        [char_dict for _, char_dict in positioned_chars], merged_accent_ids
+                    )
+                }
+                for span_dict, char_dict in positioned_chars:
+                    if (
+                        id(char_dict) in space_ids
+                        and id(char_dict) in text_ranges_by_span_id[id(span_dict)]
+                    ):
+                        pending_edits[id(span_dict)][id(char_dict)] = (char_dict, '')
 
                 for span_id, edits in pending_edits.items():
                     span_dict = span_by_id[span_id]

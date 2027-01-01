@@ -47,7 +47,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   their deliberate line breaks even where they establish a narrow column of
   their own.
 - URLs broken after their scheme at a line end, as in `https:` before
-  `//example.org/`, are joined without a space.
+  `//example.org/`, or before a last part made of hyphenated words, are
+  joined without a space.
+- Letters with detached accents are no longer separated from a preceding
+  quote mark by a stray space.
 - Font sizes are read correctly from PDFs that set text at one size and
   scale it to another, as some OCR text layers do. In scans with such text
   layers, ordinary text no longer becomes headings or block quotes, and

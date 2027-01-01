@@ -420,8 +420,7 @@ source license growth. In *IFIP International Conference on Open Source Systems*
 
 Johnson, P. (2021). Open source licenses in 2021: Trends and predictions. Accessed
 2021-06-07.\
-Retrieved from https://www.whitesourcesoftware.com/resources/blog/
-open-source-licenses-trends-and-predictions
+Retrieved from https://www.whitesourcesoftware.com/resources/blog/open-source-licenses-trends-and-predictions
 
 Lerner, J., & Tirole, J. (2005). The scope of open source licensing. *Journal of Law,
 Economics, and Organization*, *21*(1), 20–56.

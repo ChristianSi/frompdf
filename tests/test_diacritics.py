@@ -124,6 +124,26 @@ class DetachedDiacriticTests(unittest.TestCase):
 
         self.assertEqual(page['blocks'][0]['lines'][0]['spans'][0]['text'], 'üFr')
 
+    def test_removes_space_before_accented_letter_touching_the_preceding_character(self) -> None:
+        # As in ceur-elearning: the accent of an initial `Ü` comes before its
+        # letter, with zero-width spaces around it, after a quote mark that
+        # touches the letter, or after a word at a distance.
+        for base_x1, expected in ((10.1, '’Üb'), (12.5, '’ Üb')):
+            with self.subTest(expected):
+                chars = [
+                    positioned_char('’', [7.5, 0.0, 10.0, 8.0]),
+                    positioned_char(' ', [10.0, 7.0, 10.0, 7.0]),
+                    positioned_char('¨', [base_x1 + 1.0, -2.0, base_x1 + 5.6, 6.0]),
+                    positioned_char(' ', [base_x1 + 5.6, 7.0, base_x1 + 5.6, 7.0]),
+                    positioned_char('U', [base_x1, 0.0, base_x1 + 6.7, 8.0]),
+                    positioned_char('b', [base_x1 + 6.7, 0.0, base_x1 + 11.8, 8.0]),
+                ]
+                page = page_with_line(chars, '’ ¨ Ub')
+
+                normalize_detached_diacritics([page])
+
+                self.assertEqual(page['blocks'][0]['lines'][0]['spans'][0]['text'], expected)
+
 
 if __name__ == '__main__':
     unittest.main()

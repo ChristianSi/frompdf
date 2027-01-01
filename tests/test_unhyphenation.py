@@ -437,6 +437,11 @@ class BrokenUrlTests(unittest.TestCase):
                 'URL: https://www.usenix.org/atc20/presentation/keahey.\nNext text',
             ),
             (
+                'hyphenated words after a slash',
+                ['Retrieved from https://example.org/blog/', 'open-source-trends-2021.'],
+                'Retrieved from https://example.org/blog/open-source-trends-2021.',
+            ),
+            (
                 'query value',
                 ['https://en.wikipedia.org/w/index.php?title=Chick_lit&oldid=', '94749285.'],
                 'https://en.wikipedia.org/w/index.php?title=Chick_lit&oldid=94749285.',
@@ -501,6 +506,9 @@ class BrokenUrlTests(unittest.TestCase):
             ),
             ('abbreviation', ['see https://example.org/.', 'e.g. this text']),
             ('word after a slash', ['see https://example.org/', 'for details']),
+            ('compound after a slash', ['see https://example.org/', 'open-source']),
+            ('compound in running text', ['see https://example.org/', 'state-of-the-art tools']),
+            ('hyphenated words without a slash', ['see https://example.org/a', 'up-to-date']),
             ('no URL', ['the ratio is 3:', '1.5 and more']),
             ('scheme colon before a single slash', ['see https:', '/example.org/path']),
             ('scheme colon before a plain token', ['see https:', 'example.org/path']),

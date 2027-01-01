@@ -544,7 +544,7 @@ abzugeben.
 In Lernphasen können die Lernenden unfertige Aufgaben
 zur späteren Bearbeitung überspringen. Anstatt einer möglichen
 Ja/Nein-Abfrage, ob die Aufgabe abgegeben werden
-soll, kann zwischen ’Zurück zur Bearbeitung’ oder ’ Überspringen’
+soll, kann zwischen ’Zurück zur Bearbeitung’ oder ’Überspringen’
 (siehe Abbildung 9) gewählt werden. Diese unfertigen
 Aufgaben werden nicht aus dem System entfernt.
 Aufgaben die als Lern- oder Testataufgaben gelten müssen
