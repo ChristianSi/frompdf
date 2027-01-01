@@ -82,6 +82,11 @@ HEADING_WEIGHT_FONT_SIZE_MULTIPLIER = 1.08
 # A block must be at least 40% heavier than the document median to get the boost.
 HEADING_WEIGHT_BOOST_THRESHOLD = 1.4
 
+# A block at least 4% larger than the body text needs to be only 30% heavier, as
+# the semibold 11 pt `Notes` and `References` above 10.5 pt text in Graf.
+LARGER_HEADING_MIN_FONT_RATIO = 1.04
+LARGER_HEADING_WEIGHT_BOOST_THRESHOLD = 1.3
+
 # When the document median is zero, only an almost entirely bold block should
 # receive the boost. Lower averages usually indicate a bold lead-in followed by
 # ordinary paragraph text.
@@ -490,13 +495,26 @@ def merge_continued_groups(
     return merged
 
 
-def should_boost_heading_font_size(block_obj: Block, document_median_weight: float | None) -> bool:
-    """Return whether a block is heavy enough, relative to the document, for a heading boost."""
+def should_boost_heading_font_size(
+    block_obj: Block,
+    document_median_weight: float | None,
+    default_font_size: float | None = None,
+) -> bool:
+    """Return whether a block is heavy enough, relative to the document, for a heading boost.
+
+    Blocks visibly larger than the default font size need less weight.
+    """
     if block_obj.avg_weight is None or document_median_weight is None:
         return False
     if document_median_weight <= 0:
         return block_obj.avg_weight >= ZERO_MEDIAN_HEADING_MIN_WEIGHT
-    return block_obj.avg_weight >= document_median_weight * HEADING_WEIGHT_BOOST_THRESHOLD
+    larger = (
+        block_obj.font_size is not None
+        and default_font_size is not None
+        and block_obj.font_size >= default_font_size * LARGER_HEADING_MIN_FONT_RATIO
+    )
+    threshold = LARGER_HEADING_WEIGHT_BOOST_THRESHOLD if larger else HEADING_WEIGHT_BOOST_THRESHOLD
+    return block_obj.avg_weight >= document_median_weight * threshold
 
 
 def initial_heading_level(
@@ -512,7 +530,7 @@ def initial_heading_level(
         return None
 
     adjusted_font_size = block_obj.font_size
-    if should_boost_heading_font_size(block_obj, document_median_weight):
+    if should_boost_heading_font_size(block_obj, document_median_weight, default_font_size):
         adjusted_font_size *= HEADING_WEIGHT_FONT_SIZE_MULTIPLIER
 
     font_ratio = adjusted_font_size / default_font_size

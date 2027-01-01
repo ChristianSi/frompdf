@@ -530,7 +530,7 @@ the Making: Knowledge Reproduction and Political Economy of Cooking in Morocco*
 (Berghahn, 2024). She received her PhD in Anthropology and Sociology from
 SOAS University of London.
 
-**Notes**
+### Notes
 
 1. All names used in this chapter are real names, in accordance with interlocutors’ consent.
 2. Dying during the hajj is considered an honorable death for elderly Muslims. Although
@@ -557,7 +557,7 @@ SOAS University of London.
    linked to colonial-era class identities in Belize.
 9. Indeed, see Butler 2013.
 
-**References**
+### References
 
 Akesbi, Najib. 2014. “Which Agricultural Policy for Which Food Security in Morocco?” In
 *Seasonal Workers in Mediterranean Agriculture: The Social Costs of Eating Fresh*, edited by

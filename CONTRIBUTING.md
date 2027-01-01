@@ -723,11 +723,13 @@ The current pipeline is roughly:
     followed by a path, are only joined where they end in `/`, `_`, `=`, or
     `&`.
 14. Reclassify heading-like paragraphs using size and confirmed title
-    candidates, which take precedence over block quotes. Blocks without
-    letters or digits never become headings. In the front matter following the
-    first heading and the first top-level heading, render subtitles, author
-    names, and chapter labels in bold instead and drop ornaments. Then
-    normalize heading levels.
+    candidates, which take precedence over block quotes. Text clearly heavier
+    than the document's counts as slightly larger; if it is at least 4% larger
+    than the body, a semibold weight suffices. Blocks without letters or
+    digits never become headings. In the front matter following the first
+    heading and the first top-level heading, render subtitles, author names,
+    and chapter labels in bold instead and drop ornaments. Then normalize
+    heading levels.
 15. Repair note text while retaining source-page boundaries, group notes when
     numbering restarts, and place a single sequence at the document end.
     Multiple groups prefer boundaries matching the sections they cover,

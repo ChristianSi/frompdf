@@ -46,6 +46,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Short centered lines in front matter, such as an affiliation card, keep
   their deliberate line breaks even where they establish a narrow column of
   their own.
+- Semibold headings only slightly larger than the body text, such as those
+  above notes and references, are recognized as headings.
 - URLs broken after their scheme at a line end, as in `https:` before
   `//example.org/`, or before a last part made of hyphenated words, are
   joined without a space.

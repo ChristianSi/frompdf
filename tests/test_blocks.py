@@ -324,6 +324,38 @@ class HeadingDetectionTests(unittest.TestCase):
             initial_heading_level(block, default_font_size=9.0, document_median_weight=370.0)
         )
 
+    def test_slightly_larger_semibold_lines_are_headings_below_larger_ones(self) -> None:
+        # As in Graf: 12 pt section titles, and 11 pt titles above the notes and
+        # references, both semibold, in a document set in 10.5 pt.
+        section, notes = (
+            initial_heading_level(
+                paragraph(text, font_size, avg_weight=520.0),
+                default_font_size=10.5,
+                document_median_weight=380.0,
+            )
+            for text, font_size in (('Introduction', 12.0), ('Notes', 11.0))
+        )
+
+        assert section is not None and notes is not None
+        self.assertLess(section, notes)
+
+    def test_semibold_or_slightly_larger_text_alone_is_no_heading(self) -> None:
+        for name, font_size, avg_weight in (
+            ('semibold at body size', 10.5, 520.0),
+            ('semibold in smaller type', 9.0, 520.0),
+            ('barely larger semibold', 10.8, 520.0),
+            ('slightly larger at body weight', 11.0, 380.0),
+            ('slightly larger with some bold words', 11.0, 450.0),
+        ):
+            with self.subTest(name):
+                self.assertIsNone(
+                    initial_heading_level(
+                        paragraph('Notes on the text', font_size, avg_weight=avg_weight),
+                        default_font_size=10.5,
+                        document_median_weight=380.0,
+                    )
+                )
+
 
 if __name__ == '__main__':
     unittest.main()
