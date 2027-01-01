@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- Algorithms and other code listings with line numbers are written as fenced
+  code blocks that keep their line breaks, line numbers, and indentation.
+
 ### Changed
 
 - frompdf no longer depends on `pdftext`. Text is now read with its own

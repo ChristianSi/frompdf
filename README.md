@@ -59,6 +59,8 @@ frompdf detects and renders:
   the title
 - block quotes, including epigraphs and quoted verse
 - bulleted and numbered lists, rendered as compact Markdown lists
+- algorithms and other code listings with line numbers, rendered as fenced
+  code blocks
 - tables, rendered as pipe tables, including tables continuing across pages
 - pictures, such as photos, plots, and diagrams, written as image files and
   referenced from the Markdown output
@@ -161,9 +163,9 @@ visible as plain text when the Markdown is rendered. A parenthesis directly
 following a marker is escaped as `\(`, so it does not turn the marker into a
 link, and `[[PAGE:` occurring in the source text is escaped as `[\[PAGE:`, so
 it cannot be mistaken for a marker. Markers are placed after Markdown prefixes
-such as `## ` for headings and `> ` for block quotes. A horizontal rule
-starting a page follows its marker as a separate paragraph, since it would not
-be recognized as a rule on the marker's line. A paragraph or block
+such as `## ` for headings and `> ` for block quotes. A horizontal rule or
+code block starting a page follows its marker as a separate paragraph, since
+it would not be recognized on the marker's line. A paragraph or block
 quote continuing on the next page contains the marker where that page's text
 starts; a word split across the boundary stays on its starting page. Collected
 notes retain their source pages, so markers can move backward in page order
@@ -230,8 +232,8 @@ so they need at least two aligned items with consecutive numbers, and the
 first item must follow a deliberate break, such as a short line, a colon, or
 extra spacing. Numbers without a period or parenthesis, as in some reference
 lists, need at least three items, most of which wrap onto hanging-indented
-continuation lines. Numbered lines of code, as in algorithms, stay as they
-are.
+continuation lines. Numbered lines of code become [listings](#listings)
+instead.
 
 Bullets of all kinds become `-`. Numbered items keep their numbers and use
 `.`, or `)` where the source has `3)` or `(3)`. Lists are written compactly,
@@ -244,6 +246,20 @@ Nested lists are not recognized; deeper-indented lines continue the item,
 after a hard line break, since wrapped text never starts right of the item's
 text. Entries with a hanging indent but no marker, as in many bibliographies,
 remain separate paragraphs.
+
+### Listings
+
+Algorithms and other code whose lines are numbered become fenced code blocks.
+They need at least five lines with consecutive numbers, as `7` or `7:`, whose
+text starts at two or more levels of indentation. Comments and wrapped lines
+without a number may come in between. Line numbers are kept, since the text
+may refer to them, and each level is indented by four spaces. A listing
+continuing on the next page is written as two code blocks.
+
+Code blocks cannot hold markup, so bold and italics are dropped, and scripts
+are written as in `x_i` and `2^{n+1}`. Captions and lines above the first
+numbered one, such as `Input:`, stay ordinary text. Code without line numbers
+or without indentation is not recognized.
 
 ### Tables
 
@@ -419,8 +435,8 @@ but unusual layouts can still trip it up:
 
 - headings can occasionally be missed, or short emphasized text taken for a
   heading
-- nested lists and code blocks are not recognized, nor are tables without
-  any rules
+- nested lists and code without line numbers are not recognized, nor are
+  tables without any rules
 - heavily designed pages, such as magazine layouts, can come out in an
   awkward reading order
 - picture detection can leave a label at a picture's edge in the text, or
@@ -433,7 +449,7 @@ classified the way it was.
 
 Planned next improvements include:
 
-- detection of nested lists and preformatted blocks
+- detection of nested lists and of code without line numbers
 - correction of font-encoding and ligature-related text extraction errors
 - additional output formats such as HTML, EPUB, ODT, and DOCX
 

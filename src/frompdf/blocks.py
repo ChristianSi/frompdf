@@ -33,6 +33,7 @@ from frompdf.line_features import (
     same_physical_line,
     visibly_different_font_sizes,
 )
+from frompdf.listings import find_listings
 from frompdf.lists import ListMarker, find_list_items
 from frompdf.models import (
     HARD_LINE_BREAK,
@@ -42,6 +43,7 @@ from frompdf.models import (
     Heading,
     Image,
     Line,
+    Listing,
     ListItem,
     PageNumber,
     Paragraph,
@@ -804,17 +806,24 @@ def lines_to_markdown_blocks(
     document_median_weight = document_median_avg_weight(line_list)
     body_columns_by_page = build_body_columns_by_page(line_list, default_font_size)
     source_positions = {id(line): index for index, line in enumerate(line_list)}
+    # The numbered lines of a listing at the bottom of a page are no notes.
+    listings = find_listings(line_list)
     body_lines, notes = extract_footnotes(
         line_list,
         default_font_size,
         ocr_layout.pages if ocr_layout else frozenset(),
         ocr_layout.rules if ocr_layout else {},
+        listings.first_line,
     )
-    contents_lines = find_contents_lines(body_lines)
+    contents_lines = find_contents_lines(
+        [line for line in body_lines if id(line) not in listings.first_line]
+    )
+    # Both are kept as they are set, line by line.
+    verbatim_lines = contents_lines | listings.first_line
     heading_lines = {
         line_id: first_id
         for line_id, first_id in find_typographic_heading_lines(body_lines).items()
-        if line_id not in contents_lines
+        if line_id not in verbatim_lines
     }
     typographic_heading_indices: set[int] = set()
     contents_indices: set[int] = set()
@@ -822,9 +831,10 @@ def lines_to_markdown_blocks(
     page_layouts = build_page_layouts(body_lines)
     marker_lines = find_marker_lines(body_lines)
     equation_lines = display_equations(page_layouts)
-    # Like headings, tables of contents neither start nor continue list items.
+    # Like headings, tables of contents and listings neither start nor continue
+    # list items.
     list_items = find_list_items(
-        body_lines, heading_lines | contents_lines, marker_lines, equation_lines
+        body_lines, heading_lines | verbatim_lines, marker_lines, equation_lines
     )
     passage_lines = line_by_line_passages(page_layouts)
 
@@ -837,15 +847,15 @@ def lines_to_markdown_blocks(
                 passage_lines,
                 marker_lines,
                 equation_lines,
-                contents_lines,
+                verbatim_lines,
             ),
             page_layouts,
             default_font_size,
             body_columns_by_page,
             heading_lines,
             list_items.item_of_line,
-            # Tables of contents are never joined, like display equations.
-            equation_lines | contents_lines,
+            # Tables of contents and listings are never joined, like display equations.
+            equation_lines | verbatim_lines,
         ),
         table_frames(tables) + figure_frames(figures),
     )
@@ -898,6 +908,18 @@ def lines_to_markdown_blocks(
         if contents:
             contents_indices.add(len(block_list))
         block_positions.append(position)
+        if id(current_lines[0]) in listings.first_line:
+            page = page_number_map[current_lines[0].page_no]
+            block_list.append(
+                Listing(
+                    text=listings.text(current_lines),
+                    start_page=page,
+                    end_page=page,
+                    font_size=block_font_size(current_lines),
+                    avg_weight=block_avg_weight(current_lines),
+                )
+            )
+            continue
         block_list.append(
             markdown_block_from_lines(
                 current_lines,

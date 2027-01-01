@@ -201,6 +201,14 @@ class Image(Block):
 
 
 @dataclass
+class Listing(Block):
+    """A listing of code, such as an algorithm, rendered as a fenced code block.
+
+    Its text is rendered verbatim, including its line numbers and indentation.
+    """
+
+
+@dataclass
 class ListItem(Block):
     """An item of a bulleted or numbered list, with its Markdown list marker.
 

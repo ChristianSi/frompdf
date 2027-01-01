@@ -140,3 +140,22 @@ def render_scripts(text: str, ranges: tuple[InlineRange, ...]) -> str:
         offset = run.end
     parts.append(text[offset:])
     return ''.join(parts)
+
+
+def plain_scripts(text: str, ranges: tuple[InlineRange, ...]) -> str:
+    """Mark script runs by `^` and `_`, for text that cannot hold markup, as in `x_i` or `2^{n+1}`.
+
+    Scripts of more than one character are enclosed in braces. Other ranges
+    are ignored.
+    """
+    parts: list[str] = []
+    offset = 0
+    for run in merged_script_runs(ranges):
+        parts.append(text[offset : run.start])
+        nested = nested_script_runs(ranges, run.start, run.end, run.kind)
+        content = plain_scripts(text[run.start : run.end], nested)
+        parts.append('^' if run.kind == 'sup' else '_')
+        parts.append(content if len(content) == 1 else f'{{{content}}}')
+        offset = run.end
+    parts.append(text[offset:])
+    return ''.join(parts)

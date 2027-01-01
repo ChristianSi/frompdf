@@ -13,7 +13,12 @@ from frompdf.models import BlockQuote, Heading, InlineRange, Line, PageNumber, P
 from frompdf.output import markdown_to_text
 from frompdf.page_records import Line as PdfTextLine
 from frompdf.page_records import Page
-from frompdf.scripts import AnnotatedText, collapse_annotated_whitespace, render_scripts
+from frompdf.scripts import (
+    AnnotatedText,
+    collapse_annotated_whitespace,
+    plain_scripts,
+    render_scripts,
+)
 from frompdf.unhyphenation import unhyphenate_annotated_lines
 
 
@@ -540,6 +545,10 @@ class ScriptAnnotationTests(unittest.TestCase):
 
     def test_citation_brackets_are_preserved_literally(self) -> None:
         self.assertEqual(render_scripts('[10]', (InlineRange(0, 4, 'sup'),)), '<sup>[10]</sup>')
+
+    def test_plain_scripts_mark_levels_and_enclose_longer_scripts(self) -> None:
+        ranges = (InlineRange(1, 2, 'sub'), InlineRange(4, 7, 'sup'), InlineRange(6, 7, 'sub'))
+        self.assertEqual(plain_scripts('xi 2abk*', ranges), 'x_i 2^{ab_k}*')
 
 
 if __name__ == '__main__':

@@ -50,7 +50,8 @@ MAX_PUNCTUATION_PROTRUSION_EM = 0.5
 # Lists marked by dashes or numbers need several items. Numbers without a
 # delimiter label the entries of reference lists, but also the lines of
 # algorithms, such as lipics-51's Algorithm 1. Most reference entries wrap
-# onto hanging-indented continuation lines, unlike numbered lines of code.
+# onto hanging-indented continuation lines, unlike numbered lines of code,
+# which are mostly recognized as listings before.
 MIN_WEAK_ITEMS = 2
 MIN_BARE_NUMBER_ITEMS = 3
 MIN_BARE_NUMBER_WRAPPED_SHARE = 0.5

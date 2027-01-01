@@ -13,7 +13,7 @@ and notes are told apart by a hanging indent and by what OCR makes of labels.
 
 import re
 from collections import Counter, defaultdict
-from collections.abc import Mapping, Sequence, Set
+from collections.abc import Collection, Mapping, Sequence, Set
 from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from statistics import median
@@ -498,11 +498,13 @@ def extract_footnotes(
     body_size: float | None,
     scanned_pages: Set[int] = frozenset(),
     scan_rules: Mapping[int, Sequence[Rule]] | None = None,
+    excluded: Collection[int] = (),
 ) -> tuple[list[Line], list[DetectedNote]]:
     """Remove confidently labeled note areas, retaining their original positions.
 
     scanned_pages are the pages with OCR text, and scan_rules the rules printed
-    on them, which tell notes apart where sizes and labels do not.
+    on them, which tell notes apart where sizes and labels do not. Lines whose
+    IDs are excluded, as the numbered lines of listings, belong to no note.
     """
     if body_size is None:
         return lines, []
@@ -520,13 +522,18 @@ def extract_footnotes(
         scanned = page_no in scanned_pages
         if scanned:
             page = scan_note_sizes(page, page_body_size, (scan_rules or {}).get(page_no, ()))
+        # Lines of scanned pages may be copies, so IDs are those of the originals.
+        note_sized = [
+            id(line) not in excluded and is_small_note_line(page, index, page_body_size)
+            for index, (_, line) in enumerate(indexed_page)
+        ]
         start = 0
         while start < len(page):
-            if not is_small_note_line(page, start, page_body_size):
+            if not note_sized[start]:
                 start += 1
                 continue
             end = start + 1
-            while end < len(page) and is_small_note_line(page, end, page_body_size):
+            while end < len(page) and note_sized[end]:
                 end += 1
             if is_note_region(page, start, end, page_body_size):
                 region = page[start:end]

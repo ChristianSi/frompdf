@@ -300,6 +300,9 @@ The implementation is split into focused modules under `src/frompdf`:
   with pypdfium2, and resolves link ranges for serialization: it merges the
   pieces of a link, trims punctuation at its edges, and drops links whose
   text shows their target.
+- `listings.py` recognizes listings of code, such as algorithms, by their
+  consecutive line numbers and levels of indentation, and writes out their
+  lines with both.
 - `lists.py` recognizes bulleted and numbered list items and their
   continuation lines, indented past the marker or, for items set as
   paragraphs, at the margin, using marker alignment, consecutive numbering,
@@ -394,13 +397,15 @@ Important concepts:
   page number.
 - `Block` in `models.py` is the base Markdown block type.
 - `Paragraph`, `StrongParagraph`, `BlockQuote`, `Heading`, `Footnote`,
-  `ListItem`, `Table`, and `Image` in `models.py` are supported block
-  subclasses. `Image` holds the path of the image file written for a picture.
-  `StrongParagraph` is a paragraph rendered in bold. `ListItem` holds its
-  Markdown list marker. `Table` holds `TableCell` records with their row and
-  column spans and its number of header rows. `TextFragment` retains the
-  source page and preceding whitespace of each piece of a block's text, so
-  page markers can occur within paragraphs, block quotes, and notes.
+  `ListItem`, `Listing`, `Table`, and `Image` in `models.py` are supported
+  block subclasses. `Listing` holds the verbatim text of a code block,
+  including its line numbers and indentation. `Image` holds the path of the
+  image file written for a picture. `StrongParagraph` is a paragraph rendered
+  in bold. `ListItem` holds its Markdown list marker. `Table` holds
+  `TableCell` records with their row and column spans and its number of header
+  rows. `TextFragment` retains the source page and preceding whitespace of
+  each piece of a block's text, so page markers can occur within paragraphs,
+  block quotes, and notes.
 - `HARD_LINE_BREAK` in `models.py` marks deliberate line breaks in block text
   until serialization renders them as a trailing backslash, or as `<br>` in
   table cells.
@@ -609,8 +614,15 @@ The current pipeline is roughly:
    Pictures with captions are placed where their caption starts, others
    before the first line below them in their column, or after the last line
    above them.
-9. Detect and extract numbered footnote regions using typography and geometry,
-   assembling supported paragraph and adjacent-page continuations.
+9. Recognize listings of code: at least five lines with consecutive numbers,
+   aligned at their left or right edge, whose text starts at two or more
+   levels of indentation, the first line at the outermost one. At most a
+   fifth of them may read like running text filling its measure, as the lines
+   of a manuscript with line numbers do. Up to three lines in a row without a
+   number may come in between. Each page's part of a listing forms a block of
+   its own, which takes no part in the recognition of other blocks.
+   Then detect and extract numbered footnote regions using typography and
+   geometry, assembling supported paragraph and adjacent-page continuations.
 10. Recognize list items: lines starting with a marker, together with
     following lines indented past it, across page boundaries. Items may also
     be paragraphs whose indented first lines start with the marker,
@@ -727,7 +739,9 @@ The current pipeline is roughly:
     markers starting blocks that were not recognized as list items. Only
     paragraphs reading as a thematic break, such as `***`, stay unescaped and
     drop their emphasis; a page marker starting one becomes a paragraph of its
-    own, so it does not turn the rule into literal text.
+    own, so it does not turn the rule into literal text. Listings are written
+    unescaped as fenced code blocks, after a page marker set apart likewise,
+    with scripts marked by `^` and `_`.
     Inline scripts become `<sup>`/`<sub>` tags, nesting scripts of the other
     kind within them; consumed footnote labels remain ordinary list markers.
     Bold and italic ranges become `**`/`*` emphasis. Headings and strong

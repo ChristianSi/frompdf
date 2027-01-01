@@ -816,7 +816,8 @@ def segment_page(
     for passages set off line by line, such as quoted verse, marker_lines
     for marker lines, such as ornaments, equation_lines for display
     equations running over several lines, and contents_lines for tables of
-    contents. context is the page's layout context, if already built.
+    contents and listings of code. context is the page's layout context, if
+    already built.
     """
     if not line_list:
         return []

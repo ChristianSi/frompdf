@@ -1,4 +1,5 @@
 import csv
+import re
 import unicodedata
 from dataclasses import asdict
 from pathlib import Path
@@ -16,6 +17,7 @@ from frompdf.models import (
     Heading,
     Image,
     Line,
+    Listing,
     ListItem,
     PageNumber,
     Paragraph,
@@ -275,6 +277,13 @@ def render_table(table: Table, marker: str = '', page_markers: bool = False) -> 
     return '\n'.join([format_row(rows[0]), format_row(delimiter), *map(format_row, rows[1:])])
 
 
+def render_listing(text: str) -> str:
+    """Render a listing as a fenced code block, with a fence longer than any in its text."""
+    longest = max((len(run) for run in re.findall('`+', text)), default=0)
+    fence = '`' * max(3, longest + 1)
+    return f'{fence}\n{text}\n{fence}'
+
+
 def footnote_prefix(label: str) -> str:
     """Return the list marker of a note: its number, or a bullet before its symbol.
 
@@ -369,6 +378,12 @@ def markdown_to_text(
             continue
         if isinstance(block_obj, Image):
             output_file.write(marker + render_image(block_obj.target))
+            previous_page = block_obj.end_page
+            continue
+        if isinstance(block_obj, Listing):
+            # A page marker on the same line would turn the fence into inline code.
+            listing = render_listing(block_obj.text)
+            output_file.write(f'{marker}\n\n{listing}' if marker else listing)
             previous_page = block_obj.end_page
             continue
         thematic_break = thematic_break_text(block_obj)
