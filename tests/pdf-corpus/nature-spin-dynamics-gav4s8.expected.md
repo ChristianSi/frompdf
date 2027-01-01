@@ -466,8 +466,8 @@ free path. The latter can be estimated via the magnon spectral
 broadening as *ρ<sub>i</sub>* = 2*π*/*δq*, with the *δq* is the line broadening. As
 discussed earlier, *c<sub>i</sub>* and *v<sub>i</sub>* do not play a decisive role in this
 experiment, and hence *κ* is inversely proportional to *δq*. The heat
-transfer equation reads <sup>c</sup>∂<sup>T</sup>
-∂<sub>t</sub> = *κ* Δ*T*, so that the relaxation time scale
+transfer equation reads <sup>c∂T</sup>
+<sub>∂t</sub> = *κ* Δ*T*, so that the relaxation time scale
 is *τ* ∼ *c* / *κ*. Therefore, the relaxation time, inversely proportional to
 the thermal conductivity, is expected to change along the same trend
 as the magnon linewidth *δq*. Indeed, the experimental data show

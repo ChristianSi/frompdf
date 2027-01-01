@@ -172,7 +172,7 @@ set of nonfaulty values is bounded when up to |*F*| < |*Q*| faulty values are ad
 
 ▶ **Lemma 2.2** (Theoretical maximum displacement [6, 11]). *Let R* = *Q* ∪ *F,* |*Q*| = *s and*
 |*F*| = *f such that s* > *f with geometric medians Gm*(*Q*) = *m<sub>Q</sub> and Gm*(*R*) = *m<sub>R</sub>. Let*
-∆<sup>Q</sup> = max<sub>qi</sub>∈<sub>Q</sub> ||*q<sub>i</sub>* − *Gm*(*Q*)||<sub>2</sub> *and C*<sup>(s,f)</sup><sub>0</sub> = *s*/√(*s*<sup>2</sup>−*f*<sup>2</sup>)*. Then the maximum displacement is*
+∆<sup>Q</sup> = max<sub>q<sub>i</sub>∈Q</sub> ||*q<sub>i</sub>* − *Gm*(*Q*)||<sub>2</sub> *and C*<sup>(s,f)</sup><sub>0</sub> = *s*/√(*s*<sup>2</sup>−*f*<sup>2</sup>)*. Then the maximum displacement is*
 
 ||*m<sub>Q</sub>* − *m<sub>R</sub>*||<sub>2</sub> ≤ *C*<sup>(s,f)</sup><sub>0</sub> ∆<sup>Q</sup>
 
@@ -191,14 +191,14 @@ result. The fact that PBA only produces outputs with region guarantees containin
 output is our instantiation of an *accuracy* [12] property.
 
 ▶ **Definition 2.4** (Region Guarantee). *For any set R* ⊆ ℝ<sup>d</sup>, |*R*| > *s* + *f where s* > *f, define
-R*<sup>(f,x)</sup> ⊆ *R by removing the f elements of R furthest from x. Let* ∆<sup>R</sup>*<sub>f</sub>* = max<sub>ri</sub>∈<sub>R</sub>(*f*,*Gm*(*R*)) ||*r<sub>i</sub>* −
+R*<sup>(f,x)</sup> ⊆ *R by removing the f elements of R furthest from x. Let* ∆<sup>R</sup>*<sub>f</sub>* = max<sub>r<sub>i</sub>∈R<sup>(f,Gm(R))</sup></sub> ||*r<sub>i</sub>* −
 *Gm*(*R*)||<sub>2</sub>*. The* region guarantee *RG*(*R*, *s*, *f*) *is a d-dimensional ball centered at x with radius*
 2*C*<sup>(s,f)</sup>∆<sup>R</sup>*<sub>f</sub>.*
 
 ▶ **Lemma 2.5** (Accuracy). *For any R* = (*Q* ∪ *F) containing* |*Q*| = *s* > 2*f nonfaulty and at
 most* |*F*| = *f faulty values, let PBA*(*R*, *s*) = (*x*, *R*′)*. Then Gm*(*Q*) ∈ *RG*(*R*, *s*, *f*) *and*
 
-||*m<sub>Q</sub>* − *x*||<sub>2</sub> ≤ *C*<sup>(s,f)</sup><sub>0</sub> ∆<sup>R</sup>′
+||*m<sub>Q</sub>* − *x*||<sub>2</sub> ≤ *C*<sup>(s,f)</sup><sub>0</sub> ∆<sup>R<sup>′</sup></sup>
 \+ *C*<sup>(s,f)</sup><sub>0</sub> ∆<sup>Q</sup> ≤ 2*C*<sup>(s,f)</sup>∆<sup>R</sup>*<sub>f</sub>*
 
 ## 2.2 OneShot PBA Agreement and Termination
@@ -256,7 +256,7 @@ than twice the number of faulty replicas.
 
 ▶ **Lemma 2.6** (Agreement). *For any R<sup>i</sup>* = (*Q<sup>i</sup>* ∪ *F<sup>i</sup>*) ⊆ *R* = (*Q* ∪ *F*)*, let r* = |*R<sup>i</sup>*|*, s* = |*Q<sup>i</sup>*|*,
 f* = |*F*|*, and PBA*(*R<sup>i</sup>*, *s*) = (*x<sub>i</sub>*, *R<sup>i</sup>*<sub>∗</sub>)*. If s* > ⌈|*R*|/2⌉ *and r* ≥ *s* + *f, then for any other subset
-R<sup>j</sup>* = (*Q<sup>j</sup>* ∪ *F<sup>j</sup>*) ⊆ *R where* |*R<sup>j</sup>*| ≥ *r and PBA*(*R<sup>j</sup>*, *s*) = (*x<sub>j</sub>* , *R<sup>j</sup>*<sub>∗</sub>), ||*x<sub>i</sub>* − *x<sub>j</sub>* || ≤ 2*C*<sup>(s,f)</sup><sub>0</sub> ∆<sup>Q</sup>.
+R<sup>j</sup>* = (*Q<sup>j</sup>* ∪ *F<sup>j</sup>*) ⊆ *R where* |*R<sup>j</sup>*| ≥ *r and PBA*(*R<sup>j</sup>*, *s*) = (*x<sub>j</sub>*, *R<sup>j</sup>*<sub>∗</sub>), ||*x<sub>i</sub>* − *x<sub>j</sub>*|| ≤ 2*C*<sup>(s,f)</sup><sub>0</sub> ∆<sup>Q</sup>.
 
 [[PAGE:6|VISIBLE:64:6]]![](lipics-disc-2025-64-byzantine-agreement-img/p6-1.png)
 

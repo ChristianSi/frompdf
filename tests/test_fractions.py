@@ -74,6 +74,43 @@ class FractionDetectionTests(unittest.TestCase):
 
         self.assertEqual([is_denominator for _, is_denominator in flagged(*records)][1], True)
 
+    def test_small_parts_keep_their_own_scripts(self) -> None:
+        # The subscript of `ID_max` takes up more width than its base.
+        base = record('ID', 60, 98, size=7.0)
+        subscript = record('max', 70, 100.5, size=5.0)
+        part = {
+            'bbox': [60.0, 98.0, 85.0, 105.0],
+            'spans': [*base['spans'], *subscript['spans']],
+        }
+        before = record('even when n log ', 0, 100, width=3.75)
+        joined = {
+            'bbox': [0.0, 98.0, 85.0, 109.0],
+            'spans': [*before['spans'], *part['spans']],
+        }
+        below = record('n', 70, 105, size=7.0)
+        after = record(') of', 86, 100)
+
+        for name, numerator in (('separate', part), ('ending a record', joined)):
+            with self.subTest(numerator=name):
+                page = cast(Page, {'blocks': [{'lines': [numerator, below, after]}]})
+                line = iter_lines([page])[0]
+                self.assertTrue(render_scripts(line.text, line.ranges).endswith('ID<sub>max</sub>'))
+                self.assertNotIn('<sup>', render_scripts(line.text, line.ranges))
+
+    def test_small_denominator_keeps_its_own_scripts(self) -> None:
+        records = fraction('1', 'IDmax')
+        base = record('ID', 50, 105, size=7.0)
+        subscript = record('max', 60, 107.5, size=5.0)
+        records[2] = {
+            'bbox': [50.0, 105.0, 75.0, 112.0],
+            'spans': [*base['spans'], *subscript['spans']],
+        }
+        records[3] = record('of the samples', 80, 100)
+        line = iter_lines([cast(Page, {'blocks': [{'lines': records}]})])[2]
+
+        self.assertTrue(line.fraction_denominator)
+        self.assertEqual(render_scripts(line.text, line.ranges), 'ID<sub>max</sub>')
+
     def test_left_aligned_stacked_scripts_are_no_fraction(self) -> None:
         base = record(', R', 0, 100)
         superscript = record('i', 15, 98, size=7.0, width=3.0)

@@ -3,7 +3,12 @@ from typing import cast
 
 from frompdf.page_records import Line as PdfTextLine
 from frompdf.page_records import Page
-from frompdf.word_spaces import insert_line_word_spaces, insert_missing_word_spaces
+from frompdf.word_spaces import (
+    drop_line_spaces_after_scripts,
+    drop_spaces_after_scripts,
+    insert_line_word_spaces,
+    insert_missing_word_spaces,
+)
 
 GLYPH_WIDTH = 5.0
 
@@ -119,6 +124,73 @@ class InsertMissingWordSpacesTests(unittest.TestCase):
 
         self.assertEqual(span_text(pages[0]['blocks'][0]['lines'][0]), 'one two three four five')
         self.assertEqual(span_text(pages[1]['blocks'][0]['lines'][0]), 'one two three fourfive')
+
+
+def line_after_script(
+    mark: str = ',', gap: float = 0.9, space_font: str = '', script_size: float = 7.0
+) -> PdfTextLine:
+    """Return the line `pj , q` with a subscript and a gap before the mark after it."""
+    mark_x = 18.0 + gap
+    glyphs = [
+        ('p', [10.0, 92.0, 15.0, 100.0], 'Text', 10.0),
+        ('j', [15.0, 95.0, 18.0, 101.0], 'Text', script_size),
+        (' ', [18.0, 100.0, 18.0, 100.0], space_font, 1.0),
+        (mark, [mark_x, 92.0, mark_x + 3, 100.0], 'Text', 10.0),
+        (' ', [mark_x + 6, 100.0, mark_x + 6, 100.0], '', 1.0),
+        ('q', [mark_x + 6, 92.0, mark_x + 11, 100.0], 'Text', 10.0),
+    ]
+    chars = [
+        {'char': char, 'bbox': box, 'font': {'name': font, 'size': size}, 'rotation': 0.0}
+        for char, box, font, size in glyphs
+    ]
+    return cast(PdfTextLine, {'spans': [{'text': f'pj {mark} q', 'chars': chars}]})
+
+
+class DropSpacesAfterScriptsTests(unittest.TestCase):
+    def test_drops_generated_space_before_punctuation_touching_a_script(self) -> None:
+        for mark in ',.)|':
+            with self.subTest(mark=mark):
+                line = line_after_script(mark)
+
+                drop_line_spaces_after_scripts(line)
+
+                self.assertEqual(span_text(line), f'pj{mark} q')
+                self.assertEqual(char_text(line), f'pj{mark} q')
+
+    def test_drops_space_in_a_span_of_its_own(self) -> None:
+        line = line_after_script()
+        span = line['spans'][0]
+        line['spans'] = [
+            {**span, 'text': span['text'][start:end], 'chars': span['chars'][start:end]}
+            for start, end in ((0, 2), (2, 3), (3, 6))
+        ]
+
+        drop_line_spaces_after_scripts(line)
+
+        self.assertEqual(span_text(line), 'pj, q')
+
+    def test_keeps_other_spaces(self) -> None:
+        for reason, line in (
+            ('the gap shows a space', line_after_script(gap=1.7)),
+            ('the PDF sets a space', line_after_script(';', space_font='Text')),
+            ('a word follows', line_after_script('a')),
+            ('an opening bracket follows', line_after_script('(')),
+            ('no script precedes', line_after_script(script_size=10.0)),
+        ):
+            with self.subTest(reason=reason):
+                text = span_text(line)
+
+                drop_line_spaces_after_scripts(line)
+
+                self.assertEqual(span_text(line), text)
+
+    def test_skips_pages_of_ocr_text(self) -> None:
+        pages = [cast(Page, {'blocks': [{'lines': [line_after_script()]}]}) for _ in range(2)]
+
+        drop_spaces_after_scripts(pages, {2})
+
+        self.assertEqual(span_text(pages[0]['blocks'][0]['lines'][0]), 'pj, q')
+        self.assertEqual(span_text(pages[1]['blocks'][0]['lines'][0]), 'pj , q')
 
 
 if __name__ == '__main__':

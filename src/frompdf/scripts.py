@@ -64,8 +64,8 @@ def collapse_annotated_whitespace(value: AnnotatedText) -> AnnotatedText:
 def merged_script_runs(ranges: Iterable[InlineRange]) -> list[InlineRange]:
     """Return the outermost script runs among ranges, merging contiguous runs of the same kind.
 
-    Runs of the other kind within a run, as the superscript in the subscript
-    of `argmax_{r∈[R]ˢ}`, are nested in it; see nested_script_runs.
+    Other runs within a run, as the superscript in the subscript of
+    `argmax_{r∈[R]ˢ}`, are nested in it; see nested_script_runs.
     """
     merged: list[InlineRange] = []
     for run in sorted(
@@ -84,12 +84,25 @@ def merged_script_runs(ranges: Iterable[InlineRange]) -> list[InlineRange]:
 def nested_script_runs(
     ranges: Iterable[InlineRange], start: int, end: int, kind: str
 ) -> tuple[InlineRange, ...]:
-    """Return the script runs of another kind than kind within start and end, relative to start."""
-    return tuple(
-        InlineRange(run.start - start, run.end - start, run.kind)
-        for run in ranges
-        if run.is_script and run.kind != kind and start <= run.start and run.end <= end
-    )
+    """Return the runs nested in the script of a kind from start to end, relative to start.
+
+    Runs of the same kind are nested where they are covered by another one,
+    as the `2` in the superscript of `n^O(c²)`. The script may be a piece of
+    a run, so runs are clipped to it.
+    """
+    nested: list[InlineRange] = []
+    covered = start
+    for run in sorted(
+        (run for run in ranges if run.is_script and run.start < end and run.end > start),
+        key=lambda run: (run.start, -run.end),
+    ):
+        run_start, run_end = max(run.start, start), min(run.end, end)
+        if run.kind == kind and run_end > covered:
+            covered = run_end
+        elif run.kind != kind or (run_start, run_end) != (start, end):
+            # A script of nothing but a script is a single one.
+            nested.append(InlineRange(run_start - start, run_end - start, run.kind))
+    return tuple(nested)
 
 
 def escape_script_text(content: str) -> str:

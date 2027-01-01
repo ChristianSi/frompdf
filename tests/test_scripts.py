@@ -4,6 +4,7 @@ from collections import Counter
 from typing import cast
 
 from frompdf.blocks import detect_headings
+from frompdf.continuations import subscript
 from frompdf.emphasis import render_inline
 from frompdf.footnotes import DetectedNote, build_footnote, numbered_line
 from frompdf.line_scripts import line_script_ranges
@@ -304,6 +305,14 @@ class SameLineScriptDetectionTests(unittest.TestCase):
             render_scripts(lines[0].text, lines[0].ranges), '<sup>(s,f)</sup><sub>0</sub>'
         )
 
+    def test_line_records_keep_a_fused_note_label_of_two_digits_whole(self) -> None:
+        record = pdf_line('12While Android allows it.', {0: (8, 7), 1: (8, 7)}, size=10)
+
+        result = numbered_line(iter_lines([self.page_of_records(record)]), 0)
+
+        assert result is not None
+        self.assertEqual((result[0], result[1].text), ('12', 'While Android allows it.'))
+
     def test_line_records_detect_marker_in_another_pdftext_block(self) -> None:
         text = pdf_line('insulator OSeO3', {}, size=10)
         marker = pdf_line('51.', {0: (8, 7), 1: (8, 7)}, size=10, x=75)
@@ -334,6 +343,50 @@ class ScriptAnnotationTests(unittest.TestCase):
             render_inline(AnnotatedText(text, ranges)),
             'max<sub>r∈R<sup>s</sup>, x∈X<sup>n</sup></sub> *P*',
         )
+
+    def test_scripts_of_the_same_kind_nest_where_ranges_cover_each_other(self) -> None:
+        # `n^O(c²)` in one range, and in the ranges of three joined records.
+        for ranges in (
+            (InlineRange(1, 6, 'sup'), InlineRange(4, 5, 'sup')),
+            (
+                InlineRange(1, 4, 'sup'),
+                InlineRange(4, 5, 'sup'),
+                InlineRange(4, 5, 'sup'),
+                InlineRange(5, 6, 'sup'),
+            ),
+        ):
+            with self.subTest(ranges=ranges):
+                expected = 'n<sup>O(c<sup>2</sup>)</sup>'
+                self.assertEqual(render_scripts('nO(c2)', ranges), expected)
+                self.assertEqual(render_inline(AnnotatedText('nO(c2)', ranges)), expected)
+
+    def test_adjoining_and_repeated_ranges_of_the_same_kind_do_not_nest(self) -> None:
+        for ranges in (
+            (InlineRange(1, 2, 'sup'), InlineRange(2, 3, 'sup')),
+            (InlineRange(1, 3, 'sup'), InlineRange(1, 3, 'sup')),
+        ):
+            with self.subTest(ranges=ranges):
+                self.assertEqual(render_scripts('x12', ranges), 'x<sup>12</sup>')
+
+    def test_text_inserted_within_a_script_keeps_the_scripts_nested_in_it(self) -> None:
+        value = AnnotatedText('nO(c2)', (InlineRange(1, 6, 'sup'), InlineRange(4, 5, 'sup')))
+
+        self.assertEqual(
+            render_inline(value, {3: '[[PAGE:2]]'}),
+            'n<sup>O(</sup>[[PAGE:2]]<sup>c<sup>2</sup>)</sup>',
+        )
+
+    def test_limits_become_a_single_subscript(self) -> None:
+        # `r_i∈R`, judged as limits by themselves or as lowered next to their operator.
+        for ranges in (
+            (InlineRange(1, 2, 'sub'),),
+            (InlineRange(0, 4, 'sub'), InlineRange(1, 2, 'sub')),
+        ):
+            with self.subTest(ranges=ranges):
+                value = subscript(AnnotatedText('ri∈R', ranges))
+                self.assertEqual(
+                    render_scripts(value.text, value.ranges), '<sub>r<sub>i</sub>∈R</sub>'
+                )
 
     def test_slicing_clips_runs_and_whitespace_collapse_retains_heading_scripts(self) -> None:
         value = AnnotatedText(

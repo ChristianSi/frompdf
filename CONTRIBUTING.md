@@ -347,6 +347,9 @@ The implementation is split into focused modules under `src/frompdf`:
 - `regrouping.py` regroups the extracted lines and blocks of each page where
   display math sets pieces apart: stacked delimiter pieces, equation numbers,
   and the pieces of display equations.
+- `script_groups.py` groups the script glyphs of a visual line that share a
+  size and level, along with the symbols and spaces between them, and nests
+  the smaller scripts within them, across the records of the line.
 - `scripts.py` slices and joins annotated plain text, preserving inline
   ranges through text repair, and renders `<sup>`/`<sub>` tags at serialization.
 - `tables.py` recognizes tables framed by connected rules, or ruled off around
@@ -362,6 +365,9 @@ The implementation is split into focused modules under `src/frompdf`:
   physical lines, using document-wide evidence where available. This
   includes the parts of hyphenated compounds, which decide on hyphens within
   compounds.
+- `word_spaces.py` inserts spaces that a PDF only shows as gaps between words,
+  and drops those that pdfium generates between a script and punctuation
+  touching it.
 
 Important concepts:
 
@@ -378,7 +384,8 @@ Important concepts:
   horizontal extent of each word, which tells the table cells its pieces
   belong to.
 - `InlineRange` records superscript, subscript, bold, italic, or link
-  offsets in decoded plain text. Ranges of different kinds may overlap.
+  offsets in decoded plain text. Ranges of different kinds may overlap. A
+  script within a script of the same kind is covered by two ranges of it.
   Lines, blocks, and text fragments retain these ranges until serialization.
   Links are `LinkRange` records, which add the URI they lead to; code
   shifting or clipping ranges copies them with `dataclasses.replace`, so

@@ -28,7 +28,7 @@ host GaV4S8,2,5,5,23.9,43.6,222.4,171.4,246.4,0.0,25.9,0.0,AdvOTea1a7398,"({'sta
 ", Prashant Padmanabhan 1",2,6,7,11.0,257.8,256.2,387.0,268.6,214.2,2.8,0.0,AdvOTea1a7398,"({'start': 23, 'end': 24, 'kind': 'sup'},)",False,False,False,,False,263.8
 ", Rolf B. Versteeg 1",2,6,8,11.0,387.0,256.2,482.8,268.6,129.2,0.0,0.0,AdvOTea1a7398,"({'start': 19, 'end': 20, 'kind': 'sup'},)",False,False,False,,False,393.1
 ",",2,6,9,11.0,482.9,258.7,485.2,268.6,95.9,2.5,0.0,AdvOTea1a7398,(),False,False,False,,False,
-"Vladimir Tsurkan2,3, István Kézsmárki 2, Francesco Foggetti4,5, Sergey Artyukhin 4 &",2,6,10,11.0,43.6,272.2,452.1,284.5,-439.3,13.5,0.0,AdvOTea1a7398,"({'start': 16, 'end': 17, 'kind': 'sup'}, {'start': 17, 'end': 18, 'kind': 'sup'}, {'start': 18, 'end': 19, 'kind': 'sup'}, {'start': 38, 'end': 39, 'kind': 'sup'}, {'start': 59, 'end': 60, 'kind': 'sup'}, {'start': 60, 'end': 61, 'kind': 'sup'}, {'start': 61, 'end': 62, 'kind': 'sup'}, {'start': 81, 'end': 82, 'kind': 'sup'})",False,False,False,,False,85.8
+"Vladimir Tsurkan2,3, István Kézsmárki 2, Francesco Foggetti4,5, Sergey Artyukhin 4 &",2,6,10,11.0,43.6,272.2,452.1,284.5,-439.3,13.5,0.0,AdvOTea1a7398,"({'start': 16, 'end': 19, 'kind': 'sup'}, {'start': 38, 'end': 39, 'kind': 'sup'}, {'start': 59, 'end': 62, 'kind': 'sup'}, {'start': 81, 'end': 82, 'kind': 'sup'})",False,False,False,,False,85.8
 Paul H. M. van Loosdrecht 1✉,2,6,11,11.0,43.6,285.3,190.3,300.4,-0.0,13.1,0.0,AdvOTea1a7398,"({'start': 26, 'end': 27, 'kind': 'sup'},)",False,False,False,,False,66.5
 "1234567890():,;",2,7,12,5.0,6.9,301.0,11.1,334.5,-36.7,15.7,0.0,AdvOTea1a7398,(),False,False,False,,False,
 "Formation of magnetic order alters the character of spin excitations, which then affects",2,8,13,9.5,43.6,343.6,408.2,352.2,36.7,42.7,0.0,AdvOTea1a7398,(),False,False,False,,False,87.9
@@ -56,13 +56,13 @@ the competition among them sometimes results in the for-,3,2,4,9.5,55.4,61.6,291
 dynamic magnetic properties. A prominent example is the sky-,3,2,6,9.5,43.6,82.6,291.6,91.7,-11.8,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,79.8
 rmion state that originates from the presence of the symmetric,3,2,7,9.5,43.6,93.1,291.6,102.2,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,70.8
 "and anti-symmetric spin interactions, such as ferromagnetic",3,2,8,9.5,43.6,103.5,291.6,112.6,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,63.7
-exchange and Dzyaloshinskii-Moriya interaction1–4. Magnetic,3,2,9,9.5,43.6,111.5,291.6,123.1,0.0,8.0,0.0,AdvOT1ef757c0,"({'start': 46, 'end': 47, 'kind': 'sup'}, {'start': 47, 'end': 48, 'kind': 'sup'}, {'start': 48, 'end': 49, 'kind': 'sup'})",False,False,False,,False,84.2
+exchange and Dzyaloshinskii-Moriya interaction1–4. Magnetic,3,2,9,9.5,43.6,111.5,291.6,123.1,0.0,8.0,0.0,AdvOT1ef757c0,"({'start': 46, 'end': 49, 'kind': 'sup'},)",False,False,False,,False,84.2
 "skyrmions, which are particle-like spin textures with a nontrivial",3,2,10,9.5,43.6,124.4,291.6,133.6,0.0,12.9,0.0,AdvOT1ef757c0,(),False,False,False,,False,87.9
 "topology, have been investigated extensively over the past decade",3,2,11,9.5,43.6,134.9,291.6,144.1,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,81.5
 "for their novel fundamental properties, including emergent elec-",3,2,12,9.5,43.6,145.3,291.6,154.5,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,57.7
-trodynamics leading to a topological Hall effect5–8 as well as their,3,2,13,9.5,43.6,153.4,291.7,165.0,0.0,8.0,0.0,AdvOT1ef757c0,"({'start': 48, 'end': 49, 'kind': 'sup'}, {'start': 49, 'end': 50, 'kind': 'sup'}, {'start': 50, 'end': 51, 'kind': 'sup'})",False,False,False,,False,93.2
+trodynamics leading to a topological Hall effect5–8 as well as their,3,2,13,9.5,43.6,153.4,291.7,165.0,0.0,8.0,0.0,AdvOT1ef757c0,"({'start': 48, 'end': 51, 'kind': 'sup'},)",False,False,False,,False,93.2
 potential as an information carrier of the future memory,3,2,14,9.5,43.6,166.2,291.8,175.4,-0.0,12.9,0.0,AdvOT1ef757c0,(),False,False,False,,False,83.7
-"devices9–11. Importantly, formation of magnetic orders modifies",3,2,15,9.5,43.6,174.3,291.6,185.9,0.0,8.0,0.0,AdvOT1ef757c0,"({'start': 7, 'end': 8, 'kind': 'sup'}, {'start': 8, 'end': 9, 'kind': 'sup'}, {'start': 9, 'end': 10, 'kind': 'sup'}, {'start': 10, 'end': 11, 'kind': 'sup'})",False,False,False,,False,90.8
+"devices9–11. Importantly, formation of magnetic orders modifies",3,2,15,9.5,43.6,174.3,291.6,185.9,0.0,8.0,0.0,AdvOT1ef757c0,"({'start': 7, 'end': 11, 'kind': 'sup'},)",False,False,False,,False,90.8
 "the character of elementary excitations, e.g., their energies, velo-",3,2,16,9.5,43.6,187.2,291.6,196.3,0.0,12.9,0.0,AdvOT1ef757c0,(),False,False,False,,False,58.7
 "cities, and lifetimes, that determine the dynamic properties of the",3,2,17,9.5,43.6,197.7,291.7,206.8,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,67.4
 "spin system. This is crucial for the skyrmion device development,",3,2,18,9.5,43.6,208.1,291.6,217.2,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,62.1
@@ -79,7 +79,7 @@ magneto-optical Kerr effect (trMOKE) experiment across the,3,4,27,9.5,303.6,114.
 skyrmion-lattice (SkL) phase and cycloid (Cyc) phase. It is pre-,3,4,29,9.5,303.6,134.9,551.7,144.1,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,368.8
 viously reported that the coherent spin precession in GaV4S8 can,3,4,30,9.5,303.6,145.3,551.7,155.2,-0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 57, 'end': 58, 'kind': 'sub'}, {'start': 59, 'end': 60, 'kind': 'sub'})",False,False,False,,False,333.0
 be optically driven by the sudden suppression of magnetic,3,4,31,9.5,303.6,155.8,551.7,165.0,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,318.3
-"anisotropy23. Here, we show that the amplitude of this coherent",3,4,32,9.5,303.6,164.7,551.7,175.4,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 10, 'end': 11, 'kind': 'sup'}, {'start': 11, 'end': 12, 'kind': 'sup'})",False,False,False,,False,356.4
+"anisotropy23. Here, we show that the amplitude of this coherent",3,4,32,9.5,303.6,164.7,551.7,175.4,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 10, 'end': 12, 'kind': 'sup'},)",False,False,False,,False,356.4
 spin motion is enhanced in the SkL phase owing to the efficient,3,4,33,9.5,303.6,176.7,551.7,185.9,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,322.8
 coupling between the photoinduced magnetic perturbation and,3,4,34,9.5,303.6,187.2,551.7,196.3,-0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,340.4
 "the skyrmion breathing mode. Furthermore, the incoherent",3,4,35,9.5,303.6,197.7,551.7,206.8,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,321.8
@@ -92,13 +92,13 @@ with the signature of phase coexistence observed in the coherent,3,4,41,9.5,303.
 spin precession experiments.,3,4,42,9.5,303.6,270.8,413.5,279.9,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,322.8
 transfer of the skyrmions necessitate dynamic perturbations of,3,5,43,9.5,43.6,239.5,292.5,248.7,-260.0,-31.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,76.9
 "the magnetic order. Consequently, the interest in the non-",3,5,44,9.5,43.6,249.9,291.6,259.1,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,61.3
-equilibrium skyrmion phenomena is currently emerging12–23.,3,5,45,9.5,43.6,258.0,280.1,269.6,0.0,8.0,0.0,AdvOT1ef757c0,"({'start': 52, 'end': 53, 'kind': 'sup'}, {'start': 53, 'end': 54, 'kind': 'sup'}, {'start': 54, 'end': 55, 'kind': 'sup'}, {'start': 55, 'end': 56, 'kind': 'sup'}, {'start': 56, 'end': 57, 'kind': 'sup'})",False,False,False,,False,91.0
+equilibrium skyrmion phenomena is currently emerging12–23.,3,5,45,9.5,43.6,258.0,280.1,269.6,0.0,8.0,0.0,AdvOT1ef757c0,"({'start': 52, 'end': 57, 'kind': 'sup'},)",False,False,False,,False,91.0
 It is of particular interest to drive skyrmions utilizing optical,3,6,46,9.5,53.1,270.8,291.6,280.0,9.5,12.9,0.0,AdvOT1ef757c0,(),False,False,False,,False,62.6
 "technologies. To date, several methods for the optical manip-",3,6,47,9.5,43.6,281.3,291.6,290.5,-9.5,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,97.1
-"ulation of magnetic order have been established24–28, and have",3,6,48,9.5,43.6,289.4,291.7,300.9,0.0,8.0,0.0,AdvOT1ef757c0,"({'start': 47, 'end': 48, 'kind': 'sup'}, {'start': 48, 'end': 49, 'kind': 'sup'}, {'start': 49, 'end': 50, 'kind': 'sup'}, {'start': 50, 'end': 51, 'kind': 'sup'}, {'start': 51, 'end': 52, 'kind': 'sup'})",False,False,False,,False,74.0
-"recently been extended to skyrmion hosts14,17–23. It is demon-",3,6,49,9.5,43.6,299.8,291.7,311.4,-0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 40, 'end': 41, 'kind': 'sup'}, {'start': 41, 'end': 42, 'kind': 'sup'}, {'start': 42, 'end': 43, 'kind': 'sup'}, {'start': 43, 'end': 44, 'kind': 'sup'}, {'start': 44, 'end': 45, 'kind': 'sup'}, {'start': 45, 'end': 46, 'kind': 'sup'}, {'start': 46, 'end': 47, 'kind': 'sup'}, {'start': 47, 'end': 48, 'kind': 'sup'})",False,False,False,,False,77.6
+"ulation of magnetic order have been established24–28, and have",3,6,48,9.5,43.6,289.4,291.7,300.9,0.0,8.0,0.0,AdvOT1ef757c0,"({'start': 47, 'end': 52, 'kind': 'sup'},)",False,False,False,,False,74.0
+"recently been extended to skyrmion hosts14,17–23. It is demon-",3,6,49,9.5,43.6,299.8,291.7,311.4,-0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 40, 'end': 48, 'kind': 'sup'},)",False,False,False,,False,77.6
 strated that coherent spin precession can be triggered in,3,6,50,9.5,43.6,312.7,291.7,321.8,-0.0,12.9,0.0,AdvOT1ef757c0,(),False,False,False,,False,76.2
-"skyrmion-host materials by ultrafast optical pulses14,23. The",3,6,51,9.5,43.6,321.6,291.7,332.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 51, 'end': 52, 'kind': 'sup'}, {'start': 52, 'end': 53, 'kind': 'sup'}, {'start': 53, 'end': 54, 'kind': 'sup'}, {'start': 54, 'end': 55, 'kind': 'sup'}, {'start': 55, 'end': 56, 'kind': 'sup'})",False,False,False,,False,105.0
+"skyrmion-host materials by ultrafast optical pulses14,23. The",3,6,51,9.5,43.6,321.6,291.7,332.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 51, 'end': 56, 'kind': 'sup'},)",False,False,False,,False,105.0
 excitation efficiency of coherent magnons depends on the geo-,3,6,52,9.5,43.6,333.6,291.7,342.8,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,84.5
 "metrical relation between the photoexcitation and spin ordering,",3,6,53,9.5,43.6,344.1,291.6,353.3,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,77.5
 "i.e., the coupling strength of the photoinduced magnetic pertur-",3,6,54,9.5,43.6,354.5,291.6,363.7,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,59.5
@@ -112,30 +112,30 @@ Magnetic properties and phase diagram of GaV4S8. GaV4S8 is a,3,8,60,9.5,303.6,30
 non-chiral polar crystal structure. The magnetic phase diagram of,3,9,62,9.5,303.6,325.6,552.6,334.7,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,345.7
 GaV4S8 is shown in Fig. 1a; below the Curie temperature of TC,3,9,63,9.5,303.6,336.0,551.7,345.9,0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 3, 'end': 4, 'kind': 'sub'}, {'start': 5, 'end': 6, 'kind': 'sub'}, {'start': 60, 'end': 61, 'kind': 'sub'}, {'start': 59, 'end': 60, 'kind': 'italic'})",False,False,False,,False,335.7
 "~13 K, the Cyc phase and SkL phase appear in addition to the FM",3,9,64,9.5,303.6,346.5,551.7,355.6,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,320.0
-phase33. The SkL phase in GaV4S8 extends over a wide region in,3,9,65,9.5,303.6,355.4,551.7,366.8,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 5, 'end': 6, 'kind': 'sup'}, {'start': 6, 'end': 7, 'kind': 'sup'}, {'start': 29, 'end': 30, 'kind': 'sub'}, {'start': 31, 'end': 32, 'kind': 'sub'})",False,False,False,,False,337.3
+phase33. The SkL phase in GaV4S8 extends over a wide region in,3,9,65,9.5,303.6,355.4,551.7,366.8,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 5, 'end': 7, 'kind': 'sup'}, {'start': 29, 'end': 30, 'kind': 'sub'}, {'start': 31, 'end': 32, 'kind': 'sub'})",False,False,False,,False,337.3
 "the phase diagram, which facilitate the study of the dynamical",3,9,66,9.5,303.6,367.4,551.7,376.6,-0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,319.5
 "properties of the skyrmions. Below ~44 K, a cooperative Jahn-",3,9,67,9.5,303.6,377.8,551.7,387.0,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,345.9
 Teller distortion along one of the cubic body diagonal axes drives,3,9,68,9.5,303.6,388.3,551.7,397.5,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,328.1
 "a transition from a cubic to polar rhombohedral structure,",3,9,69,9.5,303.6,398.7,551.6,407.8,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,313.7
 resulting in the formation of a submicron-thick lamella-type,3,9,70,9.5,303.6,409.2,551.6,418.4,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,341.8
-"multi-domain structure33,34. We note that in the sister com-",3,9,71,9.5,303.6,418.2,551.7,428.8,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 22, 'end': 23, 'kind': 'sup'}, {'start': 23, 'end': 24, 'kind': 'sup'}, {'start': 24, 'end': 25, 'kind': 'sup'}, {'start': 25, 'end': 26, 'kind': 'sup'}, {'start': 26, 'end': 27, 'kind': 'sup'})",False,False,False,,False,361.3
+"multi-domain structure33,34. We note that in the sister com-",3,9,71,9.5,303.6,418.2,551.7,428.8,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 22, 'end': 27, 'kind': 'sup'},)",False,False,False,,False,361.3
 "pound, GaV4Se8, the polar structural domain walls were recently",3,9,72,9.5,303.6,430.2,551.9,440.1,0.0,12.0,0.0,AdvOT1ef757c0,"({'start': 10, 'end': 11, 'kind': 'sub'}, {'start': 13, 'end': 14, 'kind': 'sub'})",False,False,False,,False,333.2
 reported to host twisted magnetic states different from those in,3,9,73,9.5,303.6,440.6,551.7,449.7,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,339.4
-the interior of the domains35. In the rhombohedral phase of,3,9,74,9.5,303.6,449.5,552.6,460.2,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 27, 'end': 28, 'kind': 'sup'}, {'start': 28, 'end': 29, 'kind': 'sup'})",False,False,False,,False,320.3
+the interior of the domains35. In the rhombohedral phase of,3,9,74,9.5,303.6,449.5,552.6,460.2,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 27, 'end': 29, 'kind': 'sup'},)",False,False,False,,False,320.3
 "GaV4S8, uniaxial anisotropy develops with the magnetic easy axis",3,9,75,9.5,303.6,461.5,551.7,471.4,-0.0,12.0,0.0,AdvOT1ef757c0,"({'start': 3, 'end': 4, 'kind': 'sub'}, {'start': 5, 'end': 6, 'kind': 'sub'})",False,False,False,,False,337.0
 "parallel to the polar rhombohedral axes, being either of the cubic",3,9,76,9.5,303.6,472.0,551.7,481.2,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,334.0
-"<111> axes33,34,36. The temperature dependence of this aniso-",3,9,77,9.5,303.6,480.9,551.7,491.5,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 10, 'end': 11, 'kind': 'sup'}, {'start': 11, 'end': 12, 'kind': 'sup'}, {'start': 12, 'end': 13, 'kind': 'sup'}, {'start': 13, 'end': 14, 'kind': 'sup'}, {'start': 14, 'end': 15, 'kind': 'sup'}, {'start': 15, 'end': 16, 'kind': 'sup'}, {'start': 16, 'end': 17, 'kind': 'sup'}, {'start': 17, 'end': 18, 'kind': 'sup'})",False,False,False,,False,331.9
+"<111> axes33,34,36. The temperature dependence of this aniso-",3,9,77,9.5,303.6,480.9,551.7,491.5,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 10, 'end': 18, 'kind': 'sup'},)",False,False,False,,False,331.9
 tropy has been investigated by electron spin resonance (ESR),3,9,78,9.5,303.6,492.9,551.7,502.1,-0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,328.6
 "spectroscopy below the magnetic ordering temperature, TC ~13",3,9,79,9.5,303.6,503.3,551.7,513.2,0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 55, 'end': 56, 'kind': 'sub'}, {'start': 54, 'end': 55, 'kind': 'italic'})",False,False,False,,False,355.9
 "Furthermore, laser-based time-resolved studies also shed light",3,10,80,9.5,53.1,406.9,291.7,416.0,-250.5,-96.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,106.8
 on the thermal properties of the spin system through the obser-,3,10,81,9.5,43.6,417.3,291.6,426.4,-9.5,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,56.6
-"vation of incoherent relaxation dynamics24,29,30. The ability to",3,10,82,9.5,43.6,426.2,291.7,436.9,-0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 40, 'end': 41, 'kind': 'sup'}, {'start': 41, 'end': 42, 'kind': 'sup'}, {'start': 42, 'end': 43, 'kind': 'sup'}, {'start': 43, 'end': 44, 'kind': 'sup'}, {'start': 44, 'end': 45, 'kind': 'sup'}, {'start': 45, 'end': 46, 'kind': 'sup'}, {'start': 46, 'end': 47, 'kind': 'sup'}, {'start': 47, 'end': 48, 'kind': 'sup'})",False,False,False,,False,71.5
+"vation of incoherent relaxation dynamics24,29,30. The ability to",3,10,82,9.5,43.6,426.2,291.7,436.9,-0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 40, 'end': 48, 'kind': 'sup'},)",False,False,False,,False,71.5
 "control thermal currents is of paramount importance, especially",3,10,83,9.5,43.6,438.3,291.8,447.4,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,74.2
 for realizing prospective high-density spintronic information,3,10,84,9.5,43.6,448.7,291.6,457.9,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,60.7
 processing units. Investigations into means to control heat flow in,3,10,85,9.5,43.6,459.2,291.7,468.3,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,85.7
-magnetic systems gave rise to the field of spin caloritronics31. For,3,10,86,9.5,43.6,468.1,291.6,478.8,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 61, 'end': 62, 'kind': 'sup'}, {'start': 62, 'end': 63, 'kind': 'sup'})",False,False,False,,False,80.6
+magnetic systems gave rise to the field of spin caloritronics31. For,3,10,86,9.5,43.6,468.1,291.6,478.8,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 61, 'end': 63, 'kind': 'sup'},)",False,False,False,,False,80.6
 "example, a heat valve effect has been demonstrated in sandwich",3,10,87,9.5,43.6,480.1,291.6,489.2,-0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,80.4
-nanostructures with ferromagnetic and non-magnetic layers32. As,3,10,88,9.5,43.6,489.0,291.7,499.7,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 57, 'end': 58, 'kind': 'sup'}, {'start': 58, 'end': 59, 'kind': 'sup'})",False,False,False,,False,102.3
+nanostructures with ferromagnetic and non-magnetic layers32. As,3,10,88,9.5,43.6,489.0,291.7,499.7,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 57, 'end': 59, 'kind': 'sup'},)",False,False,False,,False,102.3
 "mentioned earlier, the nature of magnon modes is modified by",3,10,89,9.5,43.6,501.0,291.9,510.2,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,88.0
 a bc,3,11,90,10.4,53.2,526.0,406.3,533.6,9.6,25.0,700.0,Arial-BoldMT,"({'start': 0, 'end': 1, 'kind': 'bold'}, {'start': 2, 'end': 4, 'kind': 'bold'})",False,False,False,,False,252.2
 0,3,12,91,8.6,412.9,528.0,417.6,535.9,359.7,1.9,0.0,ArialMT,"({'start': 0, 'end': 1, 'kind': 'sub'},)",False,False,False,,False,
@@ -315,33 +315,33 @@ Temperature (K),4,60,99,9.8,461.1,278.1,532.7,287.3,350.9,-1.5,0.0,ArialMT,(),Fa
 "blue-shaded areas are guides to the eye indicating where the magnetic phase transition occurs. e, f Temperature dependence of the frequency and lifetime",4,62,102,8.0,43.6,319.5,551.7,326.7,-0.0,11.0,9.4,AdvOTea1a7398,"({'start': 95, 'end': 96, 'kind': 'bold'}, {'start': 98, 'end': 99, 'kind': 'bold'})",False,False,False,,False,86.0
 "of the coherent oscillation, with the magnetic field fixed at 30 mT (60 mT) for the Cyc (SkL) phase. Error bars are the standard deviation of the fitting",4,62,103,8.0,43.6,329.4,550.1,337.3,0.0,9.9,0.0,AdvOTea1a7398,(),False,False,False,,False,52.7
 parameters.,4,62,104,8.0,43.6,340.5,82.8,347.6,0.0,11.0,0.0,AdvOTea1a7398,(),False,False,False,,False,
-K36. It was also demonstrated that the uniaxial anisotropy has a,4,63,105,9.5,43.6,359.0,291.6,369.7,-0.0,18.5,0.0,AdvOT1ef757c0,"({'start': 1, 'end': 2, 'kind': 'sup'}, {'start': 2, 'end': 3, 'kind': 'sup'})",False,False,False,,False,62.4
+K36. It was also demonstrated that the uniaxial anisotropy has a,4,63,105,9.5,43.6,359.0,291.6,369.7,-0.0,18.5,0.0,AdvOT1ef757c0,"({'start': 1, 'end': 3, 'kind': 'sup'},)",False,False,False,,False,62.4
 strong impact on the stability range of the SkL phase in lacunar,4,63,106,9.5,43.6,371.0,291.6,380.1,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,70.8
-"spinels33,34,37,38, and specific to GaV4S8 it confines the orientation",4,63,107,9.5,43.6,379.9,291.7,391.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 7, 'end': 8, 'kind': 'sup'}, {'start': 8, 'end': 9, 'kind': 'sup'}, {'start': 9, 'end': 10, 'kind': 'sup'}, {'start': 10, 'end': 11, 'kind': 'sup'}, {'start': 11, 'end': 12, 'kind': 'sup'}, {'start': 12, 'end': 13, 'kind': 'sup'}, {'start': 13, 'end': 14, 'kind': 'sup'}, {'start': 14, 'end': 15, 'kind': 'sup'}, {'start': 15, 'end': 16, 'kind': 'sup'}, {'start': 16, 'end': 17, 'kind': 'sup'}, {'start': 17, 'end': 18, 'kind': 'sup'}, {'start': 39, 'end': 40, 'kind': 'sub'}, {'start': 41, 'end': 42, 'kind': 'sub'})",False,False,False,,False,107.7
-"of the skyrmion tubes along the easy axis33,37.",4,63,108,9.5,43.6,390.3,221.9,401.0,-0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 41, 'end': 42, 'kind': 'sup'}, {'start': 42, 'end': 43, 'kind': 'sup'}, {'start': 43, 'end': 44, 'kind': 'sup'}, {'start': 44, 'end': 45, 'kind': 'sup'}, {'start': 45, 'end': 46, 'kind': 'sup'})",False,False,False,,False,54.3
+"spinels33,34,37,38, and specific to GaV4S8 it confines the orientation",4,63,107,9.5,43.6,379.9,291.7,391.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 7, 'end': 18, 'kind': 'sup'}, {'start': 39, 'end': 40, 'kind': 'sub'}, {'start': 41, 'end': 42, 'kind': 'sub'})",False,False,False,,False,107.7
+"of the skyrmion tubes along the easy axis33,37.",4,63,108,9.5,43.6,390.3,221.9,401.0,-0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 41, 'end': 46, 'kind': 'sup'},)",False,False,False,,False,54.3
 "process, Δθ shows a relatively slow demagnetization, and an even",4,64,109,9.5,303.6,359.8,551.7,369.8,260.0,-30.6,0.0,AdvOT1ef757c0,"({'start': 10, 'end': 11, 'kind': 'italic'},)",False,False,False,,False,336.2
 slower subsequent remagnetization. The demagnetization and,4,64,110,9.5,303.6,371.0,551.7,380.1,-0.0,11.2,0.0,AdvOT1ef757c0,(),False,False,False,,False,333.3
 remagnetization processes also occur in the paramagnetic phase,4,64,111,9.5,303.6,381.5,551.7,390.6,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,368.2
 "slightly above TC. Because GaV4S8 is a semiconductor, the",4,64,112,9.5,303.6,391.9,551.7,401.8,0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 16, 'end': 17, 'kind': 'sub'}, {'start': 30, 'end': 31, 'kind': 'sub'}, {'start': 32, 'end': 33, 'kind': 'sub'}, {'start': 15, 'end': 16, 'kind': 'italic'})",False,False,False,,False,336.8
 demagnetization process is completed in a relatively slow time-,4,64,113,9.5,303.6,402.4,551.7,411.5,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,369.9
 "scale of ~200–400 ps, as widely observed in semiconductor",4,64,114,9.5,303.6,411.7,551.6,422.0,0.0,9.3,0.0,AdvOT1ef757c0,(),False,False,False,,False,327.7
-"magnets24. In general, in semiconductors this slow demagneti-",4,64,115,9.5,303.6,421.7,551.7,432.5,0.0,10.1,0.0,AdvOT1ef757c0,"({'start': 7, 'end': 8, 'kind': 'sup'}, {'start': 8, 'end': 9, 'kind': 'sup'})",False,False,False,,False,348.6
+"magnets24. In general, in semiconductors this slow demagneti-",4,64,115,9.5,303.6,421.7,551.7,432.5,0.0,10.1,0.0,AdvOT1ef757c0,"({'start': 7, 'end': 9, 'kind': 'sup'},)",False,False,False,,False,348.6
 zation dynamics is understood in terms of spin-lattice thermali-,4,64,116,9.5,303.6,433.7,551.7,442.9,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,330.1
 "zation, which takes place after the rapid heating of the lattice",4,64,117,9.5,303.6,444.2,551.7,453.4,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,333.2
 system due to an efficient energy transfer from the electron sys-,4,64,118,9.5,303.6,454.6,551.7,463.8,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,332.5
-tem to the lattice system24. An interesting observation is that at,4,64,119,9.5,303.6,463.6,551.7,474.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 25, 'end': 26, 'kind': 'sup'}, {'start': 26, 'end': 27, 'kind': 'sup'})",False,False,False,,False,321.4
+tem to the lattice system24. An interesting observation is that at,4,64,119,9.5,303.6,463.6,551.7,474.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 25, 'end': 27, 'kind': 'sup'},)",False,False,False,,False,321.4
 11.5 K and at a low magnetic field Δθ changes sign and takes a,4,64,120,9.5,303.6,474.8,551.7,484.9,-0.0,11.2,0.0,AdvOT1ef757c0,"({'start': 36, 'end': 37, 'kind': 'italic'},)",False,False,False,,False,321.2
 "positive value, indicating that magnetization is enhanced by the",4,64,121,9.5,303.6,486.1,551.6,495.2,-0.0,11.2,0.0,AdvOT1ef757c0,(),False,False,False,,False,336.2
 photoexcitation. The origin of this lies in the peak structure of,4,64,122,9.5,303.6,496.5,552.6,505.6,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,368.7
 magnetic susceptibility around the phase boundary between the,4,64,123,9.5,303.6,507.0,551.6,516.1,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,341.6
-"Cyc and paramagnetic phases23,42. In addition to these incoherent",4,64,124,9.5,303.6,515.9,551.7,526.6,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 27, 'end': 28, 'kind': 'sup'}, {'start': 28, 'end': 29, 'kind': 'sup'}, {'start': 29, 'end': 30, 'kind': 'sup'}, {'start': 30, 'end': 31, 'kind': 'sup'}, {'start': 31, 'end': 32, 'kind': 'sup'})",False,False,False,,False,320.3
+"Cyc and paramagnetic phases23,42. In addition to these incoherent",4,64,124,9.5,303.6,515.9,551.7,526.6,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 27, 'end': 32, 'kind': 'sup'},)",False,False,False,,False,320.3
 "spin dynamics, a clear oscillatory structure appears in the mag-",4,64,125,9.5,303.6,527.9,551.7,537.1,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,323.1
 "netically ordered phase with a typical period of 100–300 ps, i.e., in",4,64,126,9.5,303.6,537.2,551.7,547.5,0.0,9.3,0.0,AdvOT1ef757c0,(),False,False,False,,False,337.5
 the few GHz range. The excitation mechanism of this coherent,4,64,127,9.5,303.6,548.8,551.7,558.0,0.0,11.6,0.0,AdvOT1ef757c0,(),False,False,False,,False,319.1
 collective spin motion has been assigned to the ultrafast photo-,4,64,128,9.5,303.6,559.2,551.7,568.4,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,342.0
 induced modulation of the magnetocrystalline anisotropy of,4,64,129,9.5,303.6,569.7,552.6,578.9,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,339.8
 GaV4S8,4,64,130,9.5,303.6,580.2,332.3,590.1,0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 3, 'end': 4, 'kind': 'sub'}, {'start': 5, 'end': 6, 'kind': 'sub'})",False,False,False,,False,
-23.,4,64,131,9.5,332.3,578.7,341.6,589.3,28.7,-1.5,0.0,AdvOT1ef757c0,"({'start': 0, 'end': 1, 'kind': 'sup'}, {'start': 1, 'end': 2, 'kind': 'sup'})",False,False,False,,False,
+23.,4,64,131,9.5,332.3,578.7,341.6,589.3,28.7,-1.5,0.0,AdvOT1ef757c0,"({'start': 0, 'end': 2, 'kind': 'sup'},)",False,False,False,,False,
 The comprehensive set of the Δθ traces clearly shows that the,4,64,132,9.5,313.1,589.9,551.7,599.9,-19.2,11.2,0.0,AdvOT1ef757c0,"({'start': 30, 'end': 31, 'kind': 'italic'},)",False,False,False,,False,330.9
 nature of the coherent and incoherent spin dynamics changes,4,64,133,9.5,303.6,601.1,551.7,610.2,-9.5,11.2,0.0,AdvOT1ef757c0,(),False,False,False,,False,332.4
 character depending on the location in the magnetic phase,4,64,134,9.5,303.6,611.6,551.7,620.7,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,344.2
@@ -365,7 +365,7 @@ directions being the magnetic easy axis of the four possible,4,65,150,9.5,43.6,4
 trMOKE signal. The experiments were performed with a,4,65,152,9.5,43.6,465.1,291.6,474.3,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,84.2
 "Yb:KGW regenerative amplified laser as main light source, which",4,65,153,9.5,43.6,475.6,291.6,484.7,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,81.1
 provides higher pulse energy with lower repetition rate (100 kHz),4,65,154,9.5,43.6,486.1,291.6,495.2,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,78.3
-compared to the setup in our previous work23. This enables,4,65,155,9.5,43.6,495.0,291.6,505.6,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 42, 'end': 43, 'kind': 'sup'}, {'start': 43, 'end': 44, 'kind': 'sup'})",False,False,False,,False,86.3
+compared to the setup in our previous work23. This enables,4,65,155,9.5,43.6,495.0,291.6,505.6,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 42, 'end': 44, 'kind': 'sup'},)",False,False,False,,False,86.3
 stronger photoexcitation while minimizing heat accumulation in,4,65,156,9.5,43.6,507.0,291.7,516.1,-0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,78.1
 the sample. The experiments have been performed in the regime,4,65,157,9.5,43.6,517.4,291.6,526.6,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,58.3
 where the response is linear in pump fluence (~30 μJ/cm2 on the,4,65,158,9.5,43.6,526.3,291.7,537.2,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 55, 'end': 56, 'kind': 'sup'}, {'start': 50, 'end': 51, 'kind': 'italic'})",False,False,False,,False,69.2
@@ -373,7 +373,7 @@ where the response is linear in pump fluence (~30 μJ/cm2 on the,4,65,158,9.5,43
 "(800 nm, 40 fs) and visible pulses (515 nm, 270 fs) were used,",4,65,160,9.5,43.6,548.8,291.6,557.9,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,62.3
 "respectively. The pump pulse was linearly polarized, with the",4,65,161,9.5,43.6,559.2,291.7,568.4,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,94.3
 photon energy (1.55 eV) well above the GaV4S8 band gap of,4,65,162,9.5,43.6,569.7,292.5,579.6,0.0,10.5,0.0,AdvOT1ef757c0,"({'start': 42, 'end': 43, 'kind': 'sub'}, {'start': 44, 'end': 45, 'kind': 'sub'})",False,False,False,,False,75.9
-"~0.35 eV39,40.",4,65,163,9.5,43.6,578.7,95.4,589.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 8, 'end': 9, 'kind': 'sup'}, {'start': 9, 'end': 10, 'kind': 'sup'}, {'start': 10, 'end': 11, 'kind': 'sup'}, {'start': 11, 'end': 12, 'kind': 'sup'}, {'start': 12, 'end': 13, 'kind': 'sup'})",False,False,False,,False,66.6
+"~0.35 eV39,40.",4,65,163,9.5,43.6,578.7,95.4,589.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 8, 'end': 13, 'kind': 'sup'},)",False,False,False,,False,66.6
 Coherent spin precession. Figures 1b–e show the photoinduced,4,66,164,9.5,43.6,604.5,291.6,614.8,0.0,25.8,284.7,AdvOT1ef757c0,"({'start': 0, 'end': 24, 'kind': 'bold'},)",False,False,False,,False,83.4
 "transient change of the Kerr rotation angle of the probe pulse, Δθ,",4,66,165,9.5,43.6,615.3,291.7,625.3,-0.0,10.8,0.0,AdvOT1ef757c0,"({'start': 65, 'end': 66, 'kind': 'italic'},)",False,False,False,,False,79.4
 for the magnetic fields ranging from 20–150 mT and four fixed,4,66,166,9.5,43.6,625.4,291.6,635.7,-0.0,10.1,0.0,AdvOT1ef757c0,(),False,False,False,,False,58.1
@@ -386,7 +386,7 @@ temperatures below TC as can be seen in Figs. 1b-1d. This initial,4,66,172,9.5,4
 fast demagnetization stems from the photoexcited carrier,4,66,173,9.5,43.6,699.7,291.6,708.9,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,64.6
 "relaxation process, where magnons are created either through",4,66,174,9.5,43.6,710.2,291.6,719.4,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,85.8
 direct electron-magnon scattering or by the phonons emitted,4,66,175,9.5,43.6,720.6,291.7,729.8,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,70.1
-during non-radiative carrier relaxation process41. After this initial,4,66,176,9.5,43.6,729.6,291.7,740.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 47, 'end': 48, 'kind': 'sup'}, {'start': 48, 'end': 49, 'kind': 'sup'})",False,False,False,,False,71.2
+during non-radiative carrier relaxation process41. After this initial,4,66,176,9.5,43.6,729.6,291.7,740.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 47, 'end': 49, 'kind': 'sup'},)",False,False,False,,False,71.2
 NATURE COMMUNICATIONS | (2022) 13:3212 | https://doi.org/10.1038/s41467-022-30829-z | www.nature.com/naturecommunications 3,4,67,177,6.7,43.6,751.1,551.7,759.3,-0.0,21.5,5.8,AdvOTea1a7398,"({'start': 122, 'end': 123, 'kind': 'bold'},)",False,False,False,,False,70.8
 ARTICLE NATURE COMMUNICATIONS | https://doi.org/10.1038/s41467-022-30829-z,5,1,1,8.0,43.6,17.5,551.7,30.0,,,0.0,AdvOTea1a7398,(),False,False,False,,False,285.7
 300–500 ps as seen in the traces at 30 mT and 50 mT. The trace at,5,2,2,9.5,303.6,50.0,551.7,60.3,260.0,32.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,337.5
@@ -399,13 +399,13 @@ dependence of the oscillation frequency is shown in Fig. 2c. At,5,3,8,9.5,43.6,6
 "low magnetic fields in the Cyc phase, the frequency of the",5,3,9,9.5,43.6,72.1,291.7,81.2,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,62.5
 "oscillation lies around ~4.7 GHz, which drops to ~3.5 GHz near",5,3,10,9.5,43.6,82.6,291.7,91.7,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,85.5
 "the phase transition to the SkL phase. These frequencies, which",5,3,11,9.5,43.6,93.1,291.6,102.2,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,58.9
-"have also been observed in the ESR experiments43, correspond to",5,3,12,9.5,43.6,101.9,291.7,112.6,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 46, 'end': 47, 'kind': 'sup'}, {'start': 47, 'end': 48, 'kind': 'sup'})",False,False,False,,False,63.7
+"have also been observed in the ESR experiments43, correspond to",5,3,12,9.5,43.6,101.9,291.7,112.6,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 46, 'end': 48, 'kind': 'sup'},)",False,False,False,,False,63.7
 "the low-frequency collective mode in the Cyc phase, and to the",5,3,13,9.5,43.6,114.0,291.7,123.1,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,58.9
 "skyrmion breathing mode in the SkL phase, respectively. Further",5,3,14,9.5,43.6,124.4,291.6,133.6,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,82.4
 increase of the magnetic field finally causes the transition to the,5,3,15,9.5,43.6,134.9,291.7,144.1,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,77.3
 frequency AC susceptibility measurement where an extremely,5,4,16,9.5,303.6,103.5,551.8,112.6,260.0,-31.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,345.7
 slow spin dynamics appears in the vicinity of the phase,5,4,17,9.5,303.6,114.0,551.7,123.1,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,327.5
-boundaries48.,5,4,18,9.5,303.6,122.9,354.8,133.5,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 10, 'end': 11, 'kind': 'sup'}, {'start': 11, 'end': 12, 'kind': 'sup'})",False,False,False,,False,
+boundaries48.,5,4,18,9.5,303.6,122.9,354.8,133.5,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 10, 'end': 12, 'kind': 'sup'},)",False,False,False,,False,
 The lifetime of the coherent oscillation at T = 10 K is around,5,4,19,9.5,313.1,132.7,551.7,144.0,9.5,9.8,0.0,AdvOT1ef757c0,"({'start': 44, 'end': 45, 'kind': 'italic'},)",False,False,False,,False,331.6
 "200 ps, without significant variations for different phases [see",5,4,20,9.5,303.6,145.3,551.6,154.5,-9.5,12.7,0.0,AdvOT1ef757c0,(),False,False,False,,False,318.5
 "also supplementary information]. On the other hand, Δθ traces",5,4,21,9.5,303.6,155.1,551.7,165.1,0.0,9.7,0.0,AdvOT1ef757c0,"({'start': 53, 'end': 54, 'kind': 'italic'},)",False,False,False,,False,322.4
@@ -415,7 +415,7 @@ at T = 11.5 K. The temperature dependence of the lifetimes at fixed,5,4,23,9.5,3
 "becoming shorter upon increasing temperature, both for the Cyc",5,4,25,9.5,303.6,197.7,551.6,206.8,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,343.2
 "FM phase around 100 mT, which is manifested in a substantially",5,5,26,9.5,43.6,145.3,291.8,154.5,-260.0,-52.3,0.0,AdvOT1ef757c0,(),False,False,False,,False,59.8
 higher-frequency (~13.5 GHz) coherent oscillation corresponding,5,5,27,9.5,43.6,155.8,291.7,165.0,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,110.8
-to the ferromagnetic resonance in the FM phase44.,5,5,28,9.5,43.6,164.7,239.3,175.4,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 46, 'end': 47, 'kind': 'sup'}, {'start': 47, 'end': 48, 'kind': 'sup'})",False,False,False,,False,54.3
+to the ferromagnetic resonance in the FM phase44.,5,5,28,9.5,43.6,164.7,239.3,175.4,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 46, 'end': 48, 'kind': 'sup'},)",False,False,False,,False,54.3
 A distinct feature of the skyrmion phase is observed in the,5,6,29,9.5,53.1,176.7,291.7,185.9,9.5,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,63.8
 amplitude of the coherent oscillation. Figure 2d shows the,5,6,30,9.5,43.6,187.2,291.7,196.3,-9.5,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,87.9
 "magnetic-field dependence of the amplitude, where a drastic",5,6,31,9.5,43.6,197.7,291.7,206.8,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,103.1
@@ -424,7 +424,7 @@ amplitude in the SkL phase can be attributed to the efficient,5,6,33,9.5,43.6,21
 excitation of the breathing (BR) mode of the skyrmions. Due to,5,6,34,9.5,43.6,229.0,291.7,238.2,-0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,83.8
 "the magnetocrystalline anisotropy, skyrmion tubes in GaV4S8",5,6,35,9.5,43.6,239.5,291.7,249.4,0.0,10.5,0.0,AdvOT1ef757c0,"({'start': 56, 'end': 57, 'kind': 'sub'}, {'start': 58, 'end': 59, 'kind': 'sub'})",False,False,False,,False,60.5
 keep co-aligned with the easy axis and do not follow the,5,6,36,9.5,43.6,249.9,291.7,259.1,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,67.1
-"orientation of the magnetic field33. In addition, anisotropy also",5,6,37,9.5,43.6,258.9,291.6,269.6,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 33, 'end': 34, 'kind': 'sup'}, {'start': 34, 'end': 35, 'kind': 'sup'})",False,False,False,,False,89.2
+"orientation of the magnetic field33. In addition, anisotropy also",5,6,37,9.5,43.6,258.9,291.6,269.6,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 33, 'end': 35, 'kind': 'sup'},)",False,False,False,,False,89.2
 "affects the skyrmion core size. In the SkL phase, the spin system",5,6,38,9.5,43.6,270.8,291.7,280.0,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,70.5
 "acquires a collective motion of the skyrmion BR mode,",5,6,39,9.5,43.6,281.3,291.6,290.5,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,82.3
 "and SkL phases. Finally, we note that, while the frequency of the",5,7,40,9.5,303.6,208.1,551.7,217.2,260.0,-73.2,0.0,AdvOT1ef757c0,(),False,False,False,,False,321.1
@@ -433,14 +433,14 @@ coherent oscillation in the SkL phase is fairly temperature,5,7,41,9.5,303.6,218
 lower temperatures (see Fig. 2e). This may seem counterintuitive,5,8,43,9.5,303.6,239.5,551.7,248.7,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,327.8
 from the naive expectation that the frequency should scale with the,5,8,44,9.5,303.6,249.9,551.6,259.1,-0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,324.4
 "magnetization. The Cyc phase, however, has two collective modes",5,8,45,9.5,303.6,260.4,551.7,269.6,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,360.5
-"(±Q modes)49,50 which are split into a lower-frequency (lf) and",5,8,46,9.5,303.6,269.4,551.6,280.0,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 10, 'end': 11, 'kind': 'sup'}, {'start': 11, 'end': 12, 'kind': 'sup'}, {'start': 12, 'end': 13, 'kind': 'sup'}, {'start': 13, 'end': 14, 'kind': 'sup'}, {'start': 14, 'end': 15, 'kind': 'sup'}, {'start': 2, 'end': 3, 'kind': 'italic'})",False,False,False,,False,323.0
+"(±Q modes)49,50 which are split into a lower-frequency (lf) and",5,8,46,9.5,303.6,269.4,551.6,280.0,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 10, 'end': 15, 'kind': 'sup'}, {'start': 2, 'end': 3, 'kind': 'italic'})",False,False,False,,False,323.0
 "higher-frequency (hf) mode, of which only the lowest mode is",5,9,47,9.5,303.6,281.3,551.7,290.5,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,370.4
-efficiently excited in this experiment23. The splitting of these modes,5,9,48,9.5,303.6,290.3,551.7,300.9,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 38, 'end': 39, 'kind': 'sup'}, {'start': 39, 'end': 40, 'kind': 'sup'})",False,False,False,,False,341.3
-"is due to dipole interaction and/or magnetic anisotropy49,50, which",5,9,49,9.5,303.6,300.7,551.7,311.4,0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 55, 'end': 56, 'kind': 'sup'}, {'start': 56, 'end': 57, 'kind': 'sup'}, {'start': 57, 'end': 58, 'kind': 'sup'}, {'start': 58, 'end': 59, 'kind': 'sup'}, {'start': 59, 'end': 60, 'kind': 'sup'})",False,False,False,,False,312.4
+efficiently excited in this experiment23. The splitting of these modes,5,9,48,9.5,303.6,290.3,551.7,300.9,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 38, 'end': 40, 'kind': 'sup'},)",False,False,False,,False,341.3
+"is due to dipole interaction and/or magnetic anisotropy49,50, which",5,9,49,9.5,303.6,300.7,551.7,311.4,0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 55, 'end': 60, 'kind': 'sup'},)",False,False,False,,False,312.4
 accompanied by the oscillating magnetization components along,5,10,50,9.5,43.6,291.8,291.8,300.9,-260.0,-8.9,0.0,AdvOT1ef757c0,(),False,False,False,,False,96.5
-"the skyrmion tube direction45,46. On the other hand, the coherent",5,10,51,9.5,43.6,300.7,291.6,311.4,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 27, 'end': 28, 'kind': 'sup'}, {'start': 28, 'end': 29, 'kind': 'sup'}, {'start': 29, 'end': 30, 'kind': 'sup'}, {'start': 30, 'end': 31, 'kind': 'sup'}, {'start': 31, 'end': 32, 'kind': 'sup'})",False,False,False,,False,57.8
+"the skyrmion tube direction45,46. On the other hand, the coherent",5,10,51,9.5,43.6,300.7,291.6,311.4,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 27, 'end': 32, 'kind': 'sup'},)",False,False,False,,False,57.8
 spin precession is triggered by the photoinduced quench of the,5,10,52,9.5,43.6,312.7,291.7,321.8,-0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,63.2
-"magnetocrystalline anisotropy23, as well as by the change of the g-",5,10,53,9.5,43.6,321.6,291.6,332.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 29, 'end': 30, 'kind': 'sup'}, {'start': 30, 'end': 31, 'kind': 'sup'}, {'start': 65, 'end': 66, 'kind': 'italic'})",False,False,False,,False,117.1
+"magnetocrystalline anisotropy23, as well as by the change of the g-",5,10,53,9.5,43.6,321.6,291.6,332.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 29, 'end': 31, 'kind': 'sup'}, {'start': 65, 'end': 66, 'kind': 'italic'})",False,False,False,,False,117.1
 tensor as the Jahn–Teller distortion is diminished by the,5,10,54,9.5,43.6,332.5,291.7,342.8,0.0,10.8,0.0,AdvOT1ef757c0,(),False,False,False,,False,74.0
 both increase toward lower temperature and hence push the lf-mode,5,11,55,9.5,303.6,312.7,551.8,321.8,260.0,-19.8,0.0,AdvOT1ef757c0,(),False,False,False,,False,322.5
 to the lower frequency at lower temperature.,5,11,56,9.5,303.6,323.2,469.1,332.3,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,314.0
@@ -455,7 +455,7 @@ Remagnetization dynamics. The coherent spin precession,5,13,64,9.5,303.6,354.5,5
 observed above shows a signature of phase coexistence across the,5,13,65,9.5,303.6,365.0,551.6,374.2,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,339.8
 magnetic phase transitions in GaV4S8. This observation indicates,5,13,66,9.5,303.6,375.4,551.7,385.3,0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 33, 'end': 34, 'kind': 'sub'}, {'start': 35, 'end': 36, 'kind': 'sub'})",False,False,False,,False,340.9
 the formation of magnetic domain walls in the course of phase,5,13,67,9.5,303.6,385.9,551.7,395.1,-0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,319.0
-"transitions, which will also exist inside the SkL/Cyc phases2,47. In",5,13,68,9.5,303.6,394.9,551.7,405.5,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 60, 'end': 61, 'kind': 'sup'}, {'start': 61, 'end': 62, 'kind': 'sup'}, {'start': 62, 'end': 63, 'kind': 'sup'}, {'start': 63, 'end': 64, 'kind': 'sup'})",False,False,False,,False,348.4
+"transitions, which will also exist inside the SkL/Cyc phases2,47. In",5,13,68,9.5,303.6,394.9,551.7,405.5,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 60, 'end': 64, 'kind': 'sup'},)",False,False,False,,False,348.4
 "connection with this, the incoherent remagnetization dynamics",5,13,69,9.5,303.6,406.9,551.7,416.0,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,349.6
 shows an interesting behavior. A quick inspection of the Δθ traces,5,13,70,9.5,303.6,416.5,551.7,426.6,0.0,9.7,0.0,AdvOT1ef757c0,"({'start': 58, 'end': 59, 'kind': 'italic'},)",False,False,False,,False,329.0
 in Fig. 1 reveals that the remagnetization dynamics is slower at,5,13,71,9.5,303.6,427.8,551.7,436.9,-0.0,11.2,0.0,AdvOT1ef757c0,(),False,False,False,,False,314.8
@@ -479,7 +479,7 @@ the Cyc to SkL phase transition. It saturates with a maximum,5,14,87,9.5,43.6,43
 the system approaches the FM phase. This behavior reflects phase,5,14,89,9.5,43.6,459.2,291.7,468.3,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,57.8
 "coexistence near the magnetic phase boundaries, i.e., when",5,14,90,9.5,43.6,469.6,291.7,478.8,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,92.6
 "entering the SkL phase, skyrmions are created in the form of",5,15,91,9.5,43.6,480.1,292.5,489.3,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,79.2
-"islands inside the Cyc (FM) phase2,47. As the system approaches",5,15,92,9.5,43.6,489.0,291.6,499.7,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 33, 'end': 34, 'kind': 'sup'}, {'start': 34, 'end': 35, 'kind': 'sup'}, {'start': 35, 'end': 36, 'kind': 'sup'}, {'start': 36, 'end': 37, 'kind': 'sup'})",False,False,False,,False,72.6
+"islands inside the Cyc (FM) phase2,47. As the system approaches",5,15,92,9.5,43.6,489.0,291.6,499.7,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 33, 'end': 37, 'kind': 'sup'},)",False,False,False,,False,72.6
 "the center of the SkL phase, the fraction of the skyrmion phase",5,15,93,9.5,43.6,501.0,291.7,510.2,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,58.8
 "increases, in other words the system becomes more “pure” SkL",5,15,94,9.5,43.6,510.3,291.7,520.6,0.0,9.3,0.0,AdvOT1ef757c0,(),False,False,False,,False,83.2
 "phase, which can be observed in the enhanced and eventually",5,16,95,9.5,43.6,521.9,291.8,531.1,0.0,11.6,0.0,AdvOT1ef757c0,(),False,False,False,,False,71.4
@@ -530,11 +530,11 @@ to the total phonon scattering rate is expected to be limited in,6,4,13,9.5,303.
 GaV4S8. Due to the modest magnitude of magnetostriction in,6,4,14,9.5,303.6,145.3,551.7,155.2,0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 3, 'end': 4, 'kind': 'sub'}, {'start': 5, 'end': 6, 'kind': 'sub'})",False,False,False,,False,338.5
 "GaV4S8, magnetization-induced structural distortions are tiny. In",6,4,15,9.5,303.6,155.8,551.7,165.7,-0.0,10.5,0.0,AdvOT1ef757c0,"({'start': 3, 'end': 4, 'kind': 'sub'}, {'start': 5, 'end': 6, 'kind': 'sub'})",False,False,False,,False,337.7
 "contrast, the Jahn–Teller distortion associated with the cubic to",6,4,16,9.5,303.6,165.1,551.7,175.4,0.0,9.3,0.0,AdvOT1ef757c0,(),False,False,False,,False,339.3
-rhombohedral structural transition at TJT ~44 K are more drastic.,6,4,17,9.5,303.6,176.7,551.7,186.6,0.0,11.6,0.0,AdvOT1ef757c0,"({'start': 39, 'end': 40, 'kind': 'sub'}, {'start': 40, 'end': 41, 'kind': 'sub'}, {'start': 38, 'end': 39, 'kind': 'italic'})",False,False,False,,False,359.1
+rhombohedral structural transition at TJT ~44 K are more drastic.,6,4,17,9.5,303.6,176.7,551.7,186.6,0.0,11.6,0.0,AdvOT1ef757c0,"({'start': 39, 'end': 41, 'kind': 'sub'}, {'start': 38, 'end': 39, 'kind': 'italic'})",False,False,False,,False,359.1
 This is confirmed by the fact that the polarization change across the,6,4,18,9.5,303.6,187.2,551.7,196.3,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,322.3
 magnetic phase transition is only ~0.1 % compared to that of the,6,4,19,9.5,303.6,197.7,551.6,206.8,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,340.1
-structural transition across TJT,6,4,20,9.5,303.6,208.1,414.7,218.0,0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 30, 'end': 31, 'kind': 'sub'}, {'start': 31, 'end': 32, 'kind': 'sub'}, {'start': 29, 'end': 30, 'kind': 'italic'})",False,False,False,,False,340.7
-"42. Therefore, structural domain walls",6,4,21,9.5,414.5,206.5,551.7,217.2,110.9,-1.5,0.0,AdvOT1ef757c0,"({'start': 0, 'end': 1, 'kind': 'sup'}, {'start': 1, 'end': 2, 'kind': 'sup'})",False,False,False,,False,426.2
+structural transition across TJT,6,4,20,9.5,303.6,208.1,414.7,218.0,0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 30, 'end': 32, 'kind': 'sub'}, {'start': 29, 'end': 30, 'kind': 'italic'})",False,False,False,,False,340.7
+"42. Therefore, structural domain walls",6,4,21,9.5,414.5,206.5,551.7,217.2,110.9,-1.5,0.0,AdvOT1ef757c0,"({'start': 0, 'end': 2, 'kind': 'sup'},)",False,False,False,,False,426.2
 associated with the Jahn–Teller distortion are expected to have a,6,4,22,9.5,303.6,217.4,551.7,227.7,-110.9,10.9,0.0,AdvOT1ef757c0,(),False,False,False,,False,343.7
 dominant contribution to the phonon scattering and hence on the,6,4,23,9.5,303.6,229.0,551.7,238.2,0.0,11.6,0.0,AdvOT1ef757c0,(),False,False,False,,False,342.4
 phonon mean free path. Since the Jahn–Teller distortion is not,6,4,24,9.5,303.6,238.3,551.7,248.6,0.0,9.3,0.0,AdvOT1ef757c0,(),False,False,False,,False,336.9
@@ -550,9 +550,9 @@ of the magnetization occurs due to the heat diffusion away from,6,5,31,9.5,43.6,
 assuming 1-dimensional diffusion of a single thermal substance.,6,5,34,9.5,43.6,134.9,291.6,144.1,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,82.5
 This assumption is reasonable considering the large photoexcita-,6,5,35,9.5,43.6,145.3,291.6,154.5,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,63.2
 "tion spot size (~600 μm), thin penetration depth of the",6,5,36,9.5,43.6,155.1,291.7,165.1,0.0,9.7,0.0,AdvOT1ef757c0,(),False,False,False,,False,66.4
-photoexcitation (<1 μm)40 and small diffusion length less than,6,5,37,9.5,43.6,164.7,291.6,175.5,0.0,9.6,0.0,AdvOT1ef757c0,"({'start': 23, 'end': 24, 'kind': 'sup'}, {'start': 24, 'end': 25, 'kind': 'sup'})",False,False,False,,False,107.0
+photoexcitation (<1 μm)40 and small diffusion length less than,6,5,37,9.5,43.6,164.7,291.6,175.5,0.0,9.6,0.0,AdvOT1ef757c0,"({'start': 23, 'end': 25, 'kind': 'sup'},)",False,False,False,,False,107.0
 few μm on the ps-ns timescale estimated using a typical value of,6,6,38,9.5,43.6,176.0,292.5,186.0,0.0,11.3,0.0,AdvOT1ef757c0,(),False,False,False,,False,59.7
-"thermal conductivity of 1–100 W/mK51. Therefore, we can",6,6,39,9.5,43.6,185.6,291.7,196.3,0.0,9.6,0.0,AdvOT1ef757c0,"({'start': 34, 'end': 35, 'kind': 'sup'}, {'start': 35, 'end': 36, 'kind': 'sup'})",False,False,False,,False,79.9
+"thermal conductivity of 1–100 W/mK51. Therefore, we can",6,6,39,9.5,43.6,185.6,291.7,196.3,0.0,9.6,0.0,AdvOT1ef757c0,"({'start': 34, 'end': 36, 'kind': 'sup'},)",False,False,False,,False,79.9
 attribute the slowing down of the remagnetization dynamics in,6,6,40,9.5,43.6,197.7,291.7,206.8,-0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,79.5
 the SkL/Cyc phases to a suppression of the thermal conductivity.,6,6,41,9.5,43.6,208.1,291.6,217.2,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,58.2
 "Thermal conductivity is determined by the energy, velocity, and",6,6,42,9.5,53.1,218.6,291.6,227.7,9.5,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,87.5
@@ -563,19 +563,19 @@ different orientations of wave vectors form upon the transition to the,6,7,46,9.
 "Cyc phase. Indeed, in the SkL phase, the spin correlation length for",6,7,47,9.5,43.6,270.8,291.7,280.0,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,60.5
 the skyrmion-lattice in-plane direction is much shorter than that for,6,7,48,9.5,43.6,281.3,291.6,290.5,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,57.5
 "the skyrmion-core direction, estimated from the width of the Bragg",6,8,49,9.5,43.6,291.8,291.8,300.9,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,57.9
-peaks of small-angle neutron scattering measurements33. This,6,8,50,9.5,43.6,300.7,291.6,311.4,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 52, 'end': 53, 'kind': 'sup'}, {'start': 53, 'end': 54, 'kind': 'sup'})",False,False,False,,False,70.4
+peaks of small-angle neutron scattering measurements33. This,6,8,50,9.5,43.6,300.7,291.6,311.4,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 52, 'end': 54, 'kind': 'sup'},)",False,False,False,,False,70.4
 confirms the existence of magnetic multi-domain structure in,6,8,51,9.5,43.6,312.7,291.6,321.8,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,81.7
 GaV4S8. These types of magnetic discontinuities lead to an enhanced,6,8,52,9.5,43.6,323.2,291.7,333.1,0.0,10.5,0.0,AdvOT1ef757c0,"({'start': 3, 'end': 4, 'kind': 'sub'}, {'start': 5, 'end': 6, 'kind': 'sub'})",False,False,False,,False,75.3
 "magnon scattering and thereby, reduce the magnon mean free path.",6,8,53,9.5,43.6,333.6,291.7,342.8,-0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,76.3
 "As a result, the magnetic heat transport is reduced by the formation",6,8,54,9.5,43.6,344.1,291.6,353.3,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,56.0
 "of magnetic domain boundaries, as for instance has been reported for",6,8,55,9.5,43.6,354.5,291.6,363.7,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,53.0
 the helimagnetic insulator Cu2OSeO3,6,8,56,9.5,43.6,365.0,179.7,374.9,0.0,10.5,0.0,AdvOT1ef757c0,"({'start': 29, 'end': 30, 'kind': 'sub'}, {'start': 34, 'end': 35, 'kind': 'sub'})",False,False,False,,False,57.9
-51.,6,8,57,9.5,179.4,363.5,188.4,374.1,135.8,-1.5,0.0,AdvOT1ef757c0,"({'start': 0, 'end': 1, 'kind': 'sup'}, {'start': 1, 'end': 2, 'kind': 'sup'})",False,False,False,,False,
+51.,6,8,57,9.5,179.4,363.5,188.4,374.1,135.8,-1.5,0.0,AdvOT1ef757c0,"({'start': 0, 'end': 2, 'kind': 'sup'},)",False,False,False,,False,
 In order to gain a better insight into the magnon-mediated,6,9,58,9.5,313.1,291.8,551.6,300.9,133.7,-71.7,0.0,AdvOT1ef757c0,(),False,False,False,,False,325.6
 "thermal conductivity in various magnetic phases of GaV4S8, we",6,9,59,9.5,303.6,302.3,551.7,312.2,-9.5,10.5,0.0,AdvOT1ef757c0,"({'start': 54, 'end': 55, 'kind': 'sub'}, {'start': 56, 'end': 57, 'kind': 'sub'})",False,False,False,,False,336.6
 simulated a microscopic spin model of GaV4S8. The dominant,6,9,60,9.5,303.6,312.7,551.7,322.6,-0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 41, 'end': 42, 'kind': 'sub'}, {'start': 43, 'end': 44, 'kind': 'sub'})",False,False,False,,False,344.4
 interactions in GaV4S8 are ferromagnetic intralayer and interlayer,6,9,61,9.5,303.6,323.2,551.7,333.1,0.0,10.5,0.0,AdvOT1ef757c0,"({'start': 19, 'end': 20, 'kind': 'sub'}, {'start': 21, 'end': 22, 'kind': 'sub'})",False,False,False,,False,350.5
-Heisenberg exchange coupling56. At the temperature around 12 K,6,9,62,9.5,303.6,332.1,551.7,342.8,-0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 28, 'end': 29, 'kind': 'sup'}, {'start': 29, 'end': 30, 'kind': 'sup'})",False,False,False,,False,348.5
+Heisenberg exchange coupling56. At the temperature around 12 K,6,9,62,9.5,303.6,332.1,551.7,342.8,-0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 28, 'end': 30, 'kind': 'sup'},)",False,False,False,,False,348.5
 and high magnetic fields the FM state is stabilized. With,6,9,63,9.5,303.6,344.1,551.7,353.3,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,324.2
 "decreasing magnetic field GaV4S8 enters the SkL state, which",6,9,64,9.5,303.6,354.5,551.7,364.4,-0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 29, 'end': 30, 'kind': 'sub'}, {'start': 31, 'end': 32, 'kind': 'sub'})",False,False,False,,False,348.1
 "transforms into the Cyc state at even lower fields, as seen in Fig. 4.",6,9,65,9.5,303.6,365.0,551.7,374.2,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,347.0
@@ -585,7 +585,7 @@ The representative configurations at T = 12 K are shown in,6,9,68,9.5,313.1,394.
 Fig. 4a. Whereas the spin configuration is spatially uniform in the,6,9,69,9.5,303.6,406.9,551.6,416.0,-9.5,12.7,0.0,AdvOT1ef757c0,(),False,False,False,,False,319.9
 "FM state, dislocations in the SkL phase and domain walls in the",6,9,70,9.5,303.6,417.3,551.7,426.4,-0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,320.0
 Cyc are formed because the spiral states with different wave,6,9,71,9.5,303.6,427.8,551.7,436.9,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,323.0
-"vector orientations are degenerate2,23,33,47. Such a magnetic",6,9,72,9.5,303.6,436.7,551.6,447.4,-0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 34, 'end': 35, 'kind': 'sup'}, {'start': 35, 'end': 36, 'kind': 'sup'}, {'start': 36, 'end': 37, 'kind': 'sup'}, {'start': 37, 'end': 38, 'kind': 'sup'}, {'start': 38, 'end': 39, 'kind': 'sup'}, {'start': 39, 'end': 40, 'kind': 'sup'}, {'start': 40, 'end': 41, 'kind': 'sup'}, {'start': 41, 'end': 42, 'kind': 'sup'}, {'start': 42, 'end': 43, 'kind': 'sup'}, {'start': 43, 'end': 44, 'kind': 'sup'})",False,False,False,,False,333.2
+"vector orientations are degenerate2,23,33,47. Such a magnetic",6,9,72,9.5,303.6,436.7,551.6,447.4,-0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 34, 'end': 44, 'kind': 'sup'},)",False,False,False,,False,333.2
 multi-domain structure results in the incoherent magnon,6,9,73,9.5,303.6,448.7,551.7,457.9,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,364.0
 "excitations, which can be identified by the magnon linewidth",6,9,74,9.5,303.6,459.2,551.7,468.3,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,350.8
 increasing towards the non-collinear spin states. Figure 4b shows,6,9,75,9.5,303.6,469.6,551.7,478.8,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,344.8
@@ -603,8 +603,8 @@ free path. The latter can be estimated via the magnon spectral,6,9,86,9.5,303.6,
 "broadening as ρi = 2π/δq, with the δq is the line broadening. As",6,9,87,9.5,303.6,574.0,551.7,590.3,0.0,9.8,0.0,AdvOT1ef757c0,"({'start': 15, 'end': 16, 'kind': 'sub'}, {'start': 14, 'end': 16, 'kind': 'italic'}, {'start': 20, 'end': 21, 'kind': 'italic'}, {'start': 22, 'end': 24, 'kind': 'italic'}, {'start': 35, 'end': 37, 'kind': 'italic'})",False,False,False,,False,348.0
 "discussed earlier, ci and vi do not play a decisive role in this",6,9,88,9.5,303.6,585.5,551.6,596.2,0.0,11.5,0.0,AdvOT1ef757c0,"({'start': 20, 'end': 21, 'kind': 'sub'}, {'start': 27, 'end': 28, 'kind': 'sub'}, {'start': 19, 'end': 21, 'kind': 'italic'}, {'start': 26, 'end': 28, 'kind': 'italic'})",False,False,False,,False,342.3
 "experiment, and hence κ is inversely proportional to δq. The heat",6,9,89,9.5,303.6,595.3,551.7,605.3,0.0,9.8,0.0,AdvOT1ef757c0,"({'start': 22, 'end': 23, 'kind': 'italic'}, {'start': 53, 'end': 55, 'kind': 'italic'})",False,False,False,,False,349.7
-transfer equation reads c∂T,6,9,90,9.5,303.6,604.7,399.8,616.6,-0.0,9.4,0.0,AdvOT1ef757c0,"({'start': 24, 'end': 25, 'kind': 'sup'}, {'start': 26, 'end': 27, 'kind': 'sup'}, {'start': 24, 'end': 25, 'kind': 'italic'}, {'start': 26, 'end': 27, 'kind': 'italic'})",False,False,False,,False,333.9
-"∂t = κ ΔT, so that the relaxation time scale",6,9,91,9.5,392.1,606.7,551.7,623.2,88.5,2.0,0.0,AdvOT1ef757c0,"({'start': 1, 'end': 2, 'kind': 'sub'}, {'start': 1, 'end': 2, 'kind': 'italic'}, {'start': 5, 'end': 6, 'kind': 'italic'}, {'start': 8, 'end': 9, 'kind': 'italic'})",False,False,False,,False,402.5
+transfer equation reads c∂T,6,9,90,9.5,303.6,604.7,399.8,616.6,-0.0,9.4,0.0,AdvOT1ef757c0,"({'start': 24, 'end': 27, 'kind': 'sup'}, {'start': 24, 'end': 25, 'kind': 'italic'}, {'start': 26, 'end': 27, 'kind': 'italic'})",False,False,False,,False,333.9
+"∂t = κ ΔT, so that the relaxation time scale",6,9,91,9.5,392.1,606.7,551.7,623.2,88.5,2.0,0.0,AdvOT1ef757c0,"({'start': 0, 'end': 2, 'kind': 'sub'}, {'start': 1, 'end': 2, 'kind': 'italic'}, {'start': 5, 'end': 6, 'kind': 'italic'}, {'start': 8, 'end': 9, 'kind': 'italic'})",False,False,False,,False,402.5
 "is τ ∼ c / κ. Therefore, the relaxation time, inversely proportional to",6,9,92,9.5,303.6,618.2,551.7,634.6,-88.5,11.5,0.0,AdvOT1ef757c0,"({'start': 3, 'end': 4, 'kind': 'italic'}, {'start': 7, 'end': 8, 'kind': 'italic'}, {'start': 11, 'end': 12, 'kind': 'italic'})",False,False,False,,False,311.9
 "the thermal conductivity, is expected to change along the same trend",6,9,93,9.5,303.6,629.3,551.7,638.5,-0.0,11.1,0.0,AdvOT1ef757c0,(),False,False,False,,False,317.3
 "In addition to the reduced mean free path, the magnon velocity",6,10,94,9.5,53.1,375.4,291.8,384.6,-250.5,-253.9,0.0,AdvOT1ef757c0,(),False,False,False,,False,64.2
@@ -612,7 +612,7 @@ also depends on the magnetic phase. Because the SkL and Cyc phase,6,10,95,9.5,43
 in GaV4S8 have a long spin periodicity (the SkL (Cyc) periodicity is,6,11,96,9.5,43.6,396.4,291.7,406.3,0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 6, 'end': 7, 'kind': 'sub'}, {'start': 8, 'end': 9, 'kind': 'sub'})",False,False,False,,False,53.6
 "~22 nm (~18 nm)), the Brillouin Zone of the magnon dispersion",6,11,97,9.5,43.6,406.9,291.7,416.0,-0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,59.3
 folds into a small momentum (q) space. This results in relatively flat,6,11,98,9.5,43.6,417.3,291.7,426.4,0.0,10.4,0.0,AdvOT1ef757c0,"({'start': 29, 'end': 30, 'kind': 'italic'},)",False,False,False,,False,63.5
-"magnon branches52,53, rendering the effective magnon velocity slow.",6,11,99,9.5,43.6,426.2,291.7,436.9,-0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 15, 'end': 16, 'kind': 'sup'}, {'start': 16, 'end': 17, 'kind': 'sup'}, {'start': 17, 'end': 18, 'kind': 'sup'}, {'start': 18, 'end': 19, 'kind': 'sup'}, {'start': 19, 'end': 20, 'kind': 'sup'})",False,False,False,,False,76.0
+"magnon branches52,53, rendering the effective magnon velocity slow.",6,11,99,9.5,43.6,426.2,291.7,436.9,-0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 15, 'end': 20, 'kind': 'sup'},)",False,False,False,,False,76.0
 This seems qualitatively consistent with our experimental observa-,6,11,100,9.5,43.6,438.3,291.6,447.4,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,63.1
 "tions. However, such a modulation of magnon dispersion is",6,11,101,9.5,43.6,448.7,291.6,457.9,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,69.5
 prominent in the small wave vectors corresponding to the long,6,12,102,9.5,43.6,459.2,291.7,468.3,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,86.8
@@ -631,12 +631,12 @@ shown in detail later.,6,14,113,9.5,43.6,574.2,121.5,583.3,0.0,10.4,0.0,AdvOT1ef
 "affecting the remagnetization dynamics, namely the spin heat",6,15,115,9.5,43.6,595.1,291.7,604.3,-9.5,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,80.3
 "capacity and the spin-lattice coupling. Here, the spin heat capacity",6,16,116,9.5,43.6,605.6,291.9,614.8,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,76.1
 is reported to be smaller in the SkL and Cyc phase compared to FM,6,16,117,9.5,43.6,616.1,291.7,625.2,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,51.8
-"phase42, which by itself does not explain the slower recovery",6,16,118,9.5,43.6,625.0,291.8,635.7,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 5, 'end': 6, 'kind': 'sup'}, {'start': 6, 'end': 7, 'kind': 'sup'})",False,False,False,,False,78.6
+"phase42, which by itself does not explain the slower recovery",6,16,118,9.5,43.6,625.0,291.8,635.7,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 5, 'end': 7, 'kind': 'sup'},)",False,False,False,,False,78.6
 dynamics in the SkL/Cyc phase. The spin-lattice coupling can affect,6,16,119,9.5,43.6,637.0,291.6,646.1,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,80.9
 the thermal relaxation dynamics through the phonon-magnon,6,16,120,9.5,43.6,647.5,291.6,656.6,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,61.1
-scattering processes54. The efficiency of phonon-magnon scattering,6,16,121,9.5,43.6,656.4,291.8,667.0,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 20, 'end': 21, 'kind': 'sup'}, {'start': 21, 'end': 22, 'kind': 'sup'})",False,False,False,,False,81.5
+scattering processes54. The efficiency of phonon-magnon scattering,6,16,121,9.5,43.6,656.4,291.8,667.0,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 20, 'end': 22, 'kind': 'sup'},)",False,False,False,,False,81.5
 "processes depends on the character of the magnon modes, which",6,16,122,9.5,43.6,668.4,291.7,677.5,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,80.9
-"changes across the magnetic phase transition55. However, the length",6,16,123,9.5,43.6,677.3,291.7,688.0,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 44, 'end': 45, 'kind': 'sup'}, {'start': 45, 'end': 46, 'kind': 'sup'})",False,False,False,,False,74.8
+"changes across the magnetic phase transition55. However, the length",6,16,123,9.5,43.6,677.3,291.7,688.0,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 44, 'end': 46, 'kind': 'sup'},)",False,False,False,,False,74.8
 scale of the spin periodicity in the SkL and Cyc phase are around,6,16,124,9.5,43.6,689.3,291.6,698.5,0.0,12.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,64.0
 "20 nm, which is much longer than the unit cell scale. This results in",6,16,125,9.5,43.6,699.7,291.6,708.9,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,54.1
 the modulation of the magnon modes at very low frequency of ~GHz,6,16,126,9.5,43.6,710.2,291.6,719.4,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,56.9
@@ -649,7 +649,7 @@ Larger errors of the remagnetization time constant at low fields in the,6,17,131
 but the overall trend of decreasing thermal conductivity in the non-,6,17,133,9.5,303.6,681.6,551.7,690.8,-0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,318.4
 collinear SkL and Cyc phase compared to the FM phase is robust.,6,17,134,9.5,303.6,692.1,551.7,701.3,0.0,10.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,337.6
 Such domain-wall driven thermal conductivity decrease is analogous,6,17,135,9.5,303.6,702.6,551.7,711.7,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,323.7
-"to that observed in ferroelectric Pb(Zr0.3Ti0.7)O3, where a decrease of",6,18,136,9.5,303.6,713.0,552.6,722.9,0.0,10.5,0.0,AdvOT1ef757c0,"({'start': 39, 'end': 40, 'kind': 'sub'}, {'start': 40, 'end': 41, 'kind': 'sub'}, {'start': 41, 'end': 42, 'kind': 'sub'}, {'start': 44, 'end': 45, 'kind': 'sub'}, {'start': 45, 'end': 46, 'kind': 'sub'}, {'start': 46, 'end': 47, 'kind': 'sub'}, {'start': 49, 'end': 50, 'kind': 'sub'})",False,False,False,,False,313.4
+"to that observed in ferroelectric Pb(Zr0.3Ti0.7)O3, where a decrease of",6,18,136,9.5,303.6,713.0,552.6,722.9,0.0,10.5,0.0,AdvOT1ef757c0,"({'start': 39, 'end': 42, 'kind': 'sub'}, {'start': 44, 'end': 47, 'kind': 'sub'}, {'start': 49, 'end': 50, 'kind': 'sub'})",False,False,False,,False,313.4
 phonon thermal conductivity of 11% has been achieved by,6,18,137,9.5,303.6,723.5,551.8,732.6,0.0,10.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,339.0
 NATURE COMMUNICATIONS | (2022) 13:3212 | https://doi.org/10.1038/s41467-022-30829-z | www.nature.com/naturecommunications 5,6,19,138,6.7,43.6,751.1,551.7,759.3,-260.0,27.6,5.8,AdvOTea1a7398,"({'start': 122, 'end': 123, 'kind': 'bold'},)",False,False,False,,False,70.8
 ARTICLE NATURE COMMUNICATIONS | https://doi.org/10.1038/s41467-022-30829-z,7,1,1,8.0,43.6,17.5,551.7,30.0,,,0.0,AdvOTea1a7398,(),False,False,False,,False,285.7
@@ -667,7 +667,7 @@ Quantum Design) in the temperature range 1.8–400 K in magnetic fields up to 5 
 "Mapping of the magnetic phases shown in phase diagram, Fig. 1a of the paper, was",7,6,13,7.5,303.6,292.8,551.7,300.0,-0.0,9.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,332.7
 "done using the data on derivatives dM/dH, taking the singularity points as the",7,6,14,7.5,303.6,301.2,543.4,308.5,0.0,8.4,0.0,AdvOT1ef757c0,"({'start': 36, 'end': 37, 'kind': 'italic'}, {'start': 39, 'end': 40, 'kind': 'italic'})",False,False,False,,False,320.9
 "phase boundaries between the cycloidal (Cyc), skyrmion (SkL), and ferromagnetic",7,6,15,7.5,303.6,309.7,551.7,317.0,0.0,8.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,322.9
-(FM) phases33.,7,6,16,7.5,303.6,317.0,348.8,325.4,0.0,7.2,0.0,AdvOT1ef757c0,"({'start': 11, 'end': 12, 'kind': 'sup'}, {'start': 12, 'end': 13, 'kind': 'sup'})",False,False,False,,False,321.8
+(FM) phases33.,7,6,16,7.5,303.6,317.0,348.8,325.4,0.0,7.2,0.0,AdvOT1ef757c0,"({'start': 11, 'end': 13, 'kind': 'sup'},)",False,False,False,,False,321.8
 (arb. units),7,7,17,8.7,106.8,280.6,114.9,321.3,-196.8,-36.4,0.0,ArialMT,(),False,False,False,,False,108.6
 ,7,8,18,,113.4,283.2,113.4,283.2,6.6,2.6,,,(),False,False,False,,False,
 2.0,7,9,19,8.7,121.0,285.8,133.1,293.9,7.6,2.6,0.0,ArialMT,(),False,False,False,,False,
@@ -682,7 +682,7 @@ source (Pharos) with the repetition rate of 100 kHz. Infrared output of a non-,7
 "probe pulse, respectively. The spot size of the focused pump pulses on the sample",7,14,28,7.5,303.6,381.2,551.6,388.4,0.0,8.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,323.2
 "was ~600 μm in diameter, larger than that of the probe pulse ~250 μm. The pump",7,14,29,7.5,303.6,389.2,551.7,397.0,0.0,8.0,0.0,AdvOT1ef757c0,"({'start': 9, 'end': 10, 'kind': 'italic'}, {'start': 66, 'end': 67, 'kind': 'italic'})",False,False,False,,False,316.9
 "pulse was linearly polarized, whose photon energy (1.55 eV) lies well above the",7,14,30,7.5,303.6,398.1,544.8,405.4,0.0,9.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,321.6
-"GaV4S8 band gap of ~0.35 eV39,40. The pump-induced transient change of the Kerr",7,14,31,7.5,303.6,405.4,551.7,414.4,0.0,7.2,0.0,AdvOT1ef757c0,"({'start': 3, 'end': 4, 'kind': 'sub'}, {'start': 5, 'end': 6, 'kind': 'sub'}, {'start': 27, 'end': 28, 'kind': 'sup'}, {'start': 28, 'end': 29, 'kind': 'sup'}, {'start': 29, 'end': 30, 'kind': 'sup'}, {'start': 30, 'end': 31, 'kind': 'sup'}, {'start': 31, 'end': 32, 'kind': 'sup'})",False,False,False,,False,328.1
+"GaV4S8 band gap of ~0.35 eV39,40. The pump-induced transient change of the Kerr",7,14,31,7.5,303.6,405.4,551.7,414.4,0.0,7.2,0.0,AdvOT1ef757c0,"({'start': 3, 'end': 4, 'kind': 'sub'}, {'start': 5, 'end': 6, 'kind': 'sub'}, {'start': 27, 'end': 32, 'kind': 'sup'})",False,False,False,,False,328.1
 "rotation angle of the probe pulse, Δθ, was measured. The sample temperature and",7,14,32,7.5,303.6,414.5,551.6,422.4,0.0,9.1,0.0,AdvOT1ef757c0,"({'start': 36, 'end': 37, 'kind': 'italic'},)",False,False,False,,False,329.8
 external magnetic field were controlled with a superconducting-magnetic cryostat.,7,14,33,7.5,303.6,423.5,551.6,430.8,0.0,9.0,0.0,AdvOT1ef757c0,(),False,False,False,,False,329.8
 Magnetic field (mT),7,15,34,8.7,149.7,359.3,224.1,367.4,-153.9,-64.2,0.0,ArialMT,(),False,False,False,,False,187.3
@@ -692,15 +692,15 @@ Gaussian fit of magnon peaks is performed on the cuts of the magnon,7,16,36,8.0,
 determined. Plotted is the magnetic field dependence. The blue-shaded,7,16,38,8.0,43.6,408.0,282.4,415.8,0.0,11.7,0.0,AdvOTea1a7398,(),False,False,False,,False,85.7
 areas are guides to the eye indicating the magnetic phase transition.,7,16,39,8.0,43.6,419.0,273.7,426.2,0.0,11.0,0.0,AdvOTea1a7398,(),False,False,False,,False,64.0
 manipulating the domain structure by means of external electric,7,17,40,9.5,43.6,442.7,291.6,451.9,-0.0,23.8,0.0,AdvOT1ef757c0,(),False,False,False,,False,96.0
-field57.,7,17,41,9.5,43.6,451.7,67.9,462.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 5, 'end': 6, 'kind': 'sup'}, {'start': 6, 'end': 7, 'kind': 'sup'})",False,False,False,,False,
+field57.,7,17,41,9.5,43.6,451.7,67.9,462.3,0.0,8.9,0.0,AdvOT1ef757c0,"({'start': 5, 'end': 7, 'kind': 'sup'},)",False,False,False,,False,
 Modelling of the spin texture and calculation of the magnon spectra. To,7,18,42,7.5,303.6,444.1,538.8,451.4,260.0,-7.5,660.6,AdvOTcb88df00,"({'start': 0, 'end': 67, 'kind': 'bold'},)",False,False,False,,False,338.2
-"reproduce the Cyc-SkL-FM sequence of magnetic phases, we used UppASD code58",7,18,43,7.5,303.6,451.5,551.7,459.9,0.0,7.3,0.0,AdvOT1ef757c0,"({'start': 73, 'end': 74, 'kind': 'sup'}, {'start': 74, 'end': 75, 'kind': 'sup'})",False,False,False,,False,335.8
+"reproduce the Cyc-SkL-FM sequence of magnetic phases, we used UppASD code58",7,18,43,7.5,303.6,451.5,551.7,459.9,0.0,7.3,0.0,AdvOT1ef757c0,"({'start': 73, 'end': 75, 'kind': 'sup'},)",False,False,False,,False,335.8
 "to perform Monte-Carlo (MC) simulations using 72*72*1 supercells, and 100,000",7,18,44,7.5,303.6,459.8,551.7,468.4,-0.0,8.3,0.0,AdvOT1ef757c0,(),False,False,False,,False,311.9
 Metropolis MC steps for each combination of temperature and magnetic field. The,7,18,45,7.5,303.6,469.6,551.7,476.8,-0.0,9.8,0.0,AdvOT1ef757c0,(),False,False,False,,False,338.3
-"parameters of the magnetic Hamiltonian were adopted from Ref. 56. Particularly,",7,18,46,7.5,303.6,476.9,550.3,485.3,0.0,7.2,0.0,AdvOT1ef757c0,"({'start': 62, 'end': 63, 'kind': 'sup'}, {'start': 63, 'end': 64, 'kind': 'sup'})",False,False,False,,False,339.3
+"parameters of the magnetic Hamiltonian were adopted from Ref. 56. Particularly,",7,18,46,7.5,303.6,476.9,550.3,485.3,0.0,7.2,0.0,AdvOT1ef757c0,"({'start': 62, 'end': 64, 'kind': 'sup'},)",False,False,False,,False,339.3
 "we used the set of constants, obtained using superexchange theory. In order to",7,18,47,7.5,303.6,486.6,544.2,493.8,0.0,9.7,0.0,AdvOT1ef757c0,(),False,False,False,,False,314.3
 "compute magnon spectra, the MC calculations were followed by spin dynamics",7,18,48,7.5,303.6,495.0,545.8,502.2,0.0,8.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,332.2
-"simulations using the UppASD program58. The magnon spectral function, eval-",7,18,49,7.5,303.6,502.3,547.0,510.7,0.0,7.2,0.0,AdvOT1ef757c0,"({'start': 36, 'end': 37, 'kind': 'sup'}, {'start': 37, 'end': 38, 'kind': 'sup'})",False,False,False,,False,340.6
+"simulations using the UppASD program58. The magnon spectral function, eval-",7,18,49,7.5,303.6,502.3,547.0,510.7,0.0,7.2,0.0,AdvOT1ef757c0,"({'start': 36, 'end': 38, 'kind': 'sup'},)",False,False,False,,False,340.6
 uated numerically from the time-dependent correlation function,7,18,50,7.5,303.6,512.0,499.7,519.2,-0.0,9.7,0.0,AdvOT1ef757c0,(),False,False,False,,False,322.5
 "To summarize, we investigated the ultrafast spin dynamics in",7,19,51,9.5,53.1,463.7,291.6,472.8,-250.5,-48.3,0.0,AdvOT1ef757c0,(),False,False,False,,False,67.9
 different magnetic phases in GaV4S8 by using time-resolved MOKE,7,19,52,9.5,43.6,474.1,291.7,484.0,-9.5,10.5,0.0,AdvOT1ef757c0,"({'start': 32, 'end': 33, 'kind': 'sub'}, {'start': 34, 'end': 35, 'kind': 'sub'})",False,False,False,,False,76.8
@@ -737,7 +737,7 @@ of the Cartesian component j of the magnetization mj,7,20,82,7.5,313.6,536.6,477
 r()t at the position r and,7,20,83,7.5,476.2,538.9,551.6,551.3,162.6,2.2,30.4,AdvOT1ef757c0,"({'start': 0, 'end': 1, 'kind': 'sub'}, {'start': 0, 'end': 1, 'kind': 'italic'}, {'start': 3, 'end': 4, 'kind': 'italic'}, {'start': 21, 'end': 22, 'kind': 'bold'})",False,False,False,,False,488.7
 time t. The magnetization mj,7,20,84,7.5,303.6,546.7,389.6,556.3,-172.6,7.9,0.0,AdvOT1ef757c0,"({'start': 27, 'end': 28, 'kind': 'sup'}, {'start': 5, 'end': 6, 'kind': 'italic'}, {'start': 26, 'end': 27, 'kind': 'bold'}, {'start': 26, 'end': 28, 'kind': 'italic'})",False,False,False,,False,318.8
 r()t was obtained by integration of the Landau–Lifshitz,7,20,85,7.5,388.3,548.1,551.6,561.4,84.7,1.4,0.0,AdvOT1ef757c0,"({'start': 0, 'end': 1, 'kind': 'sub'}, {'start': 0, 'end': 1, 'kind': 'italic'}, {'start': 3, 'end': 4, 'kind': 'italic'})",False,False,False,,False,400.2
-"equation59. The Gilbert damping was set to 10−3. 20,000 timesteps of 10 fs were",7,20,86,7.5,303.6,554.9,548.7,564.7,-84.7,6.7,0.0,AdvOT1ef757c0,"({'start': 8, 'end': 9, 'kind': 'sup'}, {'start': 9, 'end': 10, 'kind': 'sup'}, {'start': 45, 'end': 46, 'kind': 'sup'}, {'start': 46, 'end': 47, 'kind': 'sup'})",False,False,False,,False,339.5
+"equation59. The Gilbert damping was set to 10−3. 20,000 timesteps of 10 fs were",7,20,86,7.5,303.6,554.9,548.7,564.7,-84.7,6.7,0.0,AdvOT1ef757c0,"({'start': 8, 'end': 10, 'kind': 'sup'}, {'start': 45, 'end': 47, 'kind': 'sup'})",False,False,False,,False,339.5
 used for the integration. The Fourier transform of the correlation function gives the,7,20,87,7.5,303.6,566.0,551.7,573.2,0.0,11.1,0.0,AdvOT1ef757c0,(),False,False,False,,False,319.0
 "dynamical structure factor,",7,20,88,7.5,303.6,574.4,385.1,581.7,0.0,8.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,337.0
 Sj,7,21,89,7.5,347.8,591.1,352.5,599.8,44.2,16.6,0.0,AdvOT7d6df7ab.I,"({'start': 1, 'end': 2, 'kind': 'sup'}, {'start': 0, 'end': 2, 'kind': 'italic'})",False,False,False,,False,
@@ -747,12 +747,12 @@ Sj,7,21,89,7.5,347.8,591.1,352.5,599.8,44.2,16.6,0.0,AdvOT7d6df7ab.I,"({'start':
 ∑,7,21,93,7.5,401.5,590.8,407.6,599.5,21.7,-1.6,0.0,AdvTTab7e17fd+22,(),False,False,False,,False,
 "r,r′",7,21,94,5.2,400.9,598.8,407.7,605.3,-0.6,8.0,0.0,AdvOT45bf69de.BI,"({'start': 0, 'end': 1, 'kind': 'bold'}, {'start': 0, 'end': 1, 'kind': 'italic'}, {'start': 2, 'end': 3, 'kind': 'bold'}, {'start': 2, 'end': 3, 'kind': 'italic'})",False,False,False,,False,
 e,7,21,95,7.5,409.5,592.6,412.4,599.8,8.6,-6.2,0.0,AdvOT7d6df7ab.I,"({'start': 0, 'end': 1, 'kind': 'italic'},)",False,False,False,,False,
-−iq·(r−r′,7,21,96,5.2,412.4,590.3,433.3,599.7,2.9,-2.3,0.0,AdvMacMthSyN,"({'start': 1, 'end': 2, 'kind': 'sup'}, {'start': 2, 'end': 3, 'kind': 'sup'}, {'start': 5, 'end': 6, 'kind': 'sup'}, {'start': 7, 'end': 8, 'kind': 'sup'}, {'start': 1, 'end': 3, 'kind': 'italic'}, {'start': 2, 'end': 3, 'kind': 'bold'}, {'start': 5, 'end': 6, 'kind': 'bold'}, {'start': 5, 'end': 6, 'kind': 'italic'}, {'start': 7, 'end': 8, 'kind': 'bold'}, {'start': 7, 'end': 8, 'kind': 'italic'})",False,False,False,,False,
+−iq·(r−r′,7,21,96,5.2,412.4,590.3,433.3,599.7,2.9,-2.3,0.0,AdvMacMthSyN,"({'start': 1, 'end': 3, 'kind': 'sup'}, {'start': 5, 'end': 6, 'kind': 'sup'}, {'start': 7, 'end': 8, 'kind': 'sup'}, {'start': 1, 'end': 3, 'kind': 'italic'}, {'start': 2, 'end': 3, 'kind': 'bold'}, {'start': 5, 'end': 6, 'kind': 'bold'}, {'start': 5, 'end': 6, 'kind': 'italic'}, {'start': 7, 'end': 8, 'kind': 'bold'}, {'start': 7, 'end': 8, 'kind': 'italic'})",False,False,False,,False,
 ),7,21,97,5.2,433.9,591.0,435.6,599.7,21.4,0.8,0.0,AdvMacMthSyN,(),False,False,False,,False,
 ∫ +∞,7,21,98,5.2,437.3,586.1,454.5,604.3,3.5,-4.9,0.0,AdvMacMthSyN,(),False,False,False,,False,445.0
 −∞,7,21,99,5.2,441.5,600.8,450.9,609.5,4.1,14.7,0.0,AdvMacMthSyN,(),False,False,False,,False,
 e,7,22,100,7.5,456.2,592.6,459.2,599.8,14.7,-8.3,0.0,AdvOT7d6df7ab.I,"({'start': 0, 'end': 1, 'kind': 'italic'},)",False,False,False,,False,
-iωt,7,22,101,5.2,459.2,590.7,465.7,596.2,2.9,-1.9,0.0,AdvOT7d6df7ab.I,"({'start': 0, 'end': 1, 'kind': 'sup'}, {'start': 1, 'end': 2, 'kind': 'sup'}, {'start': 2, 'end': 3, 'kind': 'sup'}, {'start': 0, 'end': 3, 'kind': 'italic'})",False,False,False,,False,
+iωt,7,22,101,5.2,459.2,590.7,465.7,596.2,2.9,-1.9,0.0,AdvOT7d6df7ab.I,"({'start': 0, 'end': 3, 'kind': 'sup'}, {'start': 0, 'end': 3, 'kind': 'italic'})",False,False,False,,False,
 Cj,7,22,102,7.5,466.2,591.1,472.5,599.8,7.0,0.4,0.0,AdvOT7d6df7ab.I,"({'start': 1, 'end': 2, 'kind': 'sup'}, {'start': 0, 'end': 2, 'kind': 'italic'})",False,False,False,,False,
 (r − r′,7,22,103,7.5,473.0,591.1,492.4,605.0,6.8,0.0,0.0,AdvMacMthSyN,"({'start': 1, 'end': 2, 'kind': 'bold'}, {'start': 1, 'end': 2, 'kind': 'italic'}, {'start': 5, 'end': 6, 'kind': 'bold'}, {'start': 5, 'end': 6, 'kind': 'italic'})",False,False,False,,False,480.3
 ", t)dt (2)",7,22,104,7.5,492.9,592.3,551.7,605.0,19.9,1.2,0.0,AdvOT7d6df7ab.I,"({'start': 2, 'end': 3, 'kind': 'italic'}, {'start': 4, 'end': 6, 'kind': 'italic'})",False,False,False,,False,496.2
@@ -765,7 +765,7 @@ reasonable request.,7,24,110,7.0,303.6,675.8,357.2,682.5,0.0,8.7,0.0,AdvOT1ef757
 Methods,7,25,111,9.5,43.6,680.0,79.5,688.5,-260.0,4.1,700.0,AdvOTcb88df00,"({'start': 0, 'end': 7, 'kind': 'bold'},)",False,False,False,,False,
 Sample preparation and characterization of the magnetic properties. GaV4S8,7,26,112,7.5,43.6,690.1,290.6,698.0,0.0,10.2,624.3,AdvOTcb88df00,"({'start': 71, 'end': 72, 'kind': 'sub'}, {'start': 73, 'end': 74, 'kind': 'sub'}, {'start': 0, 'end': 66, 'kind': 'bold'})",False,False,False,,False,69.7
 single crystals have been grown by the chemical transport reactions method in a way,7,26,113,7.5,43.6,698.7,291.1,705.9,0.0,8.6,0.0,AdvOT1ef757c0,(),False,False,False,,False,62.1
-"similar to Ref. 55. As starting material for growth, the preliminary synthesized poly-",7,26,114,7.5,43.6,706.0,286.3,714.4,0.0,7.2,0.0,AdvOT1ef757c0,"({'start': 16, 'end': 17, 'kind': 'sup'}, {'start': 17, 'end': 18, 'kind': 'sup'})",False,False,False,,False,65.4
+"similar to Ref. 55. As starting material for growth, the preliminary synthesized poly-",7,26,114,7.5,43.6,706.0,286.3,714.4,0.0,7.2,0.0,AdvOT1ef757c0,"({'start': 16, 'end': 18, 'kind': 'sup'},)",False,False,False,,False,65.4
 crystalline powder was used. The polycrystals were prepared by solid state reactions,7,26,115,7.5,43.6,715.6,286.1,722.8,0.0,9.7,0.0,AdvOT1ef757c0,(),False,False,False,,False,74.4
 "using high-purity elements: Ga (99.9999%), V (99.5%) and S (99.999%). The iodine was",7,26,116,7.5,43.6,724.1,291.6,731.3,0.0,8.5,0.0,AdvOT1ef757c0,(),False,False,False,,False,60.6
 utilized as the transport agent. The crystal growth was performed at temperatures,7,26,117,7.5,43.6,732.6,280.6,739.8,0.0,8.4,0.0,AdvOT1ef757c0,(),False,False,False,,False,66.7

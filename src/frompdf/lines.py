@@ -7,19 +7,21 @@ are marked as the lines of a page are collected.
 
 import re
 from collections.abc import Mapping, Sequence
-from itertools import pairwise
+from itertools import groupby, pairwise
+from operator import itemgetter
 
 from frompdf.line_features import line_extent, same_running_text_line
 from frompdf.line_scripts import (
     fraction_font_size,
     fraction_numerator_box,
+    fraction_part_scripts,
     is_small_denominator,
     is_stacked_fraction,
     line_script_ranges,
+    small_numerator_ranges,
     stacked_limit_count,
     stacked_slot,
     without_space_before_numerator,
-    without_trailing_scripts,
 )
 from frompdf.line_typography import (
     average_font_weight,
@@ -36,6 +38,7 @@ from frompdf.links import LinkArea, link_at, runs_of_targets
 from frompdf.models import InlineRange, Line, Word
 from frompdf.page_records import Line as PdfTextLine
 from frompdf.page_records import Page
+from frompdf.script_groups import grouped_script_ranges
 from frompdf.scripts import AnnotatedText
 
 
@@ -211,13 +214,26 @@ def iter_lines(
                 same_running_text_line(left, right) or same_running_text_line(right, left)
             ) and not (is_tall_delimiter(left_dict) or is_tall_delimiter(right_dict))
             visual_lines.append(visual_lines[-1] + (not joined))
-        for index, (line_obj, line_dict, block_lines, raw_text) in enumerate(page_lines):
-            same_line = [
-                other_dict
-                for other_index, (_, other_dict, _, _) in enumerate(page_lines)
-                if visual_lines[other_index] == visual_lines[index] and other_index != index
-            ]
-            scripts = line_script_ranges(line_dict, block_lines, same_line)
+        script_ranges: list[tuple[InlineRange, ...]] = []
+        for _, group in groupby(zip(visual_lines, page_lines, strict=False), key=itemgetter(0)):
+            pieces = [(line_dict, block_lines) for _, (_, line_dict, block_lines, _) in group]
+            script_ranges.extend(
+                grouped_script_ranges(
+                    [
+                        (
+                            line_dict,
+                            line_script_ranges(
+                                line_dict,
+                                block_lines,
+                                [other for other, _ in pieces if other is not line_dict],
+                            ),
+                        )
+                        for line_dict, block_lines in pieces
+                    ]
+                )
+            )
+        for index, (line_obj, line_dict, _, raw_text) in enumerate(page_lines):
+            scripts = script_ranges[index]
             emphasis = line_emphasis_ranges(line_dict, heavy_fonts) + line_link_ranges(
                 line_dict, links.get(page_index, ())
             )
@@ -238,15 +254,22 @@ def iter_lines(
             line_obj.fraction_denominator = numerator_box is not None
             if numerator_box is not None:
                 # Numerator and denominator are no scripts of the line around
-                # them; the denominator's own scripts are judged within it.
-                # A small numerator is no superscript either; scripts ending a
-                # numerator in full size are its own.
-                numerator = page_lines[index - 1][0]
+                # them; their own scripts are judged within them. Scripts
+                # ending a numerator in full size are its own already.
+                numerator, numerator_dict, _, numerator_text = page_lines[index - 1]
                 font_size = fraction_font_size(numerator, page_lines[index + 1][0])
                 if is_small_denominator(line_obj, font_size):
-                    numerator.ranges = without_trailing_scripts(numerator)
+                    numerator.ranges = small_numerator_ranges(
+                        numerator,
+                        numerator_dict,
+                        numerator_box,
+                        len(numerator_text) - len(numerator_text.lstrip()),
+                    )
+                    own_scripts = fraction_part_scripts(line_dict)
+                else:
+                    own_scripts = line_script_ranges(line_dict)
                 without_space_before_numerator(numerator, numerator_box, line_obj)
-                own = AnnotatedText(raw_text, line_script_ranges(line_dict) + emphasis).slice(
+                own = AnnotatedText(raw_text, own_scripts + emphasis).slice(
                     len(raw_text) - len(raw_text.lstrip()), len(raw_text.rstrip())
                 )
                 line_obj.ranges = own.ranges

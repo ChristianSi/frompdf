@@ -57,6 +57,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Running headers with page numbers misread by OCR, as `l6` or `ig`, are
   removed, and so are page numbers standing alone at the foot of pages
   without running headers, as on the first pages of chapters.
+- Superscripts and subscripts of several parts stay in one piece, including
+  their brackets, operators, and spaces, and scripts within them are nested,
+  as in `2<sup>⌈c<sub>1</sub> log U⌉</sup>` and
+  `n<sup>O(c<sup>2</sup>)</sup>`. The parts of small inline fractions keep
+  their subscripts, and a script is no longer followed by a stray space
+  before punctuation.
 
 ## 0.2.0 - 2026-12-05
 

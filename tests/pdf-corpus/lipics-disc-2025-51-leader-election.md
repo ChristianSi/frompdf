@@ -105,13 +105,13 @@ implies that the presence of unique identifiers is enough to simulate any asynch
 algorithm on a content-oblivious oriented ring.
 
 Additionally, Frei et al. [13] proved that, for any uniform algorithm, there exists an
-identifier assignment under which the algorithm must send Ω(*n* log IDmax/*n*) messages. Although
+identifier assignment under which the algorithm must send Ω(*n* log ID<sub>max</sub>/*n*) messages. Although
 originally established for the uniform setting, this lower bound can be extended to the non-uniform
 setting, even when the *exact* value of *n* is known; see the full version of the paper
 for details.
 
 In anonymous systems, where processes lack identifiers, Frei et al. [13] showed a randomized
-leader election algorithm using *n*<sup>O(c2)</sup> messages and succeeding with probability 1 − *n*<sup>−c</sup>, but
+leader election algorithm using *n*<sup>O(c<sup>2</sup>)</sup> messages and succeeding with probability 1 − *n*<sup>−c</sup>, but
 without explicit termination. In fact, Itai and Rodeh [15] proved that no uniform algorithm
 can both elect a leader and guarantee explicit termination in anonymous systems without
 additional assumptions. We stress that the lack of explicit termination does not allow the
@@ -184,7 +184,7 @@ on which the message is received.
 
 **Oriented Rings.** We consider *oriented* rings. A ring is oriented if processes share a common
 notion of *clockwise* (CW) and *counter-clockwise* (CCW) orientation. More precisely, consider
-a ring (*p*<sub>0</sub>, *p*<sub>1</sub>, . . . , *p*<sub>n−1</sub>) for each *j* ∈ [0, *n* − 1], at process *p<sub>j</sub>* , port 0 leads to *p*<sub>j+1</sub> and port 1
+a ring (*p*<sub>0</sub>, *p*<sub>1</sub>, . . . , *p*<sub>n−1</sub>) for each *j* ∈ [0, *n* − 1], at process *p<sub>j</sub>*, port 0 leads to *p*<sub>j+1</sub> and port 1
 leads to *p*<sub>j−1</sub> (where indices are taken modulo *n*). We will say that a message is traveling in
 the clockwise direction if it is sent on port 0 and received on port 1 (i.e., a message goes
 from *p<sub>i</sub>* to *p*<sub>i+1</sub>); conversely, a message travels in the counter-clockwise direction if it is sent
@@ -332,13 +332,13 @@ rings in which each process sends O*(*U* log ID<sub>min</sub>) *messages clockwi
 ## 5 Randomized Leader Election
 
 In our randomized algorithm, each process samples its ID uniformly at random from the set
-{0, 1, 2, . . . , 2⌈<sup>c</sup>1 <sup>log</sup> *<sup>U</sup>*⌉ − 1}. With probability at least 1 − *U*<sup>2−c</sup><sub>1</sub>, all processes receive distinct
+{0, 1, 2, . . . , 2<sup>⌈c<sub>1</sub> log U⌉</sup> − 1}. With probability at least 1 − *U*<sup>2−c<sub>1</sub></sup>, all processes receive distinct
 identifiers. The bit-by-bit comparison algorithm from Section 4 is then executed using these
 random identifiers.
 
 This sampling strategy yields a useful property: for any fixed bit index *i*, every maximal
 consecutive sequence of processes whose bit ID[*i*] equals 1 has length at most ⌈*c*<sub>2</sub> log *U*⌉
-with probability at least 1 − *U*<sup>1−c</sup><sub>2</sub>. This property reduces the number of steps in the
+with probability at least 1 − *U*<sup>1−c<sub>2</sub></sup>. This property reduces the number of steps in the
 *Synchronization* and *No-Zero Checking* phases of the algorithm in Section 4 from *U* to
 ⌈*c*<sub>2</sub> log *U*⌉, thereby improving the message complexity and establishing our final theorem.
 

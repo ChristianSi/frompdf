@@ -378,11 +378,11 @@ ordinary numbered list markers, such as `2. `.
 Detection uses character size and position relative to nearby ordinary text,
 including when a PDF reports placeholder font sizes or mixes scripts into
 ordinary spans. Scripts within scripts are nested, as in
-`argmax<sub>r∈[R]<sup>s</sup></sub>`, and limits set below an operator
-follow it as a subscript. Standalone scripts and complex display math may
-remain plain text. Diagnostic line CSVs
-retain plain text and include `ranges` with decoded character offsets, for
-scripts as well as bold and italic text.
+`argmax<sub>r∈[R]<sup>s</sup></sub>` and
+`n<sup>O(c<sup>2</sup>)</sup>`, and limits set below an operator follow it as
+a subscript. Standalone scripts and complex display math may remain plain
+text. Diagnostic line CSVs retain plain text and include `ranges` with decoded
+character offsets, for scripts as well as bold and italic text.
 
 ### Bold and italics
 

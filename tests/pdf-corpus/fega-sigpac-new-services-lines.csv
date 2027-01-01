@@ -171,7 +171,7 @@ El Servicio MVT lanzado en 2024 se actualiza con la entrada en vigor de la,5,3,3
 "Recintos y Elementos del paisaje de la campaña anterior. Además, sigue",5,3,5,12.0,85.1,248.6,513.7,259.9,0.0,13.8,220.0,ArialMT,(),False,True,False,,False,138.8
 proporcionando dichos datos para la campaña vigente y la capa de Cultivos,5,3,6,12.0,85.1,262.5,513.7,273.7,0.0,13.8,220.0,ArialMT,(),False,True,False,,False,173.9
 declarados de la campaña anterior que ya se proporcionaban.,5,3,7,12.0,85.1,276.3,415.1,287.5,0.0,13.8,220.0,ArialMT,(),False,False,False,,False,147.2
-Presenta 2 URL para que las aplicaciones GIS10 se configuren para mostrar sus,5,4,8,12.0,85.1,302.8,513.7,315.1,0.0,26.5,220.0,ArialMT,"({'start': 44, 'end': 45, 'kind': 'sup'}, {'start': 45, 'end': 46, 'kind': 'sup'})",False,True,False,,False,136.4
+Presenta 2 URL para que las aplicaciones GIS10 se configuren para mostrar sus,5,4,8,12.0,85.1,302.8,513.7,315.1,0.0,26.5,220.0,ArialMT,"({'start': 44, 'end': 46, 'kind': 'sup'},)",False,True,False,,False,136.4
 datos.,5,4,9,12.0,85.1,317.7,121.2,328.9,0.0,14.9,220.0,ArialMT,(),False,True,False,,False,
 - https://sigpac-hubcloud.es/mvt/[parametro]@3857@geojson/,5,5,10,12.0,103.1,331.5,447.6,342.7,18.0,13.8,220.0,ArialMT,"({'start': 2, 'end': 58, 'kind': 'link', 'target': 'https://sigpac-hubcloud.es/mvt/%5bparametro%5d@3857@geojson/%20%7bz%7d/%7bx%7d/%7by%7d.geojson'},)",False,True,False,,False,121.1
 {z}/{x}/{y}.geojson: para mostrar los datos de la campaña vigente.,5,5,11,12.0,121.1,345.3,472.2,356.5,18.0,13.8,220.0,ArialMT,"({'start': 0, 'end': 20, 'kind': 'link', 'target': 'https://sigpac-hubcloud.es/mvt/%5bparametro%5d@3857@geojson/%20%7bz%7d/%7bx%7d/%7by%7d.geojson'},)",False,True,False,,False,221.9
@@ -186,7 +186,7 @@ georreferenciada de manera dinámica y estandarizada.,5,8,19,12.0,85.1,599.0,382
 Este servicio facilita la interoperabilidad y la integración con otras aplicaciones,5,9,20,12.0,85.1,626.6,513.3,637.9,0.0,27.6,220.0,ArialMT,(),False,True,False,,False,113.4
 mediante la generación de mapas de forma dinámica a partir de coordenadas,5,9,21,12.0,85.1,640.4,513.1,651.7,0.0,13.8,220.0,ArialMT,(),False,True,False,,False,138.9
 geográficas en formato de imagen como PNG o JPEG. Permite visualizar y,5,9,22,12.0,85.1,654.2,513.6,665.5,0.0,13.8,220.0,ArialMT,(),False,True,False,,False,152.8
-10 GIS (Geographic Information System) o SIG (Sistemas de Información Geográfica) son,5,10,23,10.0,85.1,694.3,483.5,704.2,0.0,40.1,220.0,ArialMT,"({'start': 0, 'end': 1, 'kind': 'sup'}, {'start': 1, 'end': 2, 'kind': 'sup'})",False,True,False,,False,95.1
+10 GIS (Geographic Information System) o SIG (Sistemas de Información Geográfica) son,5,10,23,10.0,85.1,694.3,483.5,704.2,0.0,40.1,220.0,ArialMT,"({'start': 0, 'end': 2, 'kind': 'sup'},)",False,True,False,,False,95.1
 "herramientas informáticas (públicas o privadas) que permiten gestionar, analizar y visualizar",5,10,24,10.0,85.1,706.3,495.7,715.7,0.0,12.0,220.0,ArialMT,(),False,True,False,,False,146.2
 datos geográficos: QGIS (software de código abierto); ArcGIS (software comercial); etc.,5,10,25,10.0,85.1,717.8,473.6,727.2,0.0,11.5,220.0,ArialMT,(),False,False,False,,False,112.2
 Página 5 de 13,5,11,26,7.0,274.1,736.8,321.1,743.4,189.0,19.0,220.0,ArialMT,(),False,False,False,,False,297.8
@@ -199,7 +199,7 @@ consultar la cartografía de los Recintos y los Elementos del paisaje de la,6,1,
 campaña PAC vigente y la cartografía del Cultivo declarado de la campaña,6,1,2,12.0,85.1,87.4,513.5,98.6,0.0,13.8,220.0,ArialMT,(),False,True,False,,False,140.2
 anterior.,6,1,3,12.0,85.1,101.2,129.2,112.4,0.0,13.8,220.0,ArialMT,(),False,False,False,,False,
 El contenido del servicio puede cargarse en un software SIG o embeberse dentro,6,2,4,12.0,85.1,115.0,513.3,126.2,0.0,13.8,220.0,ArialMT,(),False,True,False,,False,98.5
-de un visualizador o geoportal11 empleando la nueva URL https://sigpac-,6,2,5,12.0,85.1,127.7,510.5,140.0,0.0,12.7,220.0,ArialMT,"({'start': 30, 'end': 31, 'kind': 'sup'}, {'start': 31, 'end': 32, 'kind': 'sup'}, {'start': 56, 'end': 70, 'kind': 'link', 'target': 'https://sigpac-hubcloud.es/wms'})",False,False,False,,False,106.2
+de un visualizador o geoportal11 empleando la nueva URL https://sigpac-,6,2,5,12.0,85.1,127.7,510.5,140.0,0.0,12.7,220.0,ArialMT,"({'start': 30, 'end': 32, 'kind': 'sup'}, {'start': 56, 'end': 70, 'kind': 'link', 'target': 'https://sigpac-hubcloud.es/wms'})",False,False,False,,False,106.2
 "hubcloud.es/wms. Soporta un total de tres consultas (GetCapabilites, GetMap y",6,2,6,12.0,85.1,142.6,513.3,153.8,0.0,14.9,220.0,ArialMT,"({'start': 0, 'end': 16, 'kind': 'link', 'target': 'https://sigpac-hubcloud.es/wms'},)",False,True,False,,False,184.8
 GetFeatureInfo). El contenido es el mismo que el mostrado en la URL tradicional,6,2,7,12.0,85.1,156.4,510.3,167.6,0.0,13.8,220.0,ArialMT,(),False,False,False,,False,176.3
 "https://wms.mapa.gob.es/sigpac/wms, que se deshabilitará a finales del 2025.",6,2,8,12.0,85.1,170.2,499.6,181.4,0.0,13.8,220.0,ArialMT,"({'start': 0, 'end': 35, 'kind': 'link', 'target': 'https://wms.mapa.gob.es/sigpac/wms?request=GetCapabilities&service=WMS'},)",False,False,False,,False,291.3
@@ -214,7 +214,7 @@ respuesta o emplearla dentro de otros desarrollos informáticos.,6,6,15,12.0,85.
 Visor SIGPAC que permite obtener información de la campaña vigente en,6,7,17,12.0,85.1,627.4,513.7,638.7,0.0,13.8,220.0,ArialMT,(),False,True,False,,False,119.0
 formatos JSON y GEOJSON. Las consultas se realizan mediante peticiones,6,7,18,12.0,85.1,641.2,513.4,652.5,0.0,13.8,220.0,ArialMT,(),False,True,False,,False,137.5
 HTTP de tipo REST (Representational state transfer).,6,7,19,12.0,85.1,655.0,370.0,666.3,0.0,13.8,220.0,Arial-ItalicMT,"({'start': 19, 'end': 50, 'kind': 'italic'},)",False,False,False,,False,119.8
-11 Ejemplo: GeoPortal del MAPA: https://sig.mapama.gob.es/geoportal/,6,8,20,10.0,85.1,717.4,399.0,727.2,0.0,62.3,220.0,ArialMT,"({'start': 0, 'end': 1, 'kind': 'sup'}, {'start': 1, 'end': 2, 'kind': 'sup'}, {'start': 12, 'end': 21, 'kind': 'link', 'target': 'https://www.mapa.gob.es/es/cartografia-y-sig/ide/geoportal'}, {'start': 32, 'end': 68, 'kind': 'link', 'target': 'https://sig.mapama.gob.es/geoportal/'})",False,False,False,,False,95.1
+11 Ejemplo: GeoPortal del MAPA: https://sig.mapama.gob.es/geoportal/,6,8,20,10.0,85.1,717.4,399.0,727.2,0.0,62.3,220.0,ArialMT,"({'start': 0, 'end': 2, 'kind': 'sup'}, {'start': 12, 'end': 21, 'kind': 'link', 'target': 'https://www.mapa.gob.es/es/cartografia-y-sig/ide/geoportal'}, {'start': 32, 'end': 68, 'kind': 'link', 'target': 'https://sig.mapama.gob.es/geoportal/'})",False,False,False,,False,95.1
 Página 6 de 13,6,9,21,7.0,274.1,736.8,321.1,743.4,189.0,19.5,220.0,ArialMT,(),False,False,False,,False,297.8
 www.fega.gob.es,6,10,22,7.0,88.6,758.9,135.8,765.3,-185.5,22.1,200.0,Gill Sans MT,(),False,False,False,,False,
 sg.ayudasdirectas@fega.es,6,10,23,7.0,88.6,766.8,162.5,773.5,0.0,7.9,200.0,Gill Sans MT,(),False,False,False,,False,
@@ -248,7 +248,7 @@ sg.ayudasdirectas@fega.es,7,10,21,7.0,88.6,766.8,162.5,773.5,0.0,7.9,200.0,Gill 
 - mediante interfaces de programación de aplicaciones (API).,8,1,1,12.0,103.1,73.5,442.5,84.8,,,220.0,ArialMT,(),False,True,False,,False,121.1
 "Conforme a estas directrices, el servicio OGC API de SIGPAC, mediante la URL",8,2,2,12.0,85.1,101.2,513.6,112.4,-18.0,27.6,220.0,ArialMT,(),False,True,False,,False,141.0
 "https://sigpac-hubcloud.es/ogcapi y siguiendo el estándar OGC API Features,",8,2,3,12.0,85.1,115.0,510.4,126.2,0.0,13.8,220.0,ArialMT,"({'start': 0, 'end': 33, 'kind': 'link', 'target': 'https://sigpac-hubcloud.es/ogcapi'},)",False,False,False,,False,268.5
-permite consultar geometrías12 y propiedades de las capas Recinto y Elementos,8,2,4,12.0,85.1,127.7,513.6,140.0,0.0,12.7,220.0,ArialMT,"({'start': 28, 'end': 29, 'kind': 'sup'}, {'start': 29, 'end': 30, 'kind': 'sup'})",False,True,False,,False,128.3
+permite consultar geometrías12 y propiedades de las capas Recinto y Elementos,8,2,4,12.0,85.1,127.7,513.6,140.0,0.0,12.7,220.0,ArialMT,"({'start': 28, 'end': 30, 'kind': 'sup'},)",False,True,False,,False,128.3
 del paisaje de la campaña PAC vigente y Cultivo declarado de la campaña,8,2,5,12.0,85.1,142.6,513.5,153.8,0.0,14.9,220.0,ArialMT,(),False,True,False,,False,106.9
 anterior.,8,2,6,12.0,85.1,156.4,129.2,167.6,0.0,13.8,220.0,ArialMT,(),False,False,False,,False,
 En la web se proporciona documentación detallada para facilitar su integración y,8,3,7,12.0,85.1,184.0,513.3,195.2,0.0,27.6,220.0,ArialMT,(),False,True,False,,False,103.0
@@ -266,7 +266,7 @@ SIGPAC. Devuelve el listado de valores posibles para un concepto concreto (por,8
 del paisaje o Cultivo declarado. La respuesta se obtiene en formato JSON. De,8,7,19,12.0,85.1,639.1,513.2,650.3,0.0,13.8,220.0,ArialMT,(),False,True,False,,False,105.2
 "igual forma que el servicio de Consultas SIGPAC, este servicio es fácilmente",8,7,20,12.0,85.1,652.9,513.4,664.1,0.0,13.8,220.0,ArialMT,(),False,True,False,,False,115.3
 integrable en multitud de desarrollos informáticos de empresas u otros usuarios.,8,7,21,12.0,85.1,666.7,510.0,677.9,0.0,13.8,220.0,ArialMT,(),False,False,False,,False,141.1
-12 Las geometrías están representadas en el sistema de referencia WGS 84 con orden de eje,8,8,22,10.0,85.1,705.9,501.5,715.7,0.0,39.2,220.0,ArialMT,"({'start': 0, 'end': 1, 'kind': 'sup'}, {'start': 1, 'end': 2, 'kind': 'sup'})",False,True,False,,False,95.1
+12 Las geometrías están representadas en el sistema de referencia WGS 84 con orden de eje,8,8,22,10.0,85.1,705.9,501.5,715.7,0.0,39.2,220.0,ArialMT,"({'start': 0, 'end': 2, 'kind': 'sup'},)",False,True,False,,False,95.1
 de longitud/latitud,8,8,23,10.0,85.1,717.8,163.3,727.2,0.0,12.0,220.0,ArialMT,(),False,False,False,,False,98.9
 Página 8 de 13,8,9,24,7.0,274.1,736.8,321.1,743.4,189.0,19.0,220.0,ArialMT,(),False,False,False,,False,297.8
 www.fega.gob.es,8,10,25,7.0,88.6,758.9,135.8,765.3,-185.5,22.1,200.0,Gill Sans MT,(),False,False,False,,False,
@@ -534,7 +534,7 @@ sg.ayudasdirectas@fega.es,12,18,71,7.0,88.6,766.8,162.5,773.5,0.0,7.9,200.0,Gill
 "C/ Beneficiencia , 8",12,19,72,7.0,510.3,758.9,566.3,765.3,421.8,-7.9,200.0,Gill Sans MT,(),False,True,False,,False,519.1
 28004 MADRID,12,19,73,7.0,510.3,767.1,558.3,773.5,0.0,8.2,200.0,Gill Sans MT,(),False,False,False,,False,531.7
 ,12,20,74,,85.1,786.6,88.4,797.8,-425.2,19.5,,,(),False,False,False,,False,
-campañas 2015 a 2023; Elementos del paisaje para la campaña 202313; y Cultivo,13,1,1,12.0,85.1,72.5,513.7,84.8,,,220.0,ArialMT,"({'start': 64, 'end': 65, 'kind': 'sup'}, {'start': 65, 'end': 66, 'kind': 'sup'})",False,True,False,,False,143.1
+campañas 2015 a 2023; Elementos del paisaje para la campaña 202313; y Cultivo,13,1,1,12.0,85.1,72.5,513.7,84.8,,,220.0,ArialMT,"({'start': 64, 'end': 66, 'kind': 'sup'},)",False,True,False,,False,143.1
 Declarado para las campañas 2020 a 2023.,13,1,2,12.0,85.1,87.4,318.2,98.6,0.0,14.9,220.0,ArialMT,(),False,False,False,,False,143.2
 Se desea que este proyecto esté finalizado a lo largo del 2026.,13,2,3,12.0,85.1,115.0,420.0,126.2,0.0,27.6,221.0,ArialMT,"({'start': 58, 'end': 62, 'kind': 'bold'},)",False,False,False,,False,103.2
 En el citado Acuerdo de Distribución de la Mesa del Sistema de Gestión y Control,13,3,4,12.0,85.1,142.6,513.4,153.8,0.0,27.6,220.0,ArialMT,"({'start': 13, 'end': 80, 'kind': 'link', 'target': 'https://www.fega.gob.es/orig/pdfs/240801_MESA_SGC_Acuerdo_Distribucion_Datos_SIGC_fdo.pdf'},)",False,True,False,,False,102.5
@@ -557,7 +557,7 @@ de distribución y puesta a disposición de los peticionarios. Aceptado el,13,4,
 "presupuesto por el peticionario, se elaborará y distribuirá la información",13,4,21,12.0,85.1,377.2,513.7,388.4,0.0,13.8,220.0,ArialMT,(),False,True,False,,False,159.6
 solicitada.,13,4,22,12.0,85.1,391.0,138.6,402.2,0.0,13.8,220.0,ArialMT,(),False,False,False,,False,
 23 de Septiembre de 2025.,13,5,23,12.0,365.5,446.2,510.4,457.5,280.4,55.2,220.0,ArialMT,(),False,False,False,,False,382.3
-13 Y datos regionales (de algunas CCAA) desde 2015.,13,6,24,10.0,85.1,717.4,324.3,727.2,-280.4,271.2,220.0,ArialMT,"({'start': 0, 'end': 1, 'kind': 'sup'}, {'start': 1, 'end': 2, 'kind': 'sup'})",False,False,False,,False,95.1
+13 Y datos regionales (de algunas CCAA) desde 2015.,13,6,24,10.0,85.1,717.4,324.3,727.2,-280.4,271.2,220.0,ArialMT,"({'start': 0, 'end': 2, 'kind': 'sup'},)",False,False,False,,False,95.1
 Página 13 de 13,13,7,25,7.0,272.2,736.8,323.1,743.4,187.1,19.5,220.0,ArialMT,(),False,False,False,,False,295.9
 www.fega.gob.es,13,8,26,7.0,88.6,758.9,135.8,765.3,-183.6,22.1,200.0,Gill Sans MT,(),False,False,False,,False,
 "C/ Beneficiencia , 8",13,9,27,7.0,510.3,758.9,566.3,765.3,421.8,0.0,200.0,Gill Sans MT,(),False,True,False,,False,519.1

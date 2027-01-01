@@ -33,7 +33,13 @@ from frompdf.page_context import (
     near,
     near_left_edge,
 )
-from frompdf.scripts import AnnotatedText, join_annotated_texts
+from frompdf.scripts import (
+    AnnotatedText,
+    join_annotated_texts,
+    merged_script_runs,
+    nested_script_runs,
+    shifted,
+)
 from frompdf.unhyphenation import unhyphenate_annotated_lines
 
 # A list item at the top of a column starts a new block even when the preceding
@@ -555,8 +561,23 @@ def physical_line_texts(line_list: list[Line], hard_break_ids: set[int]) -> list
 
 
 def subscript(value: AnnotatedText) -> AnnotatedText:
-    """Return text as a subscript, keeping the scripts within it."""
-    return AnnotatedText(value.text, (*value.ranges, InlineRange(0, len(value.text), 'sub')))
+    """Return text as a subscript, keeping the scripts within it.
+
+    Text lowered as a whole, as limits judged next to their operator, is one
+    already, so its subscript ranges are not nested in another one.
+    """
+    ranges = value.ranges
+    lowered = [run for run in merged_script_runs(ranges) if run.kind == 'sub']
+    if all(
+        char.isspace() or any(run.start <= index < run.end for run in lowered)
+        for index, char in enumerate(value.text)
+    ):
+        ranges = tuple(run for run in ranges if not run.is_script) + tuple(
+            shifted(nested, run.start)
+            for run in lowered
+            for nested in nested_script_runs(ranges, run.start, run.end, 'sub')
+        )
+    return AnnotatedText(value.text, (InlineRange(0, len(value.text), 'sub'), *ranges))
 
 
 def build_page_fragments(

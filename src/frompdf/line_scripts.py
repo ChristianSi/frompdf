@@ -24,13 +24,14 @@ from frompdf.line_typography import (
     get_bbox,
     glyph_font_size,
     positioned_box,
+    positioned_char_box,
     span_char_text_ranges,
     union_box,
 )
 from frompdf.models import InlineRange, Line
 from frompdf.page_records import Char as PdfTextChar
 from frompdf.page_records import Line as PdfTextLine
-from frompdf.scripts import AnnotatedText
+from frompdf.scripts import AnnotatedText, shifted
 
 # Require at least a 15% size reduction and a center shift of 15% of the
 # neighboring ordinary glyph height. Graf's raised markers shift by only 17%;
@@ -42,10 +43,11 @@ SCRIPT_PUNCTUATION = frozenset('.*∗,;:+−–-=()[]<>/†‡')
 # A glyph that can be part of a script: its decoded text offsets, its pdftext
 # character, its bbox, and its reported font size.
 ScriptGlyph = tuple[int, int, PdfTextChar, Box, float]
+ScriptKind = Literal['sup', 'sub']
 
 
-def script_glyphs(line_dict: PdfTextLine) -> list[ScriptGlyph]:
-    """Return the positioned glyphs of a line that could belong to a script."""
+def positioned_glyphs(line_dict: PdfTextLine) -> list[ScriptGlyph]:
+    """Return the visible upright glyphs of a line whose place and size are known."""
     # Entries retain decoded offsets, not raw character indices: ligatures and
     # CRLF normalization can make those differ. Detached accents are repaired
     # before this function is called.
@@ -54,24 +56,30 @@ def script_glyphs(line_dict: PdfTextLine) -> list[ScriptGlyph]:
     for span in line_dict.get('spans', []):
         ranges = span_char_text_ranges(span)
         for char in span.get('chars', []):
-            char_text = char.get('char', '')
-            if not char_text or not all(c.isalnum() or c in SCRIPT_PUNCTUATION for c in char_text):
+            if not char.get('char', '').strip() or id(char) not in ranges:
                 continue
-            if abs(float(char.get('rotation', 0))) > 0.1 or id(char) not in ranges:
+            if abs(float(char.get('rotation', 0))) > 0.1:
                 continue
-            x1, y1, x2, y2 = get_bbox(char)
-            if x1 is None or y1 is None or x2 is None or y2 is None or x2 <= x1 or y2 <= y1:
-                continue
-            size = float(char.get('font', {}).get('size') or 0.0)
-            if size <= 0:
+            box = positioned_char_box(char)
+            size = glyph_font_size(char)
+            if box is None or box[2] <= box[0] or size is None:
                 continue
             start, end = ranges[id(char)]
-            glyphs.append((offset + start, offset + end, char, (x1, y1, x2, y2), size))
+            glyphs.append((offset + start, offset + end, char, box, size))
         offset += len(span.get('text', ''))
     return glyphs
 
 
-def script_kind(box: Box, ref_box: Box) -> Literal['sup', 'sub'] | None:
+def script_glyphs(line_dict: PdfTextLine) -> list[ScriptGlyph]:
+    """Return the positioned glyphs of a line that could belong to a script."""
+    return [
+        glyph
+        for glyph in positioned_glyphs(line_dict)
+        if all(c.isalnum() or c in SCRIPT_PUNCTUATION for c in glyph[2]['char'])
+    ]
+
+
+def script_kind(box: Box, ref_box: Box) -> ScriptKind | None:
     """Return whether a small glyph is raised or lowered relative to an ordinary one."""
     height = ref_box[3] - ref_box[1]
     shift = ((box[1] + box[3]) - (ref_box[1] + ref_box[3])) / (2 * height)
@@ -386,16 +394,40 @@ def stacked_limit_count(page_lines: Sequence[Line], index: int) -> int:
     return len(boxes)
 
 
-def without_trailing_scripts(line_obj: Line) -> tuple[InlineRange, ...]:
-    """Return a line's ranges without the scripts that end it, as a fraction's numerator."""
-    end = len(line_obj.text)
-    trailing: set[InlineRange] = set()
-    for run in sorted((run for run in line_obj.ranges if run.is_script), key=lambda run: -run.end):
-        if run.end != end:
-            break
-        trailing.add(run)
-        end = run.start
-    return tuple(run for run in line_obj.ranges if run not in trailing)
+def fraction_part_scripts(
+    line_dict: PdfTextLine, left: float | None = None
+) -> tuple[InlineRange, ...]:
+    """Return the scripts within a fraction's part in small type, from left on if given.
+
+    They are judged against the largest letters and digits of that part.
+    These can take up less width than their scripts, as the `ID` of `ID_max`
+    in lipics-51, so the dominant size does not tell them.
+    """
+    glyphs = [g for g in script_glyphs(line_dict) if left is None or g[3][0] >= left]
+    letters = [g for g in glyphs if g[2]['char'].isalnum()]
+    largest = max((g[4] for g in letters), default=0.0)
+    ordinary = [g for g in letters if g[4] > largest * SCRIPT_MAX_SIZE_RATIO]
+    return tuple(script_runs(glyphs, ordinary)) if ordinary else ()
+
+
+def small_numerator_ranges(
+    line_obj: Line, line_dict: PdfTextLine, box: Box, lead: int
+) -> tuple[InlineRange, ...]:
+    """Return a line's ranges with the numerator in box ending it being no script itself.
+
+    The numerator keeps the scripts within it. lead is the number of
+    whitespace characters before the text of the line in its raw text.
+    """
+    start = min(
+        (g[0] - lead for g in positioned_glyphs(line_dict) if g[3][0] >= box[0]),
+        default=len(line_obj.text),
+    )
+    before = tuple(
+        replace(run, end=min(run.end, start)) if run.is_script else run
+        for run in line_obj.ranges
+        if not run.is_script or run.start < start
+    )
+    return before + tuple(shifted(run, -lead) for run in fraction_part_scripts(line_dict, box[0]))
 
 
 def fraction_font_size(numerator: Line, following: Line) -> float:

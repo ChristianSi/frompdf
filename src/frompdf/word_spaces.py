@@ -1,4 +1,4 @@
-"""Insert the spaces between words that a PDF only shows as gaps.
+"""Insert spaces a PDF only shows as gaps between words, and drop those it does not show.
 
 A PDF may set words apart by positioning them, without a space glyph between
 them, and `pdftext` then gives no space, as in nature-spin's caption label
@@ -6,6 +6,9 @@ them, and `pdftext` then gives no space, as in nature-spin's caption label
 between the other words of its line, and much wider than the gaps between
 the glyphs of a word. Each line is measured by itself, as lines are spaced
 differently in justified text and letter-spaced headings.
+
+Conversely, pdfium generates a space at the small gap that TeX leaves after
+a script, even where punctuation follows, as in lipics-51's `p_j,`.
 """
 
 import math
@@ -14,7 +17,13 @@ from itertools import pairwise
 from statistics import median
 from typing import cast
 
-from frompdf.line_typography import get_bbox, span_char_text_ranges
+from frompdf.line_scripts import SCRIPT_MAX_SIZE_RATIO
+from frompdf.line_typography import (
+    get_bbox,
+    glyph_font_size,
+    positioned_char_box,
+    span_char_text_ranges,
+)
 from frompdf.page_records import Char as PdfTextChar
 from frompdf.page_records import Line as PdfTextLine
 from frompdf.page_records import Page
@@ -31,6 +40,14 @@ MIN_WORD_GAPS = 3
 # Glyphs turned by more than this, in radians, run across the line, where
 # horizontal gaps say nothing about words.
 MAX_ROTATION = 0.01
+
+# Punctuation set without a space before it, unless the gap shows one.
+CLOSING_PUNCTUATION = frozenset(',.;:!?)]}|')
+# A script and the punctuation after it touch if the gap between them is at
+# most this wide relative to the size of the punctuation. TeX leaves 0.09 em
+# after the `j` of lipics-51's `p_j,`, while spaces after scripts are 0.166 em
+# wide or more in the corpus.
+SCRIPT_MAX_PUNCTUATION_GAP_EM = 0.12
 
 
 def insert_missing_word_spaces(page_list: Sequence[Page], skipped_pages: Set[int]) -> None:
@@ -138,3 +155,57 @@ def insert_space(span: PdfTextSpan, left: PdfTextChar, right: PdfTextChar) -> No
     chars.insert(index + 1, space)
     text = span.get('text', '')
     span['text'] = text[: text_range[1]] + ' ' + text[text_range[1] :]
+
+
+def drop_spaces_after_scripts(page_list: Sequence[Page], skipped_pages: Set[int]) -> None:
+    """Drop the spaces pdfium generated between scripts and punctuation touching them, in place.
+
+    skipped_pages are the numbers, starting at 1, of pages whose glyph
+    positions are not to be trusted, as those of OCR text layers.
+    """
+    for page_index, page in enumerate(page_list):
+        if page_index + 1 in skipped_pages:
+            continue
+        for block in page.get('blocks', []):
+            for line in block.get('lines', []):
+                drop_line_spaces_after_scripts(line)
+
+
+def drop_line_spaces_after_scripts(line: PdfTextLine) -> None:
+    """Drop the generated spaces between scripts and punctuation touching them, in place."""
+    chars = [(span, char) for span in line.get('spans', []) for char in span.get('chars', [])]
+    unwanted = [
+        (span, space)
+        for (_, script), (span, space), (_, mark) in zip(chars, chars[1:], chars[2:], strict=False)
+        if is_generated_space(space) and touches_punctuation(script, mark)
+    ]
+    for span, space in unwanted:
+        text_range = span_char_text_ranges(span).get(id(space))
+        if text_range is None:
+            continue
+        start, end = text_range
+        span['chars'] = [char for char in span['chars'] if char is not space]
+        span['text'] = span['text'][:start] + span['text'][end:]
+
+
+def is_generated_space(char: PdfTextChar) -> bool:
+    """Return whether a character is a space without a glyph in the PDF, which has no font."""
+    return char.get('char') == ' ' and not char.get('font', {}).get('name')
+
+
+def touches_punctuation(script: PdfTextChar, mark: PdfTextChar) -> bool:
+    """Return whether a glyph is closing punctuation set right after a smaller glyph."""
+    script_box, mark_box = positioned_char_box(script), positioned_char_box(mark)
+    script_size, mark_size = glyph_font_size(script), glyph_font_size(mark)
+    return (
+        mark.get('char') in CLOSING_PUNCTUATION
+        and bool(script.get('char', '').strip())
+        and script_box is not None
+        and mark_box is not None
+        and script_size is not None
+        and mark_size is not None
+        and script_size <= mark_size * SCRIPT_MAX_SIZE_RATIO
+        and mark_box[0] - script_box[2] <= mark_size * SCRIPT_MAX_PUNCTUATION_GAP_EM
+        and not is_turned(script)
+        and not is_turned(mark)
+    )

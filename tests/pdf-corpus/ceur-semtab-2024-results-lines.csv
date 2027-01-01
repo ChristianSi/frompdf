@@ -1,6 +1,6 @@
 text,page_no,block_no,line_no_on_page,font_size,x1,y1,x2,y2,rel_x,rel_y,avg_weight,font_name,ranges,space_before,space_after,fraction_denominator,slot,stacked_limit,second_word_x1
 Results of SemTab 2024,1,1,1,17.2,72.0,65.5,268.7,82.0,,,704.0,NimbusSanL-Bold,"({'start': 0, 'end': 22, 'kind': 'bold'},)",False,False,False,,False,139.0
-"Oktie Hassanzadeh1,*",1,2,2,12.0,72.0,93.9,174.2,106.8,0.0,28.3,412.9,NimbusRomNo9L-Regu,"({'start': 17, 'end': 18, 'kind': 'sup'}, {'start': 18, 'end': 19, 'kind': 'sup'}, {'start': 19, 'end': 20, 'kind': 'sup'}, {'start': 17, 'end': 18, 'kind': 'italic'})",False,False,False,,False,101.6
+"Oktie Hassanzadeh1,*",1,2,2,12.0,72.0,93.9,174.2,106.8,0.0,28.3,412.9,NimbusRomNo9L-Regu,"({'start': 17, 'end': 20, 'kind': 'sup'}, {'start': 17, 'end': 18, 'kind': 'italic'})",False,False,False,,False,101.6
 ", Nora Abdelmageed2",1,2,3,12.0,174.7,94.5,280.9,106.8,102.7,0.6,422.9,NimbusRomNo9L-Regu,"({'start': 18, 'end': 19, 'kind': 'sup'}, {'start': 18, 'end': 19, 'kind': 'italic'})",False,False,False,,False,183.6
 ", Marco Cremaschi3",1,2,4,12.0,281.4,94.5,379.7,106.8,106.7,0.0,422.8,NimbusRomNo9L-Regu,"({'start': 17, 'end': 18, 'kind': 'sup'}, {'start': 17, 'end': 18, 'kind': 'italic'})",False,False,False,,False,290.4
 ", Vincenzo Cutrona4",1,2,5,12.0,380.2,94.5,479.7,106.8,98.8,0.0,422.9,NimbusRomNo9L-Regu,"({'start': 18, 'end': 19, 'kind': 'sup'}, {'start': 18, 'end': 19, 'kind': 'italic'})",False,False,False,,False,389.1
@@ -22,7 +22,7 @@ and Nhan H. Pham1,1,2,13,12.0,221.9,122.3,319.9,134.7,149.9,0.0,422.7,NimbusRomN
 "7University of Massachusetts Amherst, USA",1,4,21,9.0,71.7,224.9,229.0,234.5,-0.3,13.1,390.0,NimbusRomNo9L-ReguItal,"({'start': 0, 'end': 1, 'kind': 'sup'}, {'start': 0, 'end': 41, 'kind': 'italic'})",False,False,False,,False,114.7
 Abstract,1,5,22,10.9,116.7,254.8,161.0,265.2,45.0,29.9,704.0,NimbusSanL-Bold,"({'start': 0, 'end': 8, 'kind': 'bold'},)",False,False,False,,False,
 SemTab 2024 marked the sixth iteration of the Semantic Web Challenge on Tabular Data to Knowledge Graph,1,6,23,9.0,117.1,267.1,523.3,275.7,0.4,12.3,425.0,NimbusRomNo9L-Regu,(),False,False,False,,False,152.8
-"Matching, held in conjunction with the 23rd International Semantic Web Conference (ISWC). SemTab serves as a",1,6,24,9.0,117.1,276.8,523.3,286.6,0.0,9.7,425.0,NimbusRomNo9L-Regu,"({'start': 41, 'end': 42, 'kind': 'sup'}, {'start': 42, 'end': 43, 'kind': 'sup'})",False,False,False,,False,155.6
+"Matching, held in conjunction with the 23rd International Semantic Web Conference (ISWC). SemTab serves as a",1,6,24,9.0,117.1,276.8,523.3,286.6,0.0,9.7,425.0,NimbusRomNo9L-Regu,"({'start': 41, 'end': 43, 'kind': 'sup'},)",False,False,False,,False,155.6
 platform for the systematic evaluation of state-of-the-art semantic table interpretation systems. This paper provides,1,6,25,9.0,117.1,289.5,523.3,297.6,0.0,12.7,425.0,NimbusRomNo9L-Regu,(),False,False,False,,False,149.8
 an overview of the 2024 challenge and highlights the key outcomes.,1,6,26,9.0,117.1,300.5,360.7,308.6,0.0,11.0,425.0,NimbusRomNo9L-Regu,(),False,False,False,,False,127.8
 Keywords,1,6,27,10.9,117.1,317.3,168.5,327.7,0.0,16.9,704.0,NimbusSanL-Bold,"({'start': 0, 'end': 8, 'kind': 'bold'},)",False,False,False,,False,
@@ -145,10 +145,10 @@ annotation α is based on its distance from the GT classes within the hierarchy 
 cscore(α) =,3,9,40,10.9,125.1,540.9,176.1,550.8,53.1,41.7,419.1,NimbusRomNo9L-Regu,"({'start': 7, 'end': 8, 'kind': 'italic'},)",False,False,False,,False,170.0
 {,3,9,41,10.9,180.7,522.4,190.4,568.6,55.6,-18.5,235.0,CMEX10,(),False,False,False,,False,
 0.8,3,9,42,10.9,190.4,525.1,204.3,534.8,9.7,2.8,350.0,CMR10,(),False,False,False,,False,
-d(α),3,9,43,8.0,204.3,522.8,220.7,530.7,13.9,-2.4,385.0,CMR8,"({'start': 0, 'end': 1, 'kind': 'sup'}, {'start': 1, 'end': 2, 'kind': 'sup'}, {'start': 2, 'end': 3, 'kind': 'sup'}, {'start': 3, 'end': 4, 'kind': 'sup'}, {'start': 0, 'end': 1, 'kind': 'italic'}, {'start': 2, 'end': 3, 'kind': 'italic'})",False,False,False,,False,
+d(α),3,9,43,8.0,204.3,522.8,220.7,530.7,13.9,-2.4,385.0,CMR8,"({'start': 0, 'end': 4, 'kind': 'sup'}, {'start': 0, 'end': 1, 'kind': 'italic'}, {'start': 2, 'end': 3, 'kind': 'italic'})",False,False,False,,False,
 ", if α is in GT, or an ancestor of the GT, with d(α) ≤ 5",3,9,44,10.9,221.2,524.5,469.0,535.4,16.9,1.8,410.5,NimbusRomNo9L-Regu,"({'start': 5, 'end': 6, 'kind': 'italic'}, {'start': 48, 'end': 49, 'kind': 'italic'}, {'start': 50, 'end': 51, 'kind': 'italic'})",False,False,False,,False,235.1
 0.7,3,9,45,10.9,190.4,541.4,204.3,551.1,-30.8,16.9,350.0,CMR10,(),False,False,False,,False,
-d(α),3,9,46,8.0,204.3,539.0,220.7,547.0,13.9,-2.4,385.0,CMR8,"({'start': 0, 'end': 1, 'kind': 'sup'}, {'start': 1, 'end': 2, 'kind': 'sup'}, {'start': 2, 'end': 3, 'kind': 'sup'}, {'start': 3, 'end': 4, 'kind': 'sup'}, {'start': 0, 'end': 1, 'kind': 'italic'}, {'start': 2, 'end': 3, 'kind': 'italic'})",False,False,False,,False,
+d(α),3,9,46,8.0,204.3,539.0,220.7,547.0,13.9,-2.4,385.0,CMR8,"({'start': 0, 'end': 4, 'kind': 'sup'}, {'start': 0, 'end': 1, 'kind': 'italic'}, {'start': 2, 'end': 3, 'kind': 'italic'})",False,False,False,,False,
 ", if α is a descendant of the GT, with d(α) ≤ 3",3,9,47,10.9,221.2,540.8,433.4,551.7,16.9,1.8,407.3,NimbusRomNo9L-Regu,"({'start': 5, 'end': 6, 'kind': 'italic'}, {'start': 39, 'end': 40, 'kind': 'italic'}, {'start': 41, 'end': 42, 'kind': 'italic'})",False,False,False,,False,235.1
 "0, otherwise;",3,9,48,10.9,190.4,557.6,280.6,567.6,-30.8,16.9,412.9,NimbusRomNo9L-Regu,(),False,False,False,,False,235.1
 (2),3,9,49,10.9,511.3,541.0,524.0,550.8,320.9,-16.6,425.0,NimbusRomNo9L-Regu,(),False,False,False,,False,

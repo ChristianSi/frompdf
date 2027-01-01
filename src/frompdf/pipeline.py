@@ -46,7 +46,7 @@ from frompdf.regrouping import regroup_pages
 from frompdf.rules import Drawing, Rule, extract_drawings, extract_rules
 from frompdf.tables import find_tables
 from frompdf.text_extraction import read_page
-from frompdf.word_spaces import insert_missing_word_spaces
+from frompdf.word_spaces import drop_spaces_after_scripts, insert_missing_word_spaces
 
 
 class PageContent(NamedTuple):
@@ -103,7 +103,9 @@ def build_page_lines(_pdf: pdfium.PdfDocument, task: PageLinesTask) -> list[Line
     """Return the line records of a page, after repairing its glyphs in place."""
     pages = [task.page]
     normalize_detached_diacritics(pages)
-    insert_missing_word_spaces(pages, {1} if task.has_text_layer else set())
+    skipped_pages = {1} if task.has_text_layer else set()
+    insert_missing_word_spaces(pages, skipped_pages)
+    drop_spaces_after_scripts(pages, skipped_pages)
     remove_icon_glyphs(pages)
     decode_math_extension_glyphs(pages)
     collapse_delimiter_pieces(pages)
