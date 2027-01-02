@@ -66,7 +66,8 @@ SEGMENT_WIDTH = 4.0
 SEGMENT_BASELINE_SHIFT = 0.25
 # Other lines overlapping at least this share of a line's height lie on the
 # same visual line; the ink of a line ends before that of the next of them
-# may start.
+# may start. Lines starting right of all its text bound it even where they
+# overlap less, as lines of the next column on a baseline of their own.
 SAME_LINE_OVERLAP = 0.5
 # The ink of a line is taken from the band from its baseline up to the height
 # of capitals, in ems, which neighboring lines do not reach.
@@ -389,7 +390,7 @@ def measure_line(
 
     text_box is the box that the text layer gives the line, whose left end
     and the origin of the text are close to the ink, unlike its right end.
-    Ink of the next line on the same visual line starts at right_bound.
+    Ink of the next line beside it starts at right_bound.
     The baseline is looked for near the origin, or within baseline_range
     where it is given.
 

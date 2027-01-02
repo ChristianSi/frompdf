@@ -416,6 +416,31 @@ def typical_char(chars: Sequence[PdfTextChar]) -> PdfTextChar:
     return next(char for char in chars if float(char.get('font', {}).get('size') or 0.0) == size)
 
 
+def ink_right_bound(box: Box, size: float, boxes: Sequence[Box], page_width: float) -> float:
+    """Return where the ink of the next line beside a line may start, or else the page's width.
+
+    box and size are the line's box and OCR size in the text layer, and boxes
+    those of all lines of the page. A line starting within the box, whose
+    right end may lie too far right, has to share its visual line. One
+    starting right of it only has to overlap its height: the lines of two
+    columns may be shifted against each other, and the gutter between them
+    may be too narrow to end the ink.
+    """
+    return min(
+        (
+            other[0] - MAX_INK_LEAD * size
+            for other in boxes
+            if (
+                other[0] > box[0] + size
+                and overlap_share(box, other) >= SAME_LINE_OVERLAP
+                or other[0] >= box[2]
+                and overlap_share(box, other) > 0
+            )
+        ),
+        default=page_width,
+    )
+
+
 def measure_page(
     pdf_page: pdfium.PdfPage,
     text_page: pdfium.PdfTextPage,
@@ -465,14 +490,7 @@ def measure_page(
         origin_y = char_origin_y(text_page, first, page)
         if size <= 0 or origin_y is None:
             continue
-        right_bound = min(
-            (
-                other[0] - MAX_INK_LEAD * size
-                for other in boxes
-                if other[0] > box[0] + size and overlap_share(box, other) >= SAME_LINE_OVERLAP
-            ),
-            default=page_width,
-        )
+        right_bound = ink_right_bound(box, size, boxes, page_width)
         # Span text, unlike character data, shows a hyphen ending the line,
         # which pdfium reports as code 2 in the character data.
         text = ''.join(span.get('text', '') for span in line.get('spans', [])).strip()

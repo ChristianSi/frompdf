@@ -4,13 +4,14 @@ from typing import cast
 
 from frompdf.blocks import (
     continues_blockquote,
+    detect_headings,
     initial_heading_level,
     is_blockquote_block,
     lines_to_markdown_blocks,
     should_boost_heading_font_size,
 )
 from frompdf.line_typography import average_font_weight, dominant_font_name
-from frompdf.models import BlockQuote, InlineRange, Line, PageNumber, Paragraph
+from frompdf.models import BlockQuote, Heading, InlineRange, Line, PageNumber, Paragraph
 from frompdf.page_context import ColumnContext
 from frompdf.page_records import Line as PdfTextLine
 
@@ -355,6 +356,26 @@ class HeadingDetectionTests(unittest.TestCase):
                         document_median_weight=380.0,
                     )
                 )
+
+    def test_large_equations_are_no_headings_unlike_numbers_and_labels(self) -> None:
+        # OCR gives lines of stacked fractions too large a font size.
+        for text, expected in (
+            ('1 1 - - .34e .34e = (.9792)4 = .9196,', Paragraph),
+            ('e = .585.', Paragraph),
+            ('3 x + 2 y', Paragraph),
+            ('12', Heading),
+            ('§ 3.', Heading),
+            ('IV', Heading),
+            ('A.1', Heading),
+            ('1914 – 1918', Heading),
+            ('N O T E S', Heading),
+            ('2 Results', Heading),
+            ('The case n = 3', Heading),
+        ):
+            with self.subTest(text):
+                converted = detect_headings([paragraph(text, 14.0)], 10.0, None)
+
+                self.assertIsInstance(converted[0], expected)
 
 
 if __name__ == '__main__':

@@ -451,7 +451,8 @@ The current pipeline is roughly:
    bold. A line's OCR size is the most common size of its characters. Each
    line's ink starts near its text and continues across gaps of up to one
    and a half OCR sizes, ending before the next line on the same visual
-   line. Its baseline is where the ink drops
+   line, and before any line overlapping its height that starts right of its
+   text, as one across a narrow gutter. Its baseline is where the ink drops
    the most for its share, its top where it rises from the sparse level of
    ascenders, or, in capitals and digits, where it starts, measured in
    segments of a few ems and taken as their medians. Lines mostly in
@@ -726,10 +727,11 @@ The current pipeline is roughly:
     candidates, which take precedence over block quotes. Text clearly heavier
     than the document's counts as slightly larger; if it is at least 4% larger
     than the body, a semibold weight suffices. Blocks without letters or
-    digits never become headings. In the front matter following the first
-    heading and the first top-level heading, render subtitles, author names,
-    and chapter labels in bold instead and drop ornaments. Then normalize
-    heading levels.
+    digits never become headings, nor do blocks holding digits or equals signs
+    but no two adjacent letters, as equations, unless they are a single number
+    or label. In the front matter following the first heading and the first
+    top-level heading, render subtitles, author names, and chapter labels in
+    bold instead and drop ornaments. Then normalize heading levels.
 15. Repair note text while retaining source-page boundaries, group notes when
     numbering restarts, and place a single sequence at the document end.
     Multiple groups prefer boundaries matching the sections they cover,

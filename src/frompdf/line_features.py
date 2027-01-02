@@ -11,6 +11,12 @@ FONT_WEIGHT_BREAK = 200.0
 NUMBERED_OR_BULLETED_START_PATTERN = re.compile(r'^(?:\d+(?:\.\d+)*\.?|[IVXLC]+\.|[•◦▪●■])\s')
 SENTENCE_END_PATTERN = re.compile(r'[.!?…][’”\'"\]\)}»›]*(?:\d+)?$')
 WORD_BREAK_HYPHEN_PATTERN = re.compile(r'\w[-\u00ad]$')
+# Equations hold numbers or equals signs, but hardly any words, that is,
+# letters following each other. Plain labels are single numbers, numerals, or
+# letters, possibly of several parts.
+WORD_PATTERN = re.compile(r'[^\W\d_]{2}')
+EQUATION_CHARACTER_PATTERN = re.compile(r'[\d=]')
+PLAIN_LABEL_PATTERN = re.compile(r'[^\w=+<>]*\w+(?:(?:[.,:/-]|\s*[–—]\s*)\w+)*[^\w=+<>]*')
 FONT_SUBSET_PREFIX_PATTERN = re.compile(r'^[A-Z]{6}\+')
 FONT_FACE_SUFFIX_PATTERN = re.compile(
     r'(?:[-_.](?:black|bold|bolditalic|bolditalicmt|boldmt|boldoblique|book|bookitalic|'
@@ -120,6 +126,19 @@ def is_textual_line(line_obj: Line) -> bool:
 def has_alphanumeric(text: str) -> bool:
     """Return whether text contains letters or digits, unlike ornaments and rules."""
     return any(character.isalnum() for character in text)
+
+
+def lacks_words(text: str) -> bool:
+    """Return whether text is made of numbers and single letters, as an equation is.
+
+    Plain numbers and labels, as `12`, `§ 3.`, `A.1`, or `1914–1918`, and
+    letters without numbers, as in `N O T E S`, are not taken for equations.
+    """
+    return (
+        WORD_PATTERN.search(text) is None
+        and EQUATION_CHARACTER_PATTERN.search(text) is not None
+        and PLAIN_LABEL_PATTERN.fullmatch(text) is None
+    )
 
 
 def line_extent(line: Line) -> tuple[float | None, float | None, float | None, float | None]:

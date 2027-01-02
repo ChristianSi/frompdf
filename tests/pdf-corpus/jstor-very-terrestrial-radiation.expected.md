@@ -176,41 +176,7 @@ and of winter transmission, T,, from which
 the curves are drawn, are given in the next
 table:
 
-[[PAGE:3|VISIBLE:419]]some hours of cooling, further diminution of
-temperature is prevented in such cases by the
-obstruction offered by this very thin air layer;
-and if we compare the loss of radiation from
-the earth's surface by night and by day, the
-former is much the smaller on such nights as
-are here considered. In spite of a phenomenally
-clear sky, the temperature of the ground
-as morning approaches often remains almost
-stationary, partly from the giving up of latent
-heat of evaporation in the condensation of
-aqueous vapor, and partly from this increase
-in the absorptive power of moist air as saturation
-becomes imminent.2 If, however, instead
-of observing the superficial radiation through
-this closely adherent air layer, we take the
-radiation from a surface surrounded by relatively
-dry air in the room of an observatory,
-and let this radiation pass out through an
-,aperture either directly to the sky, or, as is
-more convenient, allow the rays to pass to the
-sky after reflection from a mirror, placed outside
-the aperture, but far enough above the
-surface of the ground to be above the layer of
-adherent soil-chilled air, very little difference
-is to be found in the transmission of radiation
-from sources at terrestrial temperatures
-whether measured by night or by day, such
-differences as exist being those which may
-always be expected from changing cloudiness,
-or from variations in the general conditions
-as to moisture, etc.\
-It is common for writers on terrestrial
-
-Altitude 100 200 300 400 50? 600 700 800 90?
+[[PAGE:3|VISIBLE:419]]Altitude 100 200 300 400 50? 600 700 800 90?
 Above Horizon
 
 T .........116 .162 190 .208 .226 .23.24 .256 .262
@@ -263,6 +229,39 @@ Radiation and the Isothermal Layer." After
 I American Journal of Science, Vol. XXXV.,
 April, 1913, pp. 377 to 378 and 380 to 381.
 
+some hours of cooling, further diminution of
+temperature is prevented in such cases by the
+obstruction offered by this very thin air layer;
+and if we compare the loss of radiation from
+the earth's surface by night and by day, the
+former is much the smaller on such nights as
+are here considered. In spite of a phenomenally
+clear sky, the temperature of the ground
+as morning approaches often remains almost
+stationary, partly from the giving up of latent
+heat of evaporation in the condensation of
+aqueous vapor, and partly from this increase
+in the absorptive power of moist air as saturation
+becomes imminent.2 If, however, instead
+of observing the superficial radiation through
+this closely adherent air layer, we take the
+radiation from a surface surrounded by relatively
+dry air in the room of an observatory,
+and let this radiation pass out through an
+,aperture either directly to the sky, or, as is
+more convenient, allow the rays to pass to the
+sky after reflection from a mirror, placed outside
+the aperture, but far enough above the
+surface of the ground to be above the layer of
+adherent soil-chilled air, very little difference
+is to be found in the transmission of radiation
+from sources at terrestrial temperatures
+whether measured by night or by day, such
+differences as exist being those which may
+always be expected from changing cloudiness,
+or from variations in the general conditions
+as to moisture, etc.\
+It is common for writers on terrestrial
 radiation to assume that the earth as a whole
 radiates at a mean temperature of about
 
@@ -282,30 +281,7 @@ and New Mexico," Monthly Weather Review,
 October, 1913. Cf. especially Figs. 6 and 7 (pp.
 1620 and 1621).
 
-[[PAGE:4|VISIBLE:420]]A mean of three days of good blue sky in
-winter and of three more in summer followsr
-
-Winter surface temperature ... = 263?.9 Abs. C.
-Summer surface temperature ... = 291?.3 Abs. CO
-
-Effective temperature of zenithal sky,
-Winter = 212?.2 Abs. C.
-Summer = 269?.9 Abs. C.
-By Stefan's law:\
-Winter Summer
-Terrestrial radiation (unabsorbed). .3819 .5685-Radiation
-from observed zenithal sky. .1601 .4196
-Difference. .2218 .1489
-Transmission (winter) Tw =.2218/.3819 =.5806
-Transmission (summer) Ts =.1489/.5685 =.2619
-Transmission (mean of summer and winter) = .4213
-
-We may say that a round 40 per cent. is
-near enough for an approximate estimate of
-the average transmission of terrestrial radiation
-from land surfaces in mid latitudes.
-
-\+ 15? C., or 288? Abs., or if the temperature
+[[PAGE:4|VISIBLE:420]]\+ 15? C., or 288? Abs., or if the temperature
 regions alone are considered, a temperature
 of + 10? C. =283? Abs. is thought to be
 better; and this is done by accepting the mean
@@ -358,6 +334,29 @@ In winter, under similar circumstances the
 black surface at -10? C. may radiate to a
 zenithal sky as if to a screen at - 50? C., or
 -s60 C.
+
+A mean of three days of good blue sky in
+winter and of three more in summer followsr
+
+Winter surface temperature ... = 263?.9 Abs. C.
+Summer surface temperature ... = 291?.3 Abs. CO
+
+Effective temperature of zenithal sky,
+Winter = 212?.2 Abs. C.
+Summer = 269?.9 Abs. C.
+By Stefan's law:\
+Winter Summer
+Terrestrial radiation (unabsorbed). .3819 .5685-Radiation
+from observed zenithal sky. .1601 .4196
+Difference. .2218 .1489
+Transmission (winter) Tw =.2218/.3819 =.5806
+Transmission (summer) Ts =.1489/.5685 =.2619
+Transmission (mean of summer and winter) = .4213
+
+We may say that a round 40 per cent. is
+near enough for an approximate estimate of
+the average transmission of terrestrial radiation
+from land surfaces in mid latitudes.
 
 In a note in the Astrophysical Journal for
 September, 1913 (p. 198), Mr. Anders Angstrom
@@ -510,6 +509,51 @@ to the extent indicated in the following examples:
 Dew-point, + 1.7 F. Relative humidity, 65
 per cent. Little wind. Sky, quite clear.
 
+Div. Div. Div.
+(1) -25.8 (2) -42.5 (3) -48.8 (4)
+f -36.1 -53.0 -35.4
+Zenhal ky .......
+-28.5 -51.5 -42.3
+I y...... -31.9 -48.0 -37.2
+-38.9 -57.1 -44.9
+
+Mean ............ -32.2 -50.4 -41.7
+
+Small corrections to the galvanometer readings
+are needed in order to reduce them to a
+standard time of vibration.
+
+In summer, the successive readings are apt
+to agree better, not so much on account of any
+improvement in the sky, but because the
+thermal and instrumental conditions are more
+conducive to accuracy. The following are
+examples for summer:
+
+July 5, 1909 (4) Early A.M. (5) Noon
+7h 30m' to 71 40m IIh 50m to 12h
+External temperature + 660?.7 F. + 75?.0 F.\
+Dew-point ......... 57. + 61.\
+Relative humidity ......72% 62%
+Div. Div.
+{-32.7 -30.7
+Little wind-Deep blue sky.... -33.0 - 29.4
+Zenithal sky ............... 32.7 - 37.1
+Galvanometer deflections ...... -32.9 - 27.4
+\- 30.9 --32.0\
+Mean ....... ........... 32.4 -31.3
+The loss of heat by radiation from oceanic
+areas is much smaller than from land, because
+of the great absorption of this radiation by
+the very moist air which constantly hangs over
+the water. The value of 40 per cent. transmission
+which I have adopted is for land conditions.
+In ascribing this value to me without
+any restriction in his "Note on the Transmission
+of the Atmosphere for Earth Radiation,"
+Mlr. Angstrom has overlooked a passage
+in my paper which I will quote:
+
 In the very moist tropics, nocturnal cooling is
 only about half as great [as in temperate regionsl,
 while over the ocean the total diurnal change of
@@ -527,14 +571,6 @@ the low value of 10 per cent. . . . may apply to
 saturated air over the tropical oceans, where the
 moisture is in an especially absorbent form.4
 
-Div. Div. Div.
-(1) -25.8 (2) -42.5 (3) -48.8 (4)
-f -36.1 -53.0 -35.4
-Zenhal ky .......
--28.5 -51.5 -42.3
-I y...... -31.9 -48.0 -37.2
--38.9 -57.1 -44.9
-
 These illustrations will be sufficient to show
 the very great variability in the coefficient of
 transmission of terrestrial radiation.
@@ -542,22 +578,9 @@ transmission of terrestrial radiation.
 A further statement in Angstrom's note, to
 the effect that
 
-Mean ............ -32.2 -50.4 -41.7
-
-Small corrections to the galvanometer readings
-are needed in order to reduce them to a
-standard time of vibration.
-
 only a very weak part of this radiation [namely,
 from the air at 3,000 m. altitude] reaches the
 earth's surface,
-
-In summer, the successive readings are apt
-to agree better, not so much on account of any
-improvement in the sky, but because the
-thermal and instrumental conditions are more
-conducive to accuracy. The following are
-examples for summer:
 
 seems to imply that there is supposed to be
 some interchange of radiation between bodies
@@ -587,30 +610,6 @@ that for illuminating gas hardly exceeds 20 cm.
 pp. 277-286, October, 1904. For air "some
 60 per cent. of its own radiation is absorbed
 by a column as thin as 245 cm." (op. cit.,
-
-July 5, 1909 (4) Early A.M. (5) Noon
-7h 30m' to 71 40m IIh 50m to 12h
-External temperature + 660?.7 F. + 75?.0 F.\
-Dew-point ......... 57. + 61.\
-Relative humidity ......72% 62%
-Div. Div.
-{-32.7 -30.7
-Little wind-Deep blue sky.... -33.0 - 29.4
-Zenithal sky ............... 32.7 - 37.1
-Galvanometer deflections ...... -32.9 - 27.4
-\- 30.9 --32.0\
-Mean ....... ........... 32.4 -31.3
-The loss of heat by radiation from oceanic
-areas is much smaller than from land, because
-of the great absorption of this radiation by
-the very moist air which constantly hangs over
-the water. The value of 40 per cent. transmission
-which I have adopted is for land conditions.
-In ascribing this value to me without
-any restriction in his "Note on the Transmission
-of the Atmosphere for Earth Radiation,"
-Mlr. Angstrom has overlooked a passage
-in my paper which I will quote:
 [[PAGE:7|VISIBLE:423]]appears to have been chosen to suit the hypothesis.7
 In the isothermal layer, by the same
 principles, there should be negative absorption!
@@ -767,7 +766,9 @@ T
 \-
 AT 292- = .9792,
 
-# 1 1 - - .34e .34e = (.9792)4 = .9196, l - .22e e = .585.
+1 1 - - .34e .34e = (.9792)4 = .9196,
+l - .22e
+e = .585.
 
 But this is practically the effective transmission
 of the earth's radiation, because the emissivity

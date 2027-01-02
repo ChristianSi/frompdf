@@ -37,6 +37,7 @@ from frompdf.ocr_sizes import (
 from frompdf.ocr_text import (
     drop_bold,
     drop_lines_beyond_edges,
+    ink_right_bound,
     is_upright,
     mark_soft_hyphen,
     regular_font_name,
@@ -258,6 +259,37 @@ class MeasureLineTests(unittest.TestCase):
         assert bounded is not None and gutter is not None
         self.assertAlmostEqual(bounded.x2, left_end - 1.0, delta=0.3)
         self.assertAlmostEqual(gutter.x2, left_end - 1.0, delta=0.3)
+
+    def test_ends_before_a_shifted_line_across_a_narrow_gutter(self) -> None:
+        # The gutter is narrower than the gaps within a line may be, and the
+        # columns are shifted against each other by more than half a line.
+        scan = blank()
+        left_end = write_word(scan, 20.0, 50.0, 'xxlxxlxx')
+        write_word(scan, left_end + 12.0, 55.0, 'xxlxxlxx')
+        box = (20.0, 41.0, left_end + 2.0, 50.0)
+        next_box = (left_end + 12.0, 47.0, left_end + 52.0, 56.0)
+
+        ends = []
+        for boxes in ([box], [box, next_box]):
+            bound = ink_right_bound(box, 9.0, boxes, 300.0)
+            line = measure_line(Scan(scan, SCALE), 'the ancient', box, 50.0, 9.0, bound)
+            assert line is not None
+            ends.append(line.x2)
+
+        self.assertGreater(ends[0], next_box[0])
+        self.assertAlmostEqual(ends[1], left_end - 1.0, delta=0.3)
+
+    def test_only_lines_beside_a_line_bound_its_ink(self) -> None:
+        box = (20.0, 40.0, 100.0, 50.0)
+        for name, other, expected in (
+            ('same visual line within the box', (80.0, 41.0, 150.0, 51.0), 70.0),
+            ('little overlap right of the box', (110.0, 49.0, 150.0, 59.0), 100.0),
+            ('little overlap within the box', (80.0, 49.0, 150.0, 59.0), 300.0),
+            ('below the line', (110.0, 50.0, 150.0, 60.0), 300.0),
+            ('left of the line', (0.0, 40.0, 15.0, 50.0), 300.0),
+        ):
+            with self.subTest(name):
+                self.assertEqual(ink_right_bound(box, 10.0, [box, other], 300.0), expected)
 
     def test_continues_across_sentence_spaces_wider_than_its_ocr_size_allows(self) -> None:
         # The text layer sets the line at the height of its letters, 7 points,

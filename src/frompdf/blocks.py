@@ -30,6 +30,7 @@ from frompdf.heading_candidates import find_typographic_heading_lines
 from frompdf.line_breaks import hard_line_break_ids, line_by_line_passages
 from frompdf.line_features import (
     has_alphanumeric,
+    lacks_words,
     same_physical_line,
     visibly_different_font_sizes,
 )
@@ -614,11 +615,13 @@ def detect_headings(
         if (
             len(block_obj.fragments) > 1
             or not has_alphanumeric(block_obj.text)
+            or lacks_words(block_obj.text)
             or isinstance(block_obj, ListItem)
             or index in contents_indices
         ):
             # Text continuing across a page boundary is not a heading, nor are
-            # list items, or ornaments and rules without letters or digits.
+            # list items, equations, or ornaments and rules without letters or
+            # digits.
             converted_blocks.append(block_obj)
             continue
         heading_level = initial_heading_level(block_obj, default_font_size, document_median_weight)

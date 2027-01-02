@@ -47,7 +47,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   their deliberate line breaks even where they establish a narrow column of
   their own.
 - Semibold headings only slightly larger than the body text, such as those
-  above notes and references, are recognized as headings.
+  above notes and references, are recognized as headings. Equations read in
+  too large a font size no longer become headings.
 - URLs broken after their scheme at a line end, as in `https:` before
   `//example.org/`, or before a last part made of hyphenated words, are
   joined without a space.
@@ -62,8 +63,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   no gap between them, as in `of the`.
 - Lines of scanned text no longer seem to end at dark borders along the
   edge of the scan, or where their text layer sets the spaces after them,
-  which broke lines and paragraphs. Specks along the edge of a scan that OCR
-  read as text are dropped.
+  which broke lines and paragraphs, or to run on across a narrow gutter into
+  the next column, which mixed up the order of the columns. Specks along the
+  edge of a scan that OCR read as text are dropped.
 - Running headers with page numbers misread by OCR, as `l6` or `ig`, are
   removed, and so are page numbers standing alone at the foot of pages
   without running headers, as on the first pages of chapters.
