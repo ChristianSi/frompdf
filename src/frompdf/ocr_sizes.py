@@ -56,7 +56,7 @@ def group_sizes(sizes: Sequence[tuple[float, int]]) -> list[float]:
     """
     if not sizes:
         return []
-    order = np.argsort([size for size, _ in sizes], kind='stable')
+    order: list[int] = np.argsort([size for size, _ in sizes], kind='stable').tolist()
     values = np.log([sizes[index][0] for index in order])
     weights = np.array([sizes[index][1] for index in order], dtype=np.float64)
     radius = math.log(SIZE_GROUP_RATIO)
@@ -81,7 +81,7 @@ def group_sizes(sizes: Sequence[tuple[float, int]]) -> list[float]:
         remaining[members] = False
     result = [0.0] * len(sizes)
     for position, index in enumerate(order):
-        result[int(index)] = float(grouped[position])
+        result[index] = float(grouped[position])
     return result
 
 
